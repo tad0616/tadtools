@@ -41,7 +41,7 @@
                 <li>額外設定變數值</li>
             </ul>
 
-            <{assign var="bootstrap" value=$smarty.session.bootstrap|default:$session.bootstrap}>
+            <{assign var="bootstrap" value=$smarty.session.bootstrap|default:$session.bootstrap|default:5}>
             <div class="resp-tabs-container vert">
                 <!-- 佈景及各種偏好設定值 -->
                 <div>
