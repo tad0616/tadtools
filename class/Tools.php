@@ -86,7 +86,9 @@ class Tools
             $def_config['xoops_showlblock'] = empty($def_config['left_count']) ? false : true;
             $def_config['xoops_showrblock'] = empty($def_config['right_count']) ? false : true;
             /**** 取得 Tad Themes 偏好設定****/
-            require_once XOOPS_ROOT_PATH . "/themes/{$theme_name}/config.php";
+            // 佈景 config.php 只設定變數，必須用 require 每次載入；
+            // 若同一請求中已被其他程式載入過，require_once 會跳過，導致變數未定義而寫出空的設定
+            require XOOPS_ROOT_PATH . "/themes/{$theme_name}/config.php";
             require_once XOOPS_ROOT_PATH . "/modules/tadtools/language/{$xoopsConfig['language']}/main.php";
 
             if ($xoopsTpl) {
