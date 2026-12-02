@@ -558,6 +558,7 @@
         var width = normalizeDimension(config.width, 'w');
         var height = normalizeDimension(config.height, 'h');
         var ajaxNodes = [];
+        var hasExternal = false;
 
         for (var i = 0; i < nodes.length; i++) {
             var el = nodes[i];
@@ -566,6 +567,9 @@
             if (resolvedType === 'ajax') {
                 ajaxNodes.push(el);
                 continue;
+            }
+            if (resolvedType === 'external') {
+                hasExternal = true;
             }
 
             // Map FancyBox 2 rel="group" to GLightbox data-gallery
@@ -646,6 +650,9 @@
             closeOnOutsideClick: !config.preventClosedOutside,
             keyboardNavigation: true,
             touchNavigation: true,
+            // iframe 連結常是有副作用的操作頁（安裝、升級、刪除），
+            // 預先載入相鄰項目會在背景送出請求並互相覆寫 session（造成 token 失效），故停用
+            preload: !hasExternal,
             loop: true
         });
 
