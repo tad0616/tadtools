@@ -228,7 +228,7 @@ class TadtoolsCorePreload extends XoopsPreloadItem
         $xoopsTpl->assign('user_menu_var', $user_menu);
 
         // 自訂選單
-        $my_menu           = Tools::get_theme_menu_items(0, $theme_config['menu_var_kind'], true);
+        $my_menu           = Tools::get_theme_menu_items(0, $theme_config['menu_var_kind'] ?? '', true);
         $i                 = sizeof($my_menu);
         $SchoolXoopsModule = $moduleHandler->getByDirname("school");
         $def_mod_menu      = ($SchoolXoopsModule && $SchoolXoopsModule->getVar('isactive') == 1) ? Tools::get_module_menu_item($i, 'school') : [];

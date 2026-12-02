@@ -649,6 +649,7 @@ class Tools
     public static function get_theme_menu_items($id = "", $menu_var_kind = 'my_menu', $only_enable = true)
     {
         global $xoopsDB, $xoopsUser;
+        $menu_var_kind = (string) $menu_var_kind;
         // 使用靜態快取來儲存菜單項目
         static $menu_cache = [];
         $cache_key         = $id . '_' . $menu_var_kind;
