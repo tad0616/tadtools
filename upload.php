@@ -258,9 +258,15 @@ if (isset($_FILES['upload'])) {
         if ($extension === '') {
             tadtools_upload_fail('Missing file extension');
         }
-        if ($type === 'image') {
-            $foo->allowed = ['image/*'];
+        // 會在本站網域直接開啟的類型（SVG、HTML 等）一律不收，避免 Stored XSS；圖片只收 GD 能處理的點陣圖
+        $deny_ext = ['svg', 'svgz', 'html', 'htm', 'xhtml', 'shtml', 'xml', 'xsl', 'xslt', 'mht', 'mhtml', 'swf'];
+        if (in_array($extension, $deny_ext, true)) {
+            tadtools_upload_fail('Unsupported file type');
         }
+        if ($type === 'image') {
+            $foo->allowed = ['image/jpeg', 'image/png', 'image/gif', 'image/webp'];
+        }
+        $foo->forbidden = ['image/svg+xml', 'text/html', 'application/xhtml+xml', 'text/xml', 'application/xml', 'application/x-shockwave-flash'];
         $foo->file_new_name_body = $filename;
         $foo->image_resize       = false;
         $foo->image_ratio        = true;
@@ -270,11 +276,12 @@ if (isset($_FILES['upload'])) {
         // save uploaded image with no changes
         $foo->process($save_to);
 
-        $data['filename'] = "{$filename}.$extension";
-        $data['url']      = $img_url . $filename . '.' . $extension;
+        // 用 Verot 實際存檔名（no_script 可能把副檔名改成 .txt）
+        $data['filename'] = $foo->file_dst_name ?: "{$filename}.$extension";
+        $data['url']      = $img_url . $data['filename'];
 
         if ($foo->processed) {
-            chmod($save_to . $filename . '.' . $extension, 0644);
+            chmod($save_to . $data['filename'], 0644);
             $data['uploaded'] = 1;
         } else {
             $data['uploaded'] = 0;
