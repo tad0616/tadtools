@@ -1,3 +1,14 @@
+TadTools 4.1.0 (Released 2026-12-03)
+====================================
+1. Improved slideshow (tad_slide 1.2.0) accessibility: screen readers now announce "slide X of Y" and the slide content on change (including text-only slides), announce the pause/play state, and the pagination dots use proper semantics
+2. Fixed the navbar custom menu disappearing entirely when the theme config file is rebuilt in certain cases
+3. Fixed the iframe-type lightbox preloading adjacent links in the background, which caused issues such as invalid tokens during online installation
+4. Fixed accessibility labels in the menu login form (tad_menu_login.tpl): uses a preceding <label> and adds title attributes to comply with FreeGo HM1130104C
+5. Fixed a security issue where VideoJs video URLs could inject JavaScript; YouTube videos now only accept YouTube domains
+6. Blocked SVG, HTML and other potentially executable file types in CKEditor uploads to improve upload security
+7. Fixed TadUpFiles attachment descriptions being able to update files of other items, and escaped descriptions and file names on output for better security
+8. Added accessibility labels (aria-label) to the navbar, pagination and module toolbar, and adjusted the jQuery UI resize handle style
+
 TadTools 4.0.9 (Released 2026-11-25)
 ====================================
 1. Added drag-and-drop column reordering option to BootstrapTable (bundled dragtable 2.0.15 with jQuery 4 compatibility)
