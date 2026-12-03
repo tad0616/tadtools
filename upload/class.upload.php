@@ -485,6 +485,14 @@ class Upload
     public $file_max_size;
 
     /**
+     * Raw upload_max_filesize ini value (declared for PHP 8.2+ dynamic property deprecation)
+     *
+     * @access public
+     * @var string
+     */
+    public $file_max_size_raw;
+
+    /**
      * Set this variable to true to resize the file if it is an image
      *
      * You will probably want to set {@link image_x} and {@link image_y}, and maybe one of the ratio variables
