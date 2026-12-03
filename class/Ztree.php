@@ -55,6 +55,8 @@ class Ztree
 
         if ($this->save_drag_file or $this->save_sort_file) {
             $onDrop = 'onDrop: onDrop,';
+            // 排序／拖曳的 $.post 帶 XOOPS token，接收端可用 $GLOBALS['xoopsSecurity']->check(false) 驗證（不清除，可連續送出）
+            $token = $GLOBALS['xoopsSecurity']->createToken();
             $drag_code = "
               function onDrop(event, treeId, treeNodes, targetNode, moveType) {
                 var treeObj = $.fn.zTree.getZTreeObj('{$this->name}');
@@ -65,7 +67,7 @@ class Ztree
                 $drag_code .= "
                 for (var i=0,l=nodes.length; i<l; i++) {
                   //alert(nodes[i].id+'='+i);
-                  $.post('{$this->save_sort_file}', { {$this->sn_col}: nodes[i].id, sort: i },
+                  $.post('{$this->save_sort_file}', { {$this->sn_col}: nodes[i].id, sort: i, XOOPS_TOKEN_REQUEST: '{$token}' },
                     function(data) {
                       $('#save_msg').html(data);
                     });
@@ -75,7 +77,7 @@ class Ztree
 
             if ($this->save_drag_file) {
                 $drag_code .= "
-                $.post('{$this->save_drag_file}', { {$this->of_sn_col}: treeNodes[0].pId, {$this->sn_col}: treeNodes[0].id },
+                $.post('{$this->save_drag_file}', { {$this->of_sn_col}: treeNodes[0].pId, {$this->sn_col}: treeNodes[0].id, XOOPS_TOKEN_REQUEST: '{$token}' },
                   function(data) {
                       $('#save_msg').html(data);
                   });

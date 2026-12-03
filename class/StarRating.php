@@ -32,11 +32,13 @@ class StarRating
             $score = isset($rate['rank']) ? $rate['rank'] : 0;
             $msg = isset($rate['rank_date']) ? sprintf(_TAD_STAR_RATING_DATE_SAVE, $rate['rank_date'], $score) : '';
 
+            // 帶 XOOPS token，save_rating() 會驗證（不清除，可重複評分）
+            $token = $GLOBALS['xoopsSecurity']->createToken();
             $save_js =
                 "
                 click: function(score, evt) {
                     score = score * 2;
-                    $.post('$save_url', {op:'save_rating',mod_name: '{$this->mod_name}', col_name: '$col_name', col_sn: '$col_sn',rank: score }, function(msg) {
+                    $.post('$save_url', {op:'save_rating',mod_name: '{$this->mod_name}', col_name: '$col_name', col_sn: '$col_sn',rank: score, XOOPS_TOKEN_REQUEST: '{$token}' }, function(msg) {
                         $('#rating_result_{$col_name}_{$col_sn}').html(msg);
                     });
                 },
@@ -105,6 +107,8 @@ class StarRating
     }
 
     //儲存分數
+    // 呼叫端常直接傳 $_POST：mod_name 會組進資料表名，一律驗格式；rank 只收 1～10 的整數（前端星數 × 2）
+    // 沒傳 $uid 視為瀏覽器送出，需帶 add_rating() 產生的 token；有傳 $uid 是模組端自行指定，不驗 token
     public static function save_rating($mod_name = '', $col_name = '', $col_sn = '', $rank = '', $uid = '', $mode = '')
     {
         global $xoopsDB, $xoopsUser;
@@ -113,8 +117,19 @@ class StarRating
         if (!$xoopsUser && empty($uid)) {
             return;
         }
+        if (empty($uid) && !$GLOBALS['xoopsSecurity']->check(false)) {
+            return;
+        }
 
-        $uid = $uid ? $uid : $xoopsUser->uid();
+        $mod_name = (string) $mod_name;
+        $col_name = (string) $col_name;
+        $col_sn   = (int) $col_sn;
+        $rank     = filter_var($rank, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1, 'max_range' => 10]]);
+        if (!preg_match('/^[a-z0-9_]{1,50}$/i', $mod_name) || !preg_match('/^[a-z0-9_]{1,50}$/i', $col_name) || false === $rank) {
+            return;
+        }
+
+        $uid = $uid ? (int) $uid : $xoopsUser->uid();
         $sql = 'REPLACE INTO `' . $xoopsDB->prefix("{$mod_name}_rank") . '` (`col_name`, `col_sn`, `rank`, `uid`, `rank_date`) VALUES (?, ?, ?, ?, ?)';
         Utility::query($sql, 'sisis', [$col_name, $col_sn, $rank, $uid, $now]) or Utility::web_error($sql);
 
