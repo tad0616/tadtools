@@ -542,7 +542,10 @@ class TadUpFiles
                 if ($this->allow_guest) {
                     $_SESSION['tadupfiles_guest_acl'][$this->TadUpFilesTblName][(int) $files_sn] = true;
                 }
-                $show_file_name = $$filename_col;
+                // 說明與原始檔名由使用者輸入，下面都拼進 HTML，先跳脫
+                $description       = htmlspecialchars((string) $description, ENT_QUOTES, 'UTF-8');
+                $original_filename = htmlspecialchars((string) $original_filename, ENT_QUOTES, 'UTF-8');
+                $show_file_name    = $$filename_col;
 
                 //以uid取得使用者名稱
                 $uid_name = \XoopsUser::getUnameFromId($uid, 1);
@@ -857,7 +860,18 @@ class TadUpFiles
         $dl_group = Request::getArray('dl_group');
 
         if (!empty($save_description)) {
+            // 只更新屬於目前 col_name／col_sn 的檔案；files_sn 來自表單，不可直接信任
+            $own_files_sn = [];
+            $sql          = 'SELECT `files_sn` FROM `' . $this->TadUpFilesTblName . '` WHERE `col_name` = ? AND `col_sn` = ?';
+            $result       = Utility::query($sql, 'ss', [$this->col_name, $this->col_sn], null, null, $this->mysqli) or Utility::web_error($sql, __FILE__, __LINE__);
+            while ($row = $this->fetchRow($result)) {
+                $own_files_sn[] = (int) $row[0];
+            }
+
             foreach ($save_description as $save_files_sn => $files_desc) {
+                if (!in_array((int) $save_files_sn, $own_files_sn, true)) {
+                    continue;
+                }
                 $this->update_col_val($save_files_sn, 'description', $files_desc);
                 // 順便更新權限
                 if ($this->permission) {
@@ -2073,6 +2087,9 @@ class TadUpFiles
                 } else {
                     $linkto      = $file_info['path'];
                     $description = empty($file_info['description']) ? $file_info['original_filename'] : $file_info['description'];
+                    // 說明與原始檔名由使用者輸入，下面會拼進 HTML 屬性、內文與 onclick，先跳脫
+                    $description = htmlspecialchars((string) $description, ENT_QUOTES, 'UTF-8');
+                    $js_filename = htmlspecialchars(json_encode((string) $file_info['original_filename'], JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP), ENT_QUOTES, 'UTF-8');
                     $fext        = strtolower(pathinfo($file_info['physical_file_path'], PATHINFO_EXTENSION));
 
                     if ($file_info['kind'] === 'file') {
@@ -2087,7 +2104,7 @@ class TadUpFiles
                                 $rel         = "data-fancybox-type='iframe'";
                             } else {
                                 $fancyboxset = '';
-                                $rel         = 'onclick="' . $this->dl_function_name . '(' . $files_sn . ', \'' . $file_info['original_filename'] . '\')"';
+                                $rel         = 'onclick="' . $this->dl_function_name . '(' . $files_sn . ', ' . $js_filename . ')"';
                             }
                             $linkto = XOOPS_URL . "/modules/tadtools/video.php?file_name={$file_info['original_file_path']}";
                         } elseif ($fext === 'pdf' && $this->pdf_force_dl != 1) {
@@ -2105,7 +2122,7 @@ class TadUpFiles
                             }
                         } else {
                             $fancyboxset = '';
-                            $rel         = 'onclick="' . $this->dl_function_name . '(' . $files_sn . ', \'' . $file_info['original_filename'] . '\')"';
+                            $rel         = 'onclick="' . $this->dl_function_name . '(' . $files_sn . ', ' . $js_filename . ')"';
                         }
                         $thumb_css = $this->thumb_css == '' ? 'background-color: tranparent;' : $this->thumb_css;
                     } else {
@@ -2158,7 +2175,7 @@ class TadUpFiles
                         $title = "aria-label='{$dl_or_view}{$description}'";
                     } else {
                         // $title = $fext == 'pdf' ? "title='PDF格式下載'" : "";
-                        $filename = str_replace(".{$fext}", "", $file_info['original_filename']);
+                        $filename = htmlspecialchars(str_replace(".{$fext}", "", (string) $file_info['original_filename']), ENT_QUOTES, 'UTF-8');
                         $title    = "title='{$filename} ({$fext}格式)'";
                     }
 
