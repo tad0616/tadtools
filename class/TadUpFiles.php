@@ -579,7 +579,7 @@ class TadUpFiles
                         </div>";
 
                         //有編輯框
-                        $thumb_style = "<div style='text-align: center;'><a href='{$_SERVER['PHP_SELF']}?op=tufdl&files_sn=$files_sn&fn={$original_filename}'><img src='{$thumb_pic}' alt='{$file_name}'></a></div>";
+                        $thumb_style = "<div style='text-align: center;'><a href='" . htmlspecialchars($_SERVER['PHP_SELF'], ENT_QUOTES, 'UTF-8') . "?op=tufdl&amp;files_sn=$files_sn&amp;fn=" . rawurlencode(rawurlencode(htmlspecialchars_decode($original_filename, ENT_QUOTES))) . "'><img src='{$thumb_pic}' alt='{$file_name}'></a></div>";
                         //無編輯框
                         $thumb_style2 = "<a class='thumbnail $fext' style='display:inline-block; width:{$this->thumb_width};height:{$this->thumb_height};overflow:hidden;background-color: transparent; background-image:url({$thumb_pic});background-position:{$this->thumb_position};background-repeat:{$this->thumb_repeat};background-size:{$this->thumb_size}; margin-bottom: 4px;' title='{$description}'></a>";
                     } else {
@@ -1718,7 +1718,7 @@ class TadUpFiles
 
         $andLimit = (!empty($limit)) ? "limit 0 , {$limit}" : '';
 
-        $link_path = $path === null ? $_SERVER['PHP_SELF'] : $path;
+        $link_path = $path === null ? htmlspecialchars($_SERVER['PHP_SELF'], ENT_QUOTES, 'UTF-8') : $path; // PHP_SELF 可被 path info 夾帶引號
 
         if ($hash) {
             $this->set_hash($hash);
@@ -1748,8 +1748,13 @@ class TadUpFiles
             }
 
             $show_file_name = ($desc_as_name and !empty($description)) ? $description : $original_filename;
+            // 說明與檔名由使用者輸入：$h_desc、$h_name 是拼進下面 HTML 用的跳脫版本，陣列裡的原始欄位維持原值
+            $h_desc = htmlspecialchars((string) $description, ENT_QUOTES, 'UTF-8');
+            $h_name = htmlspecialchars((string) $show_file_name, ENT_QUOTES, 'UTF-8');
             if (!empty($keyword)) {
                 if (mb_strrpos($show_file_name, $keyword) !== false) {
+                    $h_keyword      = htmlspecialchars((string) $keyword, ENT_QUOTES, 'UTF-8');
+                    $h_name         = str_replace($h_keyword, "<span class='keyword'>{$h_keyword}</span>", $h_name);
                     $show_file_name = str_replace($keyword, "<span class='keyword'>{$keyword}</span>", $show_file_name);
                 } elseif ($only_keyword) {
                     continue;
@@ -1788,8 +1793,10 @@ class TadUpFiles
             // 2025/09/25 為無障礙修改
             $js_dl_url = empty($this->download_url) ? "javascript:void(0)" : $this->download_url . "&files_sn=$files_sn";
 
-            $dl_url      = empty($this->download_url) ? "{$link_path}{$mark}op=tufdl&files_sn=$files_sn&fn=$original_filename" : $this->download_url . "&files_sn=$files_sn&fn=$original_filename";
-            $full_dl_url = empty($this->download_url) ? "{$link_path}{$mark}op=tufdl&files_sn=$files_sn&fn=$original_filename" : $this->download_url . "&files_sn=$files_sn&fn=$original_filename";
+            // fn 經 $_GET 與 add_file_counter() urldecode 解碼兩次，所以編碼兩次；編碼後檔名裡的引號、&、# 不會破壞網址或屬性
+            $fn          = rawurlencode(rawurlencode((string) $original_filename));
+            $dl_url      = empty($this->download_url) ? "{$link_path}{$mark}op=tufdl&files_sn=$files_sn&fn=$fn" : $this->download_url . "&files_sn=$files_sn&fn=$fn";
+            $full_dl_url = $dl_url;
 
             if ($kind === 'img') {
                 $fancyboxset = "fancybox_{$this->col_name} fancybox_{$this->col_name}{$this->col_sn}";
@@ -1812,16 +1819,17 @@ class TadUpFiles
                     $rel         = "rel='f{$this->col_name}'";
                 }
 
-                $show_dl_url   = $this->show_path ? "($dl_url)" : '';
+                $h_dl_url      = htmlspecialchars($dl_url, ENT_QUOTES, 'UTF-8');
+                $show_dl_url   = $this->show_path ? "($h_dl_url)" : '';
                 $show_pic_name = $this->show_path ? "($pic_name)" : '';
 
-                $files[$key]['link'] = "<a href='{$dl_url}' title='{$description}{$show_dl_url}' {$rel} class='{$fancyboxset}'><img src='{$pic_name}' alt='{$description}' title='{$description}'></a>";
+                $files[$key]['link'] = "<a href='{$h_dl_url}' title='{$h_desc}{$show_dl_url}' {$rel} class='{$fancyboxset}'><img src='{$pic_name}' alt='{$h_desc}' title='{$h_desc}'></a>";
                 $files[$key]['path'] = $pic_name;
-                $files[$key]['url']  = "<a href='{$pic_name}' title='{$description}{$show_pic_name}' {$rel} class='{$fancyboxset}'>{$show_file_name}</a>";
+                $files[$key]['url']  = "<a href='{$pic_name}' title='{$h_desc}{$show_pic_name}' {$rel} class='{$fancyboxset}'>{$h_name}</a>";
 
-                $files[$key]['tb_link']            = "<a href='{$dl_url}' title='{$description}{$show_dl_url}' {$rel} class='{$fancyboxset}'><img src='$thumb_pic' alt='{$description}' title='{$description}'></a>";
+                $files[$key]['tb_link']            = "<a href='{$h_dl_url}' title='{$h_desc}{$show_dl_url}' {$rel} class='{$fancyboxset}'><img src='$thumb_pic' alt='{$h_desc}' title='{$h_desc}'></a>";
                 $files[$key]['tb_path']            = $thumb_pic;
-                $files[$key]['tb_url']             = "<a href='{$dl_url}' title='{$description}{$show_dl_url}' {$rel} class='{$fancyboxset}'>{$description}</a>";
+                $files[$key]['tb_url']             = "<a href='{$h_dl_url}' title='{$h_desc}{$show_dl_url}' {$rel} class='{$fancyboxset}'>{$h_desc}</a>";
                 $files[$key]['original_file_path'] = $this->TadUpFilesImgUrl . "/{$file_name}";
                 $files[$key]['physical_file_path'] = $this->TadUpFilesImgDir . "/{$file_name}";
 
@@ -1834,16 +1842,17 @@ class TadUpFiles
                 $fancyboxset              = ($fext == 'pdf' and !$this->pdf_force_dl) ? "fancybox_{$this->col_name} fancybox_{$this->col_name}{$this->col_sn}" : '';
                 $rel                      = ($fext == 'pdf' and !$this->pdf_force_dl) ? "rel='f{$this->col_name}'" : '';
                 $dl_url                   = ($fext == 'pdf' and !$this->pdf_force_dl) ? $dl_url : $js_dl_url;
+                $h_dl_url                 = htmlspecialchars($dl_url, ENT_QUOTES, 'UTF-8');
                 $of                       = \urlencode($original_filename);
                 $onclick                  = ($fext == 'pdf' and !$this->pdf_force_dl) ? '' : "onclick=\"{$this->dl_function_name}($files_sn, '$of')\"";
                 $files[$key]['thumb_pic'] = XOOPS_URL . "/modules/tadtools/images/mimetype/{$fext}.png";
                 $file_name                = $this->hash ? $hash_filename : $file_name;
 
                 // 2025/09/25 為無障礙修改
-                $files[$key]['url'] = "<a href='{$dl_url}' class='$fext' $onclick title='{$description}' {$rel} class='{$fancyboxset}' data-fancybox-type='iframe'>{$show_file_name}</a>";
+                $files[$key]['url'] = "<a href='{$h_dl_url}' class='$fext' $onclick title='{$h_desc}' {$rel} class='{$fancyboxset}' data-fancybox-type='iframe'>{$h_name}</a>";
                 // $title                          = $fext == 'pdf' ? "title='PDF格式下載'" : "";
                 $title                             = "title='{$fext}格式下載'";
-                $files[$key]['link']               = "<a href='{$dl_url}' class='$fext' $onclick target='{$target}' $title>{$show_file_name}</a>";
+                $files[$key]['link']               = "<a href='{$h_dl_url}' class='$fext' $onclick target='{$target}' $title>{$h_name}</a>";
                 $files[$key]['path']               = "{$dl_url}";
                 $files[$key]['dl_url']             = $dl_url;
                 $files[$key]['original_file_path'] = $this->TadUpFilesUrl . "/{$file_name}";
@@ -1853,7 +1862,8 @@ class TadUpFiles
             $files[$key]['full_dl_url']       = $full_dl_url;
             $files[$key]['show_file_name']    = $show_file_name;
             $files[$key]['text_link']         = "{$show_file_name} : {$full_dl_url}";
-            $files[$key]['html_link']         = "{$show_file_name} : <a href=\"{$full_dl_url}\">{$full_dl_url}</a>";
+            $h_full_dl_url                    = htmlspecialchars($full_dl_url, ENT_QUOTES, 'UTF-8');
+            $files[$key]['html_link']         = "{$h_name} : <a href=\"{$h_full_dl_url}\">{$h_full_dl_url}</a>";
             $i++;
         }
 
@@ -1868,7 +1878,7 @@ class TadUpFiles
         $andLimit = (!empty($limit)) ? "limit 0 , {$limit}" : '';
 
         // 2025/09/25 為無障礙修改
-        $link_path = $path === null ? $_SERVER['PHP_SELF'] : $path;
+        $link_path = $path === null ? htmlspecialchars($_SERVER['PHP_SELF'], ENT_QUOTES, 'UTF-8') : $path; // PHP_SELF 可被 path info 夾帶引號
         // $link_path = $path === null ? XOOPS_URL . '/modules/tadtools/download.php' : $path;
 
         if (empty($files_sn) and !empty($this->files_sn)) {
@@ -1920,24 +1930,29 @@ class TadUpFiles
             $files[$i]['original_filename'] = $original_filename;
 
             // 2025/09/25 為無障礙修改
-            $dl_url = empty($this->download_url) ? "{$link_path}?op=tufdl&files_sn=$files_sn&fn=$original_filename" : $this->download_url . "&files_sn=$files_sn&fn=$original_filename";
+            $fn     = rawurlencode(rawurlencode((string) $original_filename));
+            $dl_url = empty($this->download_url) ? "{$link_path}?op=tufdl&files_sn=$files_sn&fn=$fn" : $this->download_url . "&files_sn=$files_sn&fn=$fn";
+            // 說明與檔名由使用者輸入，拼進 HTML 前跳脫；陣列裡的原始欄位維持原值
+            $h_dl_url = htmlspecialchars($dl_url, ENT_QUOTES, 'UTF-8');
+            $h_desc   = htmlspecialchars((string) $description, ENT_QUOTES, 'UTF-8');
+            $h_name   = htmlspecialchars((string) $original_filename, ENT_QUOTES, 'UTF-8');
             // $dl_url = empty($this->download_url) ? "{$link_path}?files_sn=$files_sn&mod_name=" . $this->dir : $this->download_url . "&files_sn=$files_sn";
 
             if ($kind === 'img') {
                 $pic_name  = $this->TadUpFilesImgUrl . "/{$file_name}";
                 $thumb_pic = $this->TadUpFilesThumbUrl . "/{$file_name}";
 
-                $files[$i]['link'] = "<a href='{$dl_url}' title='{$description}' rel='lytebox'><img src='{$pic_name}' alt='{$description}' title='{$description}' rel='lytebox'></a>";
+                $files[$i]['link'] = "<a href='{$h_dl_url}' title='{$h_desc}' rel='lytebox'><img src='{$pic_name}' alt='{$h_desc}' title='{$h_desc}' rel='lytebox'></a>";
                 $files[$i]['path'] = $pic_name;
-                $files[$i]['url']  = "<a href='{$dl_url}' title='{$description} (另開新視窗)' target='_blank'>{$description}</a>";
+                $files[$i]['url']  = "<a href='{$h_dl_url}' title='{$h_desc} (另開新視窗)' target='_blank'>{$h_desc}</a>";
 
-                $files[$i]['tb_link'] = "<a href='{$dl_url}' title='{$description}' rel='lytebox'><img src='$thumb_pic' alt='{$description}' title='{$description}'></a>";
+                $files[$i]['tb_link'] = "<a href='{$h_dl_url}' title='{$h_desc}' rel='lytebox'><img src='$thumb_pic' alt='{$h_desc}' title='{$h_desc}'></a>";
                 $files[$i]['tb_path'] = $thumb_pic;
-                $files[$i]['tb_url']  = "<a href='{$dl_url}' title='{$description}' rel='lytebox'>{$description}</a>";
+                $files[$i]['tb_url']  = "<a href='{$h_dl_url}' title='{$h_desc}' rel='lytebox'>{$h_desc}</a>";
             } else {
                 // 2025/09/25 為無障礙修改
                 $of                = \urlencode($original_filename);
-                $files[$i]['link'] = "<a href='{$dl_url}' class='$fext' onclick=\"{$this->dl_function_name}($files_sn, '$of');\">{$original_filename}</a>";
+                $files[$i]['link'] = "<a href='{$h_dl_url}' class='$fext' onclick=\"{$this->dl_function_name}($files_sn, '$of');\">{$h_name}</a>";
                 $files[$i]['path'] = "{$dl_url}";
             }
             $i++;
@@ -2073,7 +2088,7 @@ class TadUpFiles
                     } else {
                         if ($file_info['tag'] == '360') {
                             $linkto = XOOPS_URL . "/modules/tadtools/360.php?photo={$file_info['path']}";
-                            $all_files .= "<li> <a href='{$linkto}' class='fancybox_{$this->col_name}' data-fancybox-type='iframe'>{$file_info['original_filename']}</a> </li>";
+                            $all_files .= "<li> <a href='{$linkto}' class='fancybox_{$this->col_name}' data-fancybox-type='iframe'>" . htmlspecialchars((string) $file_info['original_filename'], ENT_QUOTES, 'UTF-8') . "</a> </li>";
                         } else {
                             $all_files .= "<li> {$file_info['url']}</li>";
                         }
@@ -2083,7 +2098,7 @@ class TadUpFiles
                 } elseif ($show_mode === 'file_url') {
                     $all_files .= "<li>{$file_info['html_link']}</li>";
                 } elseif ($show_mode === 'file_text_url') {
-                    $all_files .= "{$file_info['text_link']},";
+                    $all_files .= htmlspecialchars((string) $file_info['text_link'], ENT_QUOTES, 'UTF-8') . ',';
                 } else {
                     $linkto      = $file_info['path'];
                     $description = empty($file_info['description']) ? $file_info['original_filename'] : $file_info['description'];
@@ -2217,7 +2232,7 @@ class TadUpFiles
 
     public function downloadFileJs($path = null)
     {
-        $link_path        = $path === null ? $_SERVER['PHP_SELF'] : $path;
+        $link_path        = $path === null ? htmlspecialchars($_SERVER['PHP_SELF'], ENT_QUOTES, 'UTF-8') : $path; // PHP_SELF 可被 path info 夾帶引號
         $mark             = strpos($link_path, '?') !== false ? '&' : '?';
         $download_url     = empty($this->download_url) ? "{$link_path}{$mark}" : $this->download_url;
         $download_file_js = "<script>
