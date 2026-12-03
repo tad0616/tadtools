@@ -100,8 +100,8 @@ class StarRating
         $sql = 'SELECT AVG(`rank`) FROM `' . $xoopsDB->prefix("{$this->mod_name}_rank") . '` WHERE `col_name` = ? AND `col_sn` = ?';
         $result = Utility::query($sql, 'si', [$col_name, $col_sn]) or Utility::web_error($sql);
 
-        $main = $xoopsDB->fetchRow($result)[0] ?? null;
-        $main = round($main, 0);
+        // 沒人評分時 AVG() 為 NULL；PHP 8.1 起 round(null) 會出現 deprecated
+        $main = round((float) ($xoopsDB->fetchRow($result)[0] ?? 0), 0);
 
         return $main;
     }
