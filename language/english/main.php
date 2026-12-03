@@ -163,3 +163,6 @@ define('_TAD_O_NAV_ZONE', 'Main Navigation Zone');
 
 define('TADTOOLS_CANT_DELETE', 'Unable to delete %s');
 define('TADTOOLS_CANT_WRITE', '%s does not have write permissions');
+
+define('_TAD_MOD_TOOLBAR_NAV', 'Module Toolbar');
+define('_TAD_PAGINATION_NAV', 'Pagination');

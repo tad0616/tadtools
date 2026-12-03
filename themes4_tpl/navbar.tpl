@@ -7,7 +7,7 @@
     </script>
 
     <!-- Navbar -->
-    <nav id="main-nav" class="navbar navbar-light navbar-expand-lg navbar-custom <{$navbar_pos|default:''}>">
+    <nav id="main-nav" class="navbar navbar-light navbar-expand-lg navbar-custom <{$navbar_pos|default:''}>" aria-label="<{$smarty.const._TAD_O_NAV_ZONE|default:'導覽工具列'}>">
         <{if $show_sitename !='2' }>
             <{if $navlogo_img|default:false}>
                 <a class="navbar-brand" href="<{$xoops_url}>/index.php"><img src="<{$navlogo_img|default:''}>" alt="<{$xoops_sitename|default:''}>" class="img-fluid"></a>

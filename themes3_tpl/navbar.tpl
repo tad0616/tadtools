@@ -14,7 +14,7 @@
 <{$tad_themes_popup_code|default:''}>
 
 <{if $navbar_pos!="not-use"}>
-    <nav id="main-nav" class="navbar navbar-default <{if $navbar_pos=="fixed-top"}>navbar-fixed-top<{elseif $navbar_pos=="fixed-bottom"}>navbar-fixed-bottom<{else}>sticky-top<{/if}>" role="navigation" style="background-color:<{$navbar_bg_top|default:''}>;<{if $navbar_img|default:false}>background-image: url(<{$navbar_img|default:''}>);<{/if}>">
+    <nav id="main-nav" class="navbar navbar-default <{if $navbar_pos=="fixed-top"}>navbar-fixed-top<{elseif $navbar_pos=="fixed-bottom"}>navbar-fixed-bottom<{else}>sticky-top<{/if}>" role="navigation" aria-label="<{$smarty.const._TAD_O_NAV_ZONE|default:'導覽工具列'}>" style="background-color:<{$navbar_bg_top|default:''}>;<{if $navbar_img|default:false}>background-image: url(<{$navbar_img|default:''}>);<{/if}>">
         <div class="container-fluid">
         <!-- Brand and toggle get grouped for better mobile display -->
         <div class="navbar-header">

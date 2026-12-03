@@ -1538,6 +1538,8 @@ class Utility
     public static function getPageBar($sql = '', $show_num = 20, $page_list = 10, $to_page = '', $url_other = '', $bootstrap = '', $g2p_name = 'g2p', $order_sql = '')
     {
         global $xoopsDB;
+        xoops_loadLanguage('main', 'tadtools');
+        $pagination_nav_label = defined('_TAD_PAGINATION_NAV') ? _TAD_PAGINATION_NAV : '分頁導覽';
         $show_num  = (int) $show_num;
         $page_list = (int) $page_list;
         if (empty($show_num)) {
@@ -1582,7 +1584,7 @@ class Utility
             if ('gmail' == $bootstrap) {
                 $mybar       = $navbar->makeBootStrapBar($g2p_name);
                 $main['bar'] = "
-                <nav class='my-0'>
+                <nav class='my-0' aria-label='{$pagination_nav_label}'>
                     <ul class='pagination justify-content-end justify-content-right align-items-center flex-wrap'>
                     <li>{$mybar['start']}-{$mybar['end']}則（共 {$total} 則）</li>
                     {$mybar['bar_left']}
@@ -1594,7 +1596,7 @@ class Utility
                 $mybar       = $navbar->makeBootStrapBar($g2p_name);
                 $main['bar'] = "
                 <div class='text-center'>
-                    <nav>
+                    <nav aria-label='{$pagination_nav_label}'>
                         <ul class='pagination justify-content-center flex-wrap'>
                         {$mybar['left']}
                         {$mybar['center']}
@@ -1701,8 +1703,9 @@ class Utility
             return;
         }
 
-        $main = "
-        <nav class='toolbar_bootstrap_nav'>
+        $toolbar_nav_label = defined('_TAD_MOD_TOOLBAR_NAV') ? _TAD_MOD_TOOLBAR_NAV : '模組功能選單';
+        $main              = "
+        <nav class='toolbar_bootstrap_nav' aria-label='{$toolbar_nav_label}'>
             <ul>
             $options
             </ul>

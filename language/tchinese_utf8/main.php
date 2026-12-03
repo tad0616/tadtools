@@ -168,3 +168,6 @@ define('_TAD_O_NAV_ZONE', '導覽工具列');
 
 define('TADTOOLS_CANT_DELETE', '無法刪除 %s');
 define('TADTOOLS_CANT_WRITE', '%s 無寫入權限');
+
+define('_TAD_MOD_TOOLBAR_NAV', '模組功能選單');
+define('_TAD_PAGINATION_NAV', '分頁導覽');

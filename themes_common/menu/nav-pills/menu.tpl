@@ -27,7 +27,7 @@
 
 <{$tad_themes_popup_code|default:''}>
 <{if $navbar_pos!="not-use"}>
-<nav id="pills" class="navbar" role="navigation">
+<nav id="pills" class="navbar" role="navigation" aria-label="<{$smarty.const._TAD_O_NAV_ZONE|default:'導覽工具列'}>">
   <div class="container-fluid">
     <!-- Brand and toggle get grouped for better mobile display -->
     <div class="navbar-header">
