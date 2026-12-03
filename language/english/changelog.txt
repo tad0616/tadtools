@@ -8,6 +8,10 @@ TadTools 4.1.0 (Released 2026-12-03)
 6. Blocked SVG, HTML and other potentially executable file types in CKEditor uploads to improve upload security
 7. Fixed TadUpFiles attachment descriptions being able to update files of other items, and escaped descriptions and file names on output for better security
 8. Added accessibility labels (aria-label) to the navbar, pagination and module toolbar, and adjusted the jQuery UI resize handle style
+9. TadUpFiles now escapes descriptions and file names in generated file links and thumbnails, and fixed downloads failing when file names contain quotes, & or #
+10. StarRating ratings and Ztree sorting/drag-and-drop now send a security token, with stricter validation of rating parameters
+11. Fixed a deprecation warning in StarRating on PHP 8.1+ when an item has no ratings yet
+12. Upgraded phpseclib to 3.0.59 (fixes 5 known vulnerabilities) and fixed deprecation warnings in the upload library on PHP 8.2+
 
 TadTools 4.0.9 (Released 2026-11-25)
 ====================================
