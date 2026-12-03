@@ -121,7 +121,7 @@ class VideoJs
                 sources: [
                     {
                         'type': 'video/youtube',
-                        'src': 'https://www.youtube.com/watch?v=" . $this->youtube_id . "'
+                        'src': " . json_encode('https://www.youtube.com/watch?v=' . $this->youtube_id, JSON_HEX_TAG | JSON_UNESCAPED_SLASHES) . "
                     }
                 ],";
         } else {
@@ -257,18 +257,15 @@ class VideoJs
     }
 
     //抓取 Youtube ID
+    // 只認 YouTube 網域，ID 限 [A-Za-z0-9_-]：ID 會進 JS 字串與圖片網址，不可放寬成任意網址的 ?v=
     public function getYTid($ytURL = '')
     {
-        if ('https://youtu.be/' === mb_substr($ytURL, 0, 17)) {
-            return mb_substr($ytURL, 16);
+        $ytURL = trim((string) $ytURL);
+        if (preg_match('~^https?://(?:[a-z0-9-]+\.)?(?:youtu\.be/|youtube(?:-nocookie)?\.com/(?:watch\?(?:[^#]*&)?v=|embed/|shorts/|live/))([A-Za-z0-9_-]{6,20})~i', $ytURL, $m)) {
+            return $m[1];
         }
-        if ('http://youtu.be/' === mb_substr($ytURL, 0, 16)) {
-            return mb_substr($ytURL, 16);
-        }
-        parse_str(parse_url($ytURL, PHP_URL_QUERY), $params);
-        if (isset($params['v'])) {
-            return $params['v'];
-        }
+
+        return '';
     }
 }
 
