@@ -465,9 +465,12 @@ class TadUpFiles
             $require = 'validate[custom[checkSize[' . $this->max_size . ']]]';
         }
 
+        // title 為最低優先的無障礙名稱：呼叫端若有 <label for> 仍以其為準
+        $title = defined('_TUF_SELECT_FILE') ? _TUF_SELECT_FILE : 'Choose files to upload';
+
         $main = "
             $jquery
-            <input type='file' name='{$upname}[]' id='{$id}' $multiple $accept class='form-control $require'>
+            <input type='file' name='{$upname}[]' id='{$id}' title='{$title}' $multiple $accept class='form-control $require'>
             $permission
             {$list_del_file}
             ";

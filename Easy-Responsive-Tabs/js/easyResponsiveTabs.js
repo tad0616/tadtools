@@ -104,6 +104,18 @@
                     'border-color': options.active_border_color
                 });
 
+                // 面板 id：沿用既有 id，沒有才產生；供 aria-controls 正確指向（原本指向不存在的 id）
+                var $panels = $respTabs.find('.resp-tab-content.' + options.tabidentify);
+                var idBase = (respTabsId || options.tabidentify) + '_tab_item-';
+                $panels.each(function (i) {
+                    if (!this.id) {
+                        this.id = idBase + i;
+                    }
+                });
+                function panelId(i) {
+                    return $panels.eq(i).attr('id');
+                }
+
                 var itemCount = 0;
                 $respTabs.find('.resp-accordion').each(function () {
                     $tabItemh2 = $(this);
@@ -111,7 +123,7 @@
                     var $accItem = $respTabs.find('.resp-accordion:eq(' + itemCount + ')');
                     $accItem.append($tabItem.html());
                     $accItem.data($tabItem.data());
-                    $tabItemh2.attr('aria-controls', options.tabidentify + '_tab_item-' + itemCount);
+                    $tabItemh2.attr('aria-controls', panelId(itemCount));
                     $tabItemh2.attr('data-tab-index', itemCount); // 添加索引標記
 
                     // 手風琴標題設定
@@ -129,7 +141,10 @@
                 var count = 0, $tabContent;
                 $respTabs.find('.resp-tab-item').each(function () {
                     var $tabItem = $(this);
-                    $tabItem.attr('aria-controls', options.tabidentify + '_tab_item-' + count);
+                    $tabItem.attr('aria-controls', panelId(count));
+                    if (!$tabItem.attr('id')) {
+                        $tabItem.attr('id', idBase + count + '-tab');
+                    }
                     $tabItem.attr('data-tab-index', count); // 添加索引標記
                     $tabItem.attr('role', 'tab');
                     $tabItem.attr('aria-selected', 'false');
@@ -146,7 +161,7 @@
                 var tabcount = 0;
                 $respTabs.find('.resp-tab-content.' + options.tabidentify).each(function () {
                     $tabContent = $(this);
-                    $tabContent.attr('aria-labelledby', options.tabidentify + '_tab_item-' + tabcount);
+                    $tabContent.attr('aria-labelledby', $respTabs.find('.resp-tab-item').eq(tabcount).attr('id'));
                     $tabContent.attr('data-content-index', tabcount); // 添加索引標記
                     $tabContent.attr('role', 'tabpanel');
                     $tabContent.attr('aria-hidden', 'true');
@@ -326,7 +341,9 @@
 
                 // 激活頁籤的函數
                 function activateTab($tab) {
-                    var $tabAria = $tab.attr('aria-controls');
+                    // 以索引配對分頁／手風琴標題／面板（ARIA 屬性值現在是真實 id，不再兼作配對鍵）
+                    var tabIdx = $tab.attr('data-tab-index');
+                    var $pair = $respTabs.find('.resp-tab-item[data-tab-index=' + tabIdx + '], .resp-accordion.' + options.tabidentify + '[data-tab-index=' + tabIdx + ']');
 
                     // 重設所有頁籤的選中狀態
                     $respTabs.find("[role=tab]").attr('aria-selected', 'false').removeClass('resp-tab-active').css({
@@ -348,18 +365,17 @@
                         .removeAttr('style');
 
                     // 激活當前頁籤
-                    var $activeElements = $respTabs.find("[aria-controls=" + $tabAria + "]");
-                    $activeElements.addClass('resp-tab-active').css({
+                    $pair.addClass('resp-tab-active').css({
                         'background-color': options.activetab_bg,
                         'border-color': options.active_border_color
                     });
 
                     // 根據元素類型設定不同的 aria 屬性
-                    $respTabs.find("[aria-controls=" + $tabAria + "][role=tab]").attr('aria-selected', 'true');
-                    $respTabs.find("[aria-controls=" + $tabAria + "][role=button]").attr('aria-expanded', 'true');
+                    $pair.filter("[role=tab]").attr('aria-selected', 'true');
+                    $pair.filter("[role=button]").attr('aria-expanded', 'true');
 
                     // 顯示對應的內容區域 (確保移除 resp-accordion-closed)
-                    var $activeContent = $respTabs.find('.resp-tab-content[aria-labelledby=' + $tabAria + '].' + options.tabidentify);
+                    var $activeContent = $panels.eq(tabIdx);
                     $activeContent
                         .addClass('resp-tab-content-active')
                         .removeClass('resp-accordion-closed')
@@ -376,8 +392,7 @@
                     //Update Browser History
                     if (historyApi) {
                         var currentHash = window.location.hash;
-                        var tabAriaParts = $tabAria.split('tab_item-');
-                        var newHash = respTabsId + (parseInt(tabAriaParts[1], 10) + 1).toString();
+                        var newHash = respTabsId + (parseInt(tabIdx, 10) + 1).toString();
                         if (currentHash !== "") {
                             var re = new RegExp(respTabsId + "[0-9]+");
                             if (currentHash.match(re) !== null) {

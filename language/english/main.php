@@ -122,6 +122,7 @@ define('_TDC_COL_ID', 'Identifier');
 define('_TUF_PERMISSION_NOTE', 'If not checked, all open downloads');
 define('_TUF_FILE_DOES_NOT_EXIST', 'The original file does not exist and cannot be downloaded.');
 define('_TUF_DOWNLOAD', 'download: ');
+define('_TUF_SELECT_FILE', 'Choose files to upload');
 
 //TadModData.php
 define('_TM_FILE_UPLOAD', 'File Upload');

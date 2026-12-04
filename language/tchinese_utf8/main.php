@@ -128,6 +128,7 @@ define('_TDC_COL_ID', '程式辨識碼');
 define('_TUF_PERMISSION_NOTE', '不選即全部開放下載：');
 define('_TUF_FILE_DOES_NOT_EXIST', '原始檔案不存在，無法下載。');
 define('_TUF_DOWNLOAD', '下載：');
+define('_TUF_SELECT_FILE', '選擇要上傳的檔案');
 
 //TadModData.php
 define('_TM_FILE_UPLOAD', '檔案上傳');
