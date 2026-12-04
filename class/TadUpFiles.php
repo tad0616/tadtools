@@ -841,6 +841,10 @@ class TadUpFiles
                 $deny_arr[] = $mimetype;
             }
         }
+        //副檔名已由 is_allowed_upload_name() 把關；拒絕清單中與允許清單重疊的 MIME（如 pl、com 也對應 text/plain）會誤擋 txt 等允許的檔案，故移除重疊部分
+        if (!empty($allow)) {
+            $deny_arr = array_values(array_diff($deny_arr, $allow_arr));
+        }
 
         //引入上傳物件
         include_once XOOPS_ROOT_PATH . '/modules/tadtools/upload/class.upload.php';
@@ -1407,6 +1411,10 @@ class TadUpFiles
             foreach ($mime_arr as $mimetype) {
                 $deny_arr[] = $mimetype;
             }
+        }
+        //副檔名已由 is_allowed_upload_name() 把關；拒絕清單中與允許清單重疊的 MIME（如 pl、com 也對應 text/plain）會誤擋 txt 等允許的檔案，故移除重疊部分
+        if (!empty($allow)) {
+            $deny_arr = array_values(array_diff($deny_arr, $allow_arr));
         }
 
         // 寫入資料庫時已用 prepared statement 綁定，不可再跳脫（否則含引號的檔名會多出反斜線）

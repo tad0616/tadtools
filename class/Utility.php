@@ -975,7 +975,7 @@ class Utility
         } elseif ($theme_set == 'school2015' || $theme_set == 'school2014' || $theme_set == 'school2013') {
             $_SESSION['bootstrap'] = 3;
         } else {
-            $_SESSION['bootstrap'] = strpos($tt_theme_kind, 'bootstrap') !== false ? substr($tt_theme_kind, -1) : 5;
+            $_SESSION['bootstrap'] = strpos((string) $tt_theme_kind, 'bootstrap') !== false ? substr((string) $tt_theme_kind, -1) : 5;
         }
 
         // if (strpos((string) isset($tt_theme_kind) ?: '', 'bootstrap') !== false) {
@@ -2031,8 +2031,9 @@ class Utility
             $xoopsModule = $modhandler->getByDirname($dirname);
         }
 
+        //訪客也需要模組編號，否則以空值查詢權限
+        $module_id = (int) $xoopsModule->getVar('mid');
         if (!empty($xoopsUser)) {
-            $module_id = $xoopsModule->getVar('mid');
             if ($xoopsUser->isAdmin($module_id)) {
                 $ok_cate_arr[] = 0;
             }

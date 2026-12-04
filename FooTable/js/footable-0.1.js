@@ -20,7 +20,7 @@
       },
       parsers: {  // The default parser to parse the value out of a cell (values are used in building up row detail)
         alpha: function (cell) {
-          return $(cell).data('value') || $.trim($(cell).text());
+          return $(cell).data('value') || String($(cell).text()).trim();
         }
       },
       toggleSelector: ' > tbody > tr:not(.footable-row-detail)', //the selector to show/hide the detail row
@@ -63,7 +63,7 @@
           if (w.footable.options.debug == true) console.error('Validation failed, plugin does not implement a string property called "name".', plugin);
           return false;
         }
-        if (!$.isFunction(plugin['init'])) {
+        if (typeof plugin['init'] !== 'function') {
           if (w.footable.options.debug == true) console.error('Validation failed, plugin "' + plugin['name'] + '" does not implement a function called "init".', plugin);
           return false;
         }
@@ -262,7 +262,7 @@
         'index': $th.index(),
         'hide': { },
         'type': $th.data('type') || 'alpha',
-        'name': $th.data('name') || $.trim($th.text()),
+        'name': $th.data('name') || String($th.text()).trim(),
         'ignore': $th.data('ignore') || false,
         'className': $th.data('class') || null
       };
@@ -373,7 +373,7 @@
       $row.find('> td:hidden').each(function () {
         var column = ft.columns[$(this).index()];
         if (column.ignore == true) return true;
-        values.push({ 'name': column.name, 'value': ft.parse(this, column), 'display': $.trim($(this).html()) });
+        values.push({ 'name': column.name, 'value': ft.parse(this, column), 'display': String($(this).html()).trim() });
       });
       var colspan = $row.find('> td:visible').length;
       var exists = $next.hasClass('footable-row-detail');
