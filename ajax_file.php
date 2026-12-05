@@ -127,6 +127,12 @@ if ($dcq_op !== '') {
         http_response_code(403);
         die('Invalid token');
     }
+    // 排序為 AJAX，可在同頁連續操作，token 驗證後不作廢
+    if ('save_dcq_sort' === $dcq_op
+        && ('POST' !== ($_SERVER['REQUEST_METHOD'] ?? '') || !$GLOBALS['xoopsSecurity']->check(false))) {
+        http_response_code(403);
+        die('Invalid token');
+    }
     $isModAdmin = false;
     if (is_object($xoopsUser)) {
         if ($xoopsUser->isAdmin()) {

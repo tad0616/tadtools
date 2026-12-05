@@ -420,8 +420,9 @@ class TadDataCenter
         $dc_op = Request::getString('dc_op');
         $sort  = 0;
 
+        // 寫入用參數綁定，不可再先 escape()，否則引號會被存成 \'（重複跳脫）
         foreach ($TDC as $name => $value) {
-            $name   = $xoopsDB->escape($name);
+            $name   = (string) $name;
             $values = [];
 
             if (!is_array($value)) {
@@ -435,7 +436,7 @@ class TadDataCenter
                 if ('saveCustomSetupForm' === $dc_op and empty($val)) {
                     continue;
                 }
-                $val = $xoopsDB->escape($val);
+                $val = (string) $val;
 
                 $col_id = $this->col_id ? $this->col_id : "{$this->mid}-{$this->col_name}-{$this->col_sn}-{$name}-{$data_sort}";
 
@@ -699,6 +700,8 @@ class TadDataCenter
         $action  = empty($action) ? $_SERVER['PHP_SELF'] : $action;
         $DcqData = $this->getDcqData();
         $sort    = 0;
+        // 排序 AJAX 用的 token（伺服器端不作廢，可連續拖曳）
+        $sort_token = $GLOBALS['xoopsSecurity']->createToken();
 
         // Utility::dd(count($DcqData));
         $item_count = count($DcqData);
@@ -712,7 +715,7 @@ class TadDataCenter
         $document_ready = '
         $(document).ready(function(){
             $("#' . $id . '").sortable({ opacity: 0.6, cursor: "move", update: function() {
-                var order = $(".' . $id . '_arr").serialize();
+                var order = $(".' . $id . '_arr").serialize() + "&XOOPS_TOKEN_REQUEST=' . $sort_token . '";
                 // console.log(order);
                 $.post("' . XOOPS_URL . '/modules/tadtools/ajax_file.php?dcq_op=save_dcq_sort&col_sn=' . $this->col_sn . '&col_name=' . $this->col_name . '&dirname=' . $this->module_dirname . '", order, function(theResponse){
                     $("#save_msg").html(theResponse);
@@ -851,10 +854,10 @@ class TadDataCenter
             <a href="#' . $id . '" id="add_' . $id . '" class="btn btn-sm btn-info"><i class="fa fa-plus"></i> 新增一列</a>
         </div>';
 
-        // 刪除改用 POST 並帶 token
-        $token      = $GLOBALS['xoopsSecurity']->createToken();
-        $SweetAlert = new SweetAlert2();
-        $SweetAlert->setVar('method', 'post');
+        // 刪除改用 POST 並帶 token；沿用舊版 SweetAlert，避免與呼叫端頁面的 SweetAlert 混用而互相覆蓋 swal
+        $token              = $GLOBALS['xoopsSecurity']->createToken();
+        $SweetAlert         = new SweetAlert();
+        $SweetAlert->method = 'post';
         $SweetAlert->render('del_' . $this->col_name . '_dcq_col', XOOPS_URL . "/modules/tadtools/ajax_file.php?dcq_op=del_dcq_col&col_name={$this->col_name}&col_sn={$this->col_sn}&dirname={$this->module_dirname}&XOOPS_TOKEN_REQUEST={$token}&col_id=", 'col_id');
 
         return $main;
@@ -1210,10 +1213,10 @@ class TadDataCenter
         if ($del_col_name) {
             $_SESSION['tdc_ans_del_acl'][$this->module_dirname][(string) $del_col_name] = true;
             $data_name  = implode('|', $data_name_arr);
-            // 刪除改用 POST 並帶 token
-            $token      = $GLOBALS['xoopsSecurity']->createToken();
-            $SweetAlert = new SweetAlert2();
-            $SweetAlert->setVar('method', 'post');
+            // 刪除改用 POST 並帶 token；沿用舊版 SweetAlert，避免與呼叫端頁面的 SweetAlert 混用而互相覆蓋 swal
+            $token              = $GLOBALS['xoopsSecurity']->createToken();
+            $SweetAlert         = new SweetAlert();
+            $SweetAlert->method = 'post';
             $SweetAlert->render('del_dcq_ans', XOOPS_URL . "/modules/tadtools/ajax_file.php?dcq_op=del_dcq_ans&data_name={$data_name}&dirname={$this->module_dirname}&col_name={$del_col_name}&XOOPS_TOKEN_REQUEST={$token}&col_sn=", 'col_ans_sn');
         }
 

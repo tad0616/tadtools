@@ -145,7 +145,8 @@ class SweetAlert2
         if ($func_name) {
             $func = "
             function {$func_name}($parm_var){
-                swal.fire({
+                // 用 Swal（SweetAlert2 專屬）；舊版 sweet-alert.js 會在頁面載入後覆寫全域 swal
+                Swal.fire({
                     title: '$title',
                     text: '$text',
                     html: '{$this->html}',

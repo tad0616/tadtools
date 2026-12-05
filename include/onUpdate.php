@@ -51,5 +51,11 @@ function xoops_module_update_tadtools(&$module, $old_version)
 
     Update::chk_tadtools_block();
 
+    // 移除已停用的舊檔（覆蓋升級時不會自動刪除）
+    $obsolete_file = XOOPS_ROOT_PATH . '/modules/tadtools/pdf_addfont.php';
+    if (is_file($obsolete_file)) {
+        unlink($obsolete_file);
+    }
+
     return true;
 }
