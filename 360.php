@@ -8,7 +8,8 @@ require_once $GLOBALS['xoops']->path('/modules/system/include/functions.php');
 header('HTTP/1.1 200 OK');
 $xoopsLogger->activated = false;
 $photo = Request::getString('photo');
-$photo = filter_var($photo, FILTER_SANITIZE_SPECIAL_CHARS);
+// 輸出在 JavaScript 字串中，用 json_encode 跳脫（含 < > & ' "），避免跳出字串或 </script>
+$photo_js = json_encode((string) $photo, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
 ?>
 <!DOCTYPE HTML>
 <html>
@@ -36,7 +37,7 @@ $photo = filter_var($photo, FILTER_SANITIZE_SPECIAL_CHARS);
 pannellum.viewer('panorama', {
     "type": "equirectangular",
     "autoLoad":true,
-    "panorama": "<?php echo $photo; ?>",
+    "panorama": <?php echo $photo_js; ?>,
     "compass":true
 });
 </script>

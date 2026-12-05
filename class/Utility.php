@@ -468,8 +468,8 @@ class Utility
 
             default:
                 if (empty($ver)) {
-                    $sql    = 'SELECT `version` FROM `' . $xoopsDB->prefix('modules') . "` WHERE `dirname` = '$dirname'";
-                    $result = $xoopsDB->query($sql) or self::web_error($sql, __FILE__, __LINE__);
+                    $sql    = 'SELECT `version` FROM `' . $xoopsDB->prefix('modules') . '` WHERE `dirname` = ?';
+                    $result = self::query($sql, 's', [(string) $dirname]) or self::web_error($sql, __FILE__, __LINE__);
 
                     $ver = $xoopsDB->fetchRow($result)[0] ?? null;
                     if (!empty($ver) && strpos($ver, '-') === false) {
@@ -960,8 +960,8 @@ class Utility
 
         $theme_set = $xoopsConfig['theme_set'];
 
-        $sql    = 'SELECT `tt_theme_kind` FROM `' . $xoopsDB->prefix('tadtools_setup') . "` WHERE `tt_theme` = '$theme_set'";
-        $result = $xoopsDB->query($sql) or redirect_header($_SERVER['PHP_SELF'], 3, $xoopsDB->error() . '<br>' . __FILE__ . ':' . __LINE__);
+        $sql    = 'SELECT `tt_theme_kind` FROM `' . $xoopsDB->prefix('tadtools_setup') . '` WHERE `tt_theme` = ?';
+        $result = self::query($sql, 's', [(string) $theme_set]) or redirect_header($_SERVER['PHP_SELF'], 3, $xoopsDB->error() . '<br>' . __FILE__ . ':' . __LINE__);
 
         $tt_theme_kind = $xoopsDB->fetchRow($result)[0] ?? null;
 
@@ -1339,9 +1339,11 @@ class Utility
     {
         global $xoopsDB;
         $users = [];
-        $sql   = "SELECT b.* FROM `" . $xoopsDB->prefix('groups_users_link') . "` as a WHERE a.`groupid`='{$groupid}'
-        JOIN `" . $xoopsDB->prefix('users') . "` as b on a.`uid`=b.`uid`";
-        $result = $xoopsDB->queryF($sql) or Utility::web_error($sql, __FILE__, __LINE__);
+        // 原本 WHERE 寫在 JOIN 之前會造成 SQL 語法錯誤，並改用參數綁定
+        $sql = "SELECT b.* FROM `" . $xoopsDB->prefix('groups_users_link') . "` as a
+        JOIN `" . $xoopsDB->prefix('users') . "` as b on a.`uid`=b.`uid`
+        WHERE a.`groupid`=?";
+        $result = self::query($sql, 'i', [(int) $groupid]) or Utility::web_error($sql, __FILE__, __LINE__);
         while ($user = $xoopsDB->fetchArray($result)) {
             $users[] = $user;
         }
@@ -1355,8 +1357,8 @@ class Utility
         $groups = [];
         $sql    = "SELECT b.* FROM `" . $xoopsDB->prefix('groups_users_link') . "` as a
         LEFT JOIN `" . $xoopsDB->prefix('groups') . "` as b ON a.`groupid`=b.`groupid`
-        WHERE a.`uid`='{$uid}'";
-        $result = $xoopsDB->queryF($sql) or Utility::web_error($sql, __FILE__, __LINE__);
+        WHERE a.`uid`=?";
+        $result = self::query($sql, 'i', [(int) $uid]) or Utility::web_error($sql, __FILE__, __LINE__);
         while ($group = $xoopsDB->fetchArray($result)) {
             $groups[$group['groupid']] = $group;
         }
@@ -1367,16 +1369,16 @@ class Utility
     public static function add_user_to_group($uid, $group_id)
     {
         global $xoopsDB;
-        $sql = "replace into " . $xoopsDB->prefix('groups_users_link') . " (`groupid`,`uid`) values('$group_id','$uid')";
-        $xoopsDB->queryF($sql) or die($sql);
+        $sql = "replace into `" . $xoopsDB->prefix('groups_users_link') . "` (`groupid`,`uid`) values(?, ?)";
+        self::query($sql, 'ii', [(int) $group_id, (int) $uid]) or die($sql);
     }
 
     // 將某人移出群組
     public static function del_user_from_group($uid, $group_id)
     {
         global $xoopsDB;
-        $sql = "delete from " . $xoopsDB->prefix('groups_users_link') . " where `groupid`='$group_id' and `uid`='$uid'";
-        $xoopsDB->queryF($sql) or die($sql);
+        $sql = "delete from `" . $xoopsDB->prefix('groups_users_link') . "` where `groupid`=? and `uid`=?";
+        self::query($sql, 'ii', [(int) $group_id, (int) $uid]) or die($sql);
     }
 
     // uid 轉姓名
@@ -2037,14 +2039,18 @@ class Utility
             if ($xoopsUser->isAdmin($module_id)) {
                 $ok_cate_arr[] = 0;
             }
-            $user_array   = $xoopsUser->getGroups();
-            $user_groupid = implode(',', $user_array);
+            $user_array = array_map('intval', (array) $xoopsUser->getGroups());
         } else {
-            $user_array   = [3];
-            $user_groupid = 3;
+            $user_array = [3];
         }
-        $sql    = 'SELECT `gperm_itemid` FROM `' . $xoopsDB->prefix('group_permission') . "` WHERE `gperm_modid`='$module_id' AND `gperm_name`='$gperm_name' AND `gperm_groupid` IN ($user_groupid)";
-        $result = $xoopsDB->query($sql) or Utility::web_error($sql, __FILE__, __LINE__);
+        if (empty($user_array)) {
+            return $ok_cate_arr;
+        }
+        // 群組數量不固定，依數量產生佔位符並以參數綁定
+        $in_marks = implode(',', array_fill(0, count($user_array), '?'));
+        $sql      = 'SELECT `gperm_itemid` FROM `' . $xoopsDB->prefix('group_permission') . "` WHERE `gperm_modid`=? AND `gperm_name`=? AND `gperm_groupid` IN ($in_marks)";
+        $params   = array_merge([$module_id, (string) $gperm_name], $user_array);
+        $result   = self::query($sql, 'is' . str_repeat('i', count($user_array)), $params) or Utility::web_error($sql, __FILE__, __LINE__);
 
         while ($fetch_row = $xoopsDB->fetchRow($result)) {
             list($gperm_itemid) = $fetch_row;
@@ -2059,11 +2065,13 @@ class Utility
     {
         global $xoopsModule, $xoopsDB;
         $itemid    = (int) $itemid;
-        $module_id = $xoopsModule->mid();
-        $sql       = "SELECT `gperm_groupid` FROM `" . $xoopsDB->prefix('group_permission') . "` WHERE `gperm_modid` = '$module_id' AND `gperm_itemid`='$itemid' AND `gperm_name`='$gperm_name'";
-        $result    = $xoopsDB->query($sql) or self::web_error($sql, __FILE__, __LINE__);
+        $module_id = (int) $xoopsModule->mid();
+        $sql       = "SELECT `gperm_groupid` FROM `" . $xoopsDB->prefix('group_permission') . "` WHERE `gperm_modid` = ? AND `gperm_itemid`= ? AND `gperm_name`= ?";
+        $result    = self::query($sql, 'iis', [$module_id, $itemid, (string) $gperm_name]) or self::web_error($sql, __FILE__, __LINE__);
 
-        while (false !== ($row = $xoopsDB->fetchArray($result))) {
+        // 沒有任何權限時回傳空陣列，避免回傳未定義變數
+        $data = [];
+        while ($row = $xoopsDB->fetchArray($result)) {
             $data[] = $row['gperm_groupid'];
         }
 
@@ -2074,9 +2082,9 @@ class Utility
     public static function del_perm($itemid, $gperm_name)
     {
         global $xoopsModule, $xoopsDB;
-        $module_id = $xoopsModule->mid();
-        $sql       = "DELETE FROM `" . $xoopsDB->prefix('group_permission') . "` WHERE `gperm_modid` = '$module_id' AND `gperm_itemid`='$itemid' AND `gperm_name`='$gperm_name'";
-        $xoopsDB->queryF($sql) or self::web_error($sql, __FILE__, __LINE__);
+        $module_id = (int) $xoopsModule->mid();
+        $sql       = "DELETE FROM `" . $xoopsDB->prefix('group_permission') . "` WHERE `gperm_modid` = ? AND `gperm_itemid`= ? AND `gperm_name`= ?";
+        self::query($sql, 'iis', [$module_id, (int) $itemid, (string) $gperm_name]) or self::web_error($sql, __FILE__, __LINE__);
     }
 
     // 高亮度語法

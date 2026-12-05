@@ -26,6 +26,12 @@ if ($filename === '') {
     http_response_code(400);
     exit('Invalid filename');
 }
+// 只接受已知的旋轉方向與圖片類型，避免後續使用未定義的圖片資源
+$allowed_types = ['image/jpeg', 'image/jpg', 'image/pjpg', 'image/pjpeg', 'image/png', 'image/gif'];
+if (!in_array($op, ['right', 'left'], true) || !in_array($type, $allowed_types, true)) {
+    http_response_code(400);
+    exit('Invalid request');
+}
 
 $uploadsRoot = realpath(XOOPS_ROOT_PATH . '/uploads');
 $pic         = XOOPS_ROOT_PATH . "/uploads/{$subdir}{$image_dir}/{$filename}";

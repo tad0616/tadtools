@@ -55,6 +55,11 @@ switch ($op) {
             http_response_code(400);
             die('Invalid module');
         }
+        // thumbs_dir 會組進刪除路徑，不允許路徑穿越
+        if ($thumbs_dir !== '' && (strpos($thumbs_dir, '..') !== false || strpos($thumbs_dir, "\0") !== false || !preg_match('#^[a-zA-Z0-9_./-]+$#', $thumbs_dir))) {
+            http_response_code(400);
+            die('Invalid thumbs_dir');
+        }
         $TadUpFiles = new TadUpFiles($mod_name);
         if ($db_prefix !== '') {
             $TadUpFiles->set_db_prefix($db_prefix);

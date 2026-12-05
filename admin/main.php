@@ -73,6 +73,7 @@ function tadtools_setup()
 
     $xoopsTpl->assign('themes', $themes);
     $xoopsTpl->assign('version', $version);
+    $xoopsTpl->assign('token_html', $GLOBALS['xoopsSecurity']->getTokenHTML());
 
 }
 
@@ -182,6 +183,10 @@ $op = Request::getString('op');
 
 switch ($op) {
     case 'save':
+        // 儲存會先清空設定表再重建，必須驗證表單 token
+        if (!$GLOBALS['xoopsSecurity']->check()) {
+            redirect_header($_SERVER['PHP_SELF'], 3, implode('<br>', $GLOBALS['xoopsSecurity']->getErrors()));
+        }
         save();
         header("location:{$_SERVER['PHP_SELF']}");
         exit;

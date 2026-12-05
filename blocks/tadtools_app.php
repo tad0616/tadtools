@@ -14,7 +14,7 @@ function tadtools_app($options)
     Utility::get_jquery();
     $block['url1']      = "https://wst24365888.github.io/xoops-app/";
     $block['url2']      = XOOPS_URL;
-    $block['token']     = empty($usercookie) ? '' : $_COOKIE[$usercookie];
+    $block['token']     = empty($usercookie) ? '' : ($_COOKIE[$usercookie] ?? '');
     $block['width']     = $options[0] < 50 ? 120 : (int) $options[0];
     $block['title']     = $xoopsConfig['sitename'];
     $block['direction'] = $options[1];

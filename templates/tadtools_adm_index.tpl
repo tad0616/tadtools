@@ -50,6 +50,7 @@
         <{/foreach}>
     </table>
     <p class="text-center">
+        <{$token_html|default:''}>
         <input type="hidden" name="op" value="save">
         <button type="submit" class="btn btn-primary"><{$smarty.const._MA_TT_SAVE}></button>
     </p>

@@ -52,7 +52,8 @@ function web_modules()
     global $xoopsConfig, $xoopsDB;
 
     $sql    = 'SELECT `name`, `dirname` FROM `' . $xoopsDB->prefix('modules') . '` WHERE `isactive` = ? ORDER BY `weight`';
-    $result = Utility::query($sql, 's', [1]) or die($sql);
+    $result  = Utility::query($sql, 's', [1]) or die($sql);
+    $modules = [];
     while ($mod = $xoopsDB->fetchArray($result)) {
         $modules[] = $mod;
     }

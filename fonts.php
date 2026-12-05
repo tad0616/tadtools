@@ -114,6 +114,14 @@ $fonts = Utility::$fonts;
 
 ksort($fonts);
 
+// 字型名稱會放進 style 屬性，只接受清單內的字型，避免 CSS 注入
+if ($font !== '' && !array_key_exists(htmlspecialchars_decode($font, ENT_QUOTES), $fonts)) {
+    $font = '';
+}
+if ($title_font !== '' && !array_key_exists(htmlspecialchars_decode($title_font, ENT_QUOTES), $fonts)) {
+    $title_font = $font;
+}
+
 if ($font) {
 
     $bpmfvs = strpos($font, 'Bpmf') !== false ? "| <a href='https://buttaiwan.github.io/bpmfvs/' target='_blank'>選破音字</a>" : '';
@@ -191,7 +199,7 @@ if ($font) {
 
         while ($fetch_row = $xoopsDB->fetchRow($result)) {
             list($title) = $fetch_row;
-            $title_arr[] = $title;
+            $title_arr[] = htmlspecialchars((string) $title, ENT_QUOTES, 'UTF-8');
         }
     }
 
