@@ -1,4 +1,4 @@
-<link rel="stylesheet" href="<{$xoops_url}>/modules/tadtools/tad_nav/tadnav.css?t=20261001">
+<link rel="stylesheet" href="<{$xoops_url}>/modules/tadtools/tad_nav/tadnav.css?t=20261205">
 <script>
     function tad_themes_popup(URL) {
         $.colorbox({iframe:true, width:"80%", height:"90%",href : URL});

@@ -777,3 +777,45 @@ button[aria-expanded="true"]>.tadnav-arrow {
   --tadnav-toggle-color: rgba(0, 0, 0, 0.70);
   --tadnav-toggle-hover-bg: rgba(0, 0, 0, 0.06);
 }
+
+/* =========================================================
+   Floating labels（label 在 input 前方的版本）
+   Bootstrap 原生 .form-floating 要求 label 在 input 之後（用 ~ 選擇器），
+   但無障礙檢測（FreeGo HM1130104C）要求 label 在 input 之前，
+   因此改用 :has() 判斷後方 input 狀態，讓 label 浮起。
+   ========================================================= */
+.form-floating.tadnav-label-first > label:has(+ .form-control:focus),
+.form-floating.tadnav-label-first > label:has(+ .form-control:not(:placeholder-shown)) {
+  transform: scale(0.85) translateY(-0.5rem) translateX(0.15rem);
+}
+
+/* autofill 獨立一條，避免不支援的瀏覽器讓整組選擇器失效 */
+.form-floating.tadnav-label-first > label:has(+ .form-control:-webkit-autofill) {
+  transform: scale(0.85) translateY(-0.5rem) translateX(0.15rem);
+}
+
+.form-floating.tadnav-label-first > label:has(+ .form-control:disabled) {
+  color: #6c757d;
+}
+
+/* 不支援 :has() 的舊瀏覽器：退回一般「標籤在上、欄位在下」的版型，避免標籤壓住輸入文字 */
+@supports not selector(:has(+ *)) {
+  .form-floating.tadnav-label-first > label {
+    position: static;
+    height: auto;
+    padding: 0 0 0.5rem;
+    border: 0;
+    color: inherit;
+  }
+
+  .form-floating.tadnav-label-first > .form-control {
+    height: auto;
+    min-height: 0;
+    padding: 0.375rem 0.75rem;
+    line-height: 1.5;
+  }
+
+  .form-floating.tadnav-label-first > .form-control::placeholder {
+    color: var(--bs-secondary-color);
+  }
+}

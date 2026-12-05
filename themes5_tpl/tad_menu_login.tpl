@@ -14,14 +14,15 @@
                         </div>
                     <{/if}>
 
-                    <div class="mb-3">
-                        <label for="menu_uname" class="form-label"><{$smarty.const.TF_USER_S_ID}> (必填)</label>
-                        <input type="text" name="uname" id="menu_uname" class="form-control" placeholder="<{$smarty.const.TF_USER_ID}>" title="<{$smarty.const.TF_USER_ID}>" required aria-required="true" data-bs-toggle="tooltip" data-bs-title="帳號為必填">
+                    <!-- Bootstrap 5 Floating labels：label 放在 input 前方以符合無障礙檢測（FreeGo HM1130104C），浮動效果由 tadnav.css 的 .tadnav-label-first 補上 -->
+                    <div class="form-floating tadnav-label-first mb-3">
+                        <label for="menu_uname"><{$smarty.const.TF_USER_S_ID}> (必填)</label>
+                        <input type="text" name="uname" id="menu_uname" class="form-control" placeholder="<{$smarty.const.TF_USER_ID}>" title="<{$smarty.const.TF_USER_ID}>" required aria-required="true">
                     </div>
 
-                    <div class="mb-3">
-                        <label for="menu_pass" class="form-label"><{$smarty.const.TF_USER_S_PASS}> (必填)</label>
-                        <input type="password" name="pass" id="menu_pass" class="form-control" placeholder="<{$smarty.const.TF_USER_PASS}>" title="<{$smarty.const.TF_USER_PASS}>" required aria-required="true" data-bs-toggle="tooltip" data-bs-title="密碼為必填">
+                    <div class="form-floating tadnav-label-first mb-3">
+                        <label for="menu_pass"><{$smarty.const.TF_USER_S_PASS}> (必填)</label>
+                        <input type="password" name="pass" id="menu_pass" class="form-control" placeholder="<{$smarty.const.TF_USER_PASS}>" title="<{$smarty.const.TF_USER_PASS}>" required aria-required="true">
                     </div>
 
                     <div class="mb-3">
