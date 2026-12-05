@@ -46,8 +46,8 @@
             <{/if}>
 
         <li>
-            <a href="<{$xoops_url}>/modules/tadtools/ajax_file.php?op=remove_json" title="重取設定"><i class="fa fa-refresh" title="重整畫面圖示"></i><span class="sr-only visually-hidden">重新取得佈景設定</span>
-            </a>
+            <a href="<{$xoops_url}>/modules/tadtools/ajax_file.php?op=remove_json" title="重取設定" onclick="this.nextElementSibling.submit(); return false;"><i class="fa fa-refresh" title="重整畫面圖示"></i><span class="sr-only visually-hidden">重新取得佈景設定</span>
+            </a><form method="post" action="<{$xoops_url}>/modules/tadtools/ajax_file.php" hidden><input type="hidden" name="op" value="remove_json"><{if $xoops_isuser|default:false}><{securityToken}><{/if}></form>
         </li>
             <{include file="$xoops_rootpath/modules/tadtools/themes3_tpl/menu_my.tpl"}>
             </ul>

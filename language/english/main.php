@@ -167,3 +167,7 @@ define('TADTOOLS_CANT_WRITE', '%s does not have write permissions');
 
 define('_TAD_MOD_TOOLBAR_NAV', 'Module Toolbar');
 define('_TAD_PAGINATION_NAV', 'Pagination');
+
+define('TADTOOLS_REMOVE_JSON_DONE', 'Theme settings reloaded!');
+define('TADTOOLS_REMOVE_JSON_DENIED', 'Please try again from the site menu.');
+define('TADTOOLS_REMOVE_JSON_TOO_SOON', 'Theme settings were just reloaded. Please try again in a minute.');

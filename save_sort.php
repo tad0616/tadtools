@@ -18,6 +18,13 @@ if (empty($xoopsUser)) {
     exit;
 }
 
+// 只接受 POST 並驗證 token（不作廢，拖曳排序可連續執行）
+if ('POST' !== ($_SERVER['REQUEST_METHOD'] ?? '') || !$GLOBALS['xoopsSecurity']->check(false)) {
+    http_response_code(403);
+    echo 'Invalid token';
+    exit;
+}
+
 $db_prefix = Request::getString('db_prefix');
 $col_name  = Request::getString('col_name');
 $col_sn    = Request::getInt('col_sn');

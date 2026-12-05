@@ -172,3 +172,7 @@ define('TADTOOLS_CANT_WRITE', '%s 無寫入權限');
 
 define('_TAD_MOD_TOOLBAR_NAV', '模組功能選單');
 define('_TAD_PAGINATION_NAV', '分頁導覽');
+
+define('TADTOOLS_REMOVE_JSON_DONE', '已重取佈景設定！');
+define('TADTOOLS_REMOVE_JSON_DENIED', '請從網站選單重新操作');
+define('TADTOOLS_REMOVE_JSON_TOO_SOON', '佈景設定剛更新過，請稍候一分鐘再試');

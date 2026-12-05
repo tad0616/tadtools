@@ -596,6 +596,13 @@ class TadUpFiles
                             }
                         }
 
+                        // 登記旋轉授權：imagerotate.php 依 files_sn 與實際路徑比對，路徑組法須與該檔一致
+                        $rotate_pic   = realpath(XOOPS_ROOT_PATH . "/uploads/{$this->dir}{$this->subdir}{$this->image_dir}/{$file_name}");
+                        $rotate_thumb = realpath(XOOPS_ROOT_PATH . "/uploads/{$this->dir}{$this->subdir}{$this->thumbs_dir}/{$file_name}");
+                        if ($rotate_pic !== false && $rotate_thumb !== false) {
+                            $_SESSION['tadupfiles_rotate_acl'][(int) $files_sn][$rotate_pic] = $rotate_thumb;
+                        }
+
                         $thumb_tool = "
                         <table class='table'>
                             <tr>
@@ -715,12 +722,14 @@ class TadUpFiles
         $reload = $this->reload ? "location.reload();" : '';
 
         $allow_guest_js = $this->allow_guest ? ', allow_guest: 1' : '';
+        // 刪除與排序都是 AJAX，token 驗證時不作廢，同一頁可連續操作
+        $token = $GLOBALS['xoopsSecurity']->createToken();
         $files          = "
         <script type='text/javascript'>
             $(document).ready(function(){
                 $('#list_del_file_sort_{$this->col_name}').sortable({ opacity: 0.6, cursor: 'move', update: function() {
                     var order = $(this).sortable('serialize');
-                    $.post('" . XOOPS_URL . "/modules/tadtools/save_sort.php',order+'&col_name={$this->col_name}&col_sn={$this->col_sn}&db_prefix=" . $this->db_prefix . "', function(theResponse){
+                    $.post('" . XOOPS_URL . "/modules/tadtools/save_sort.php',order+'&col_name={$this->col_name}&col_sn={$this->col_sn}&db_prefix=" . $this->db_prefix . "&XOOPS_TOKEN_REQUEST={$token}', function(theResponse){
                         $('#df_save_msg').html(theResponse);
                     });
                     }
@@ -731,7 +740,7 @@ class TadUpFiles
                 if (!sure){
                     return;
                 } else{
-                    $.post('" . XOOPS_URL . "/modules/tadtools/ajax_file.php', {op: 'remove_file', mod_name: '{$this->dir}', db_prefix: '{$this->db_prefix}', files_sn: files_sn, thumbs_dir: thumbs_dir{$allow_guest_js}}, function(data){
+                    $.post('" . XOOPS_URL . "/modules/tadtools/ajax_file.php', {op: 'remove_file', mod_name: '{$this->dir}', db_prefix: '{$this->db_prefix}', files_sn: files_sn, thumbs_dir: thumbs_dir, XOOPS_TOKEN_REQUEST: '{$token}'{$allow_guest_js}}, function(data){
                         if(data=='1'){
                             $('#fdtr_' + files_sn).html('<li>已刪除</li>');
                             $('#fdtr_' + files_sn).remove();

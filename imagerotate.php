@@ -15,6 +15,7 @@ $image_dir  = Request::getString('image_dir');
 $thumbs_dir = Request::getString('thumbs_dir');
 $filename   = basename(Request::getString('filename'));
 $type       = Request::getString('type');
+$files_sn   = Request::getInt('files_sn');
 
 foreach ([$subdir, $image_dir, $thumbs_dir, $filename] as $part) {
     if (strpos($part, '..') !== false || strpos($part, "\0") !== false) {
@@ -43,6 +44,12 @@ if ($uploadsRoot === false || $realPic === false || $realThumb === false
     || strpos($realThumb, $uploadsRoot . DIRECTORY_SEPARATOR) !== 0) {
     http_response_code(403);
     exit('Invalid target');
+}
+// 只能旋轉 TadUpFiles 顯示旋轉鈕時登記過的檔案（files_sn 與原圖、縮圖路徑都要相符）
+$rotate_acl = $_SESSION['tadupfiles_rotate_acl'][$files_sn] ?? [];
+if ($files_sn <= 0 || !is_array($rotate_acl) || ($rotate_acl[$realPic] ?? null) !== $realThumb) {
+    http_response_code(403);
+    exit('Forbidden');
 }
 $pic   = $realPic;
 $thumb = $realThumb;

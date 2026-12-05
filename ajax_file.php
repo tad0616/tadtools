@@ -10,6 +10,9 @@ if ($originScheme && $originHost) {
     $xoopsOrigin = $originScheme . '://' . $originHost . ($originPort ? ':' . $originPort : '');
 }
 $httpOrigin = $_SERVER['HTTP_ORIGIN'] ?? '';
+// 導回網址只接受本站；比對時含結尾斜線，避免 http://localhost.evil 之類的網址被當成本站
+$referer        = $_SERVER['HTTP_REFERER'] ?? '';
+$isLocalReferer = ($referer === XOOPS_URL || strpos($referer, XOOPS_URL . '/') === 0);
 if ($httpOrigin !== '' && $xoopsOrigin !== '' && strcasecmp($httpOrigin, $xoopsOrigin) === 0) {
     header("Access-Control-Allow-Origin: {$httpOrigin}");
     header('Vary: Origin');
@@ -39,18 +42,37 @@ $xoopsLogger->activated = false;
 
 switch ($op) {
     case 'remove_json':
-        Utility::del_theme_json();
-        $referer = $_SERVER['HTTP_REFERER'] ?? '';
-        if (strpos($referer, XOOPS_URL) === 0) {
-            // header("location:{$referer}");
-            redirect_header($referer, 3, "已重取佈景設定！");
-        } else {
-            // header("location:" . XOOPS_URL);
-            redirect_header(XOOPS_URL, 3, "已重取佈景設定！");
+        $back = $isLocalReferer ? $referer : XOOPS_URL;
+        if ('POST' !== ($_SERVER['REQUEST_METHOD'] ?? '')) {
+            redirect_header($back, 3, TADTOOLS_REMOVE_JSON_DENIED);
         }
+        if (is_object($xoopsUser)) {
+            // 登入者：驗證 token
+            if (!$GLOBALS['xoopsSecurity']->check()) {
+                redirect_header($back, 3, TADTOOLS_REMOVE_JSON_DENIED);
+            }
+        } else {
+            // 訪客沒有 session 可存 token，改為檢查請求來自本站，並限制重建頻率
+            $sameSite = ($httpOrigin !== '')
+                ? ($xoopsOrigin !== '' && strcasecmp($httpOrigin, $xoopsOrigin) === 0)
+                : $isLocalReferer;
+            if (!$sameSite) {
+                redirect_header($back, 3, TADTOOLS_REMOVE_JSON_DENIED);
+            }
+            $theme_json_file = XOOPS_VAR_PATH . "/data/{$xoopsConfig['theme_set']}_setup.json";
+            if (file_exists($theme_json_file) && filemtime($theme_json_file) > time() - 60) {
+                redirect_header($back, 3, TADTOOLS_REMOVE_JSON_TOO_SOON);
+            }
+        }
+        Utility::del_theme_json();
+        redirect_header($back, 3, TADTOOLS_REMOVE_JSON_DONE);
         exit;
 
     case 'remove_file':
+        if ('POST' !== ($_SERVER['REQUEST_METHOD'] ?? '') || !$GLOBALS['xoopsSecurity']->check(false)) {
+            http_response_code(403);
+            die('Invalid token');
+        }
         if (!preg_match('/^[a-zA-Z0-9_-]+$/', $mod_name) || ($db_prefix !== '' && !preg_match('/^[a-zA-Z0-9_-]+$/', $db_prefix))) {
             http_response_code(400);
             die('Invalid module');
@@ -99,6 +121,12 @@ if ($dcq_op !== '') {
         http_response_code(400);
         die('Invalid dirname');
     }
+    // 刪除類操作只接受 POST 並驗證 token
+    if (in_array($dcq_op, ['del_dcq_ans', 'del_dcq_col'], true)
+        && ('POST' !== ($_SERVER['REQUEST_METHOD'] ?? '') || !$GLOBALS['xoopsSecurity']->check())) {
+        http_response_code(403);
+        die('Invalid token');
+    }
     $isModAdmin = false;
     if (is_object($xoopsUser)) {
         if ($xoopsUser->isAdmin()) {
@@ -142,8 +170,7 @@ switch ($dcq_op) {
             $sql = 'DELETE FROM `' . $xoopsDB->prefix("{$dirname}_data_center") . "` WHERE `data_name`=? AND `col_name`=? AND `col_sn`=?";
             Utility::query($sql, 'ssi', [$data_name, $col_name, $col_sn]) or die(' (' . date('Y-m-d H:i:s') . ')' . $sql);
         }
-        $referer = $_SERVER['HTTP_REFERER'] ?? '';
-        if (strpos($referer, XOOPS_URL) === 0) {
+        if ($isLocalReferer) {
             header("location:{$referer}");
         } else {
             header("location:" . XOOPS_URL);
@@ -163,8 +190,7 @@ switch ($dcq_op) {
         $sql = 'DELETE FROM `' . $xoopsDB->prefix("{$dirname}_data_center") . "` WHERE `data_name`=?";
         Utility::query($sql, 's', [$col_name . '_' . $col_sn . '_dcq_' . $col_id]) or die(' (' . date('Y-m-d H:i:s') . ')' . $sql);
 
-        $referer = $_SERVER['HTTP_REFERER'] ?? '';
-        if (strpos($referer, XOOPS_URL) === 0) {
+        if ($isLocalReferer) {
             header("location:{$referer}");
         } else {
             header("location:" . XOOPS_URL);
@@ -172,9 +198,14 @@ switch ($dcq_op) {
         exit;
 
     case 'saveCustomSetupFormVal':
-        if (!is_object($xoopsUser) && empty($_SESSION['tdc_form_acl'][$dirname]["{$col_name}:{$col_sn}"])) {
+        // 只認 getCustomForm() 登記的授權，登入與否都不能略過
+        if (empty($_SESSION['tdc_form_acl'][$dirname]["{$col_name}:{$col_sn}"])) {
             http_response_code(403);
             die('Forbidden');
+        }
+        if (!$GLOBALS['xoopsSecurity']->check()) {
+            http_response_code(403);
+            die('Invalid token');
         }
         $TadDataCenter = new TadDataCenter($dirname);
         $TadDataCenter->set_col($col_name, $col_sn);

@@ -23,11 +23,12 @@ switch ($op) {
 //網站基本資料
 function web_info()
 {
-    global $xoopsConfig, $xoopsDB;
+    global $xoopsConfig, $xoopsDB, $xoopsUser;
 
     $web['sitename']  = $xoopsConfig['sitename'];
     $web['slogan']    = $xoopsConfig['slogan'];
-    $web['adminmail'] = $xoopsConfig['adminmail'];
+    // 管理員信箱只提供給登入者；保留欄位避免既有 App 讀不到鍵值
+    $web['adminmail'] = is_object($xoopsUser) ? $xoopsConfig['adminmail'] : '';
 
     $sql    = 'SELECT `conf_value` FROM `' . $xoopsDB->prefix('config') . '` WHERE `conf_name`=?';
     $result = Utility::query($sql, 's', ['meta_description']);

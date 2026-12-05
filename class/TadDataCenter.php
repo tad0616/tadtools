@@ -851,8 +851,11 @@ class TadDataCenter
             <a href="#' . $id . '" id="add_' . $id . '" class="btn btn-sm btn-info"><i class="fa fa-plus"></i> 新增一列</a>
         </div>';
 
-        $SweetAlert = new SweetAlert();
-        $SweetAlert->render('del_' . $this->col_name . '_dcq_col', XOOPS_URL . "/modules/tadtools/ajax_file.php?dcq_op=del_dcq_col&col_name={$this->col_name}&col_sn={$this->col_sn}&dirname={$this->module_dirname}&col_id=", 'col_id');
+        // 刪除改用 POST 並帶 token
+        $token      = $GLOBALS['xoopsSecurity']->createToken();
+        $SweetAlert = new SweetAlert2();
+        $SweetAlert->setVar('method', 'post');
+        $SweetAlert->render('del_' . $this->col_name . '_dcq_col', XOOPS_URL . "/modules/tadtools/ajax_file.php?dcq_op=del_dcq_col&col_name={$this->col_name}&col_sn={$this->col_sn}&dirname={$this->module_dirname}&XOOPS_TOKEN_REQUEST={$token}&col_id=", 'col_id');
 
         return $main;
     }
@@ -1095,7 +1098,8 @@ class TadDataCenter
             <input type="hidden" name="col_sn" value="' . $this->ans_col_sn . '">';
             $form .= $use_submit ? $this->mk_form_group($lw, $rw, '', '<button type="submit" class="btn btn-primary">' . _TAD_SAVE . '</button>') : '';
             $form .= '<input type="hidden" name="dcq_op" value="saveCustomSetupFormVal">';
-            $form .= $use_form ? '</form>' : '';
+            // 自己產生的表單才放 token；嵌入外部表單時由呼叫端負責
+            $form .= $use_form ? $GLOBALS['xoopsSecurity']->getTokenHTML() . '</form>' : '';
 
             return $form;
         }
@@ -1206,8 +1210,11 @@ class TadDataCenter
         if ($del_col_name) {
             $_SESSION['tdc_ans_del_acl'][$this->module_dirname][(string) $del_col_name] = true;
             $data_name  = implode('|', $data_name_arr);
-            $SweetAlert = new SweetAlert();
-            $SweetAlert->render('del_dcq_ans', XOOPS_URL . "/modules/tadtools/ajax_file.php?dcq_op=del_dcq_ans&data_name={$data_name}&dirname={$this->module_dirname}&col_name={$del_col_name}&col_sn=", 'col_ans_sn');
+            // 刪除改用 POST 並帶 token
+            $token      = $GLOBALS['xoopsSecurity']->createToken();
+            $SweetAlert = new SweetAlert2();
+            $SweetAlert->setVar('method', 'post');
+            $SweetAlert->render('del_dcq_ans', XOOPS_URL . "/modules/tadtools/ajax_file.php?dcq_op=del_dcq_ans&data_name={$data_name}&dirname={$this->module_dirname}&col_name={$del_col_name}&XOOPS_TOKEN_REQUEST={$token}&col_sn=", 'col_ans_sn');
         }
 
         return $main;

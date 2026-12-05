@@ -11,9 +11,9 @@
         <{/foreach}>
     <{/if}>
     <li role="none">
-        <a href="<{$xoops_url}>/modules/tadtools/ajax_file.php?op=remove_json" title="重整畫面圖示" role="menuitem">
+        <a href="<{$xoops_url}>/modules/tadtools/ajax_file.php?op=remove_json" title="重整畫面圖示" role="menuitem" onclick="this.nextElementSibling.submit(); return false;">
             <i class="fa fa-refresh" aria-hidden="true"></i> 重取設定
-        </a>
+        </a><form method="post" action="<{$xoops_url}>/modules/tadtools/ajax_file.php" hidden><input type="hidden" name="op" value="remove_json"><{if $xoops_isuser|default:false}><{securityToken}><{/if}></form>
     </li>
     <{foreach from=$user_menu_var item=user_menu}>
         <li role="none">
