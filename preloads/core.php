@@ -74,6 +74,16 @@ class TadtoolsCorePreload extends XoopsPreloadItem
     {
         global $xoopsConfig, $xoopsTpl, $xoopsDB, $xoTheme, $xoopsUser;
 
+        // 共用佈景樣板（themes5_tpl、themes_common 的選單）用到 |substr；
+        // Smarty 4 對未註冊的 PHP 函式當修飾器會出棄用通知，在此正式註冊（已註冊時略過）
+        if (is_object($xoopsTpl) && method_exists($xoopsTpl, 'registerPlugin')) {
+            try {
+                $xoopsTpl->registerPlugin('modifier', 'substr', [Utility::class, 'smarty_substr']);
+            } catch (\Throwable $e) {
+                // 已由核心或其他模組註冊
+            }
+        }
+
         $theme_id           = 0;
         $theme_name         = isset($_SESSION['xoopsUserTheme']) ? $_SESSION['xoopsUserTheme'] : $xoopsConfig['theme_set'];
         $use_default_config = false;
@@ -86,8 +96,18 @@ class TadtoolsCorePreload extends XoopsPreloadItem
 
         /****檢查是否有廣播檔（會放到左區塊最上方）****/
         if (file_exists(XOOPS_ROOT_PATH . "/modules/tadtools/broadcast.php")) {
-            $all_broadcast = file_get_contents(XOOPS_URL . "/modules/tadtools/broadcast.php");
-            $xoopsTpl->assign('all_broadcast', json_decode($all_broadcast, true));
+            // 每頁都對自己發 HTTP（broadcast.php 又會再抓外部網址）太耗時，結果快取 10 分鐘；取得失敗也快取，避免一直重試
+            xoops_load('XoopsCache');
+            $cached = \XoopsCache::read('tadtools_broadcast');
+            if (is_array($cached) && array_key_exists('data', $cached)) {
+                $broadcast_arr = $cached['data'];
+            } else {
+                $all_broadcast = Utility::vita_get_url_content(XOOPS_URL . "/modules/tadtools/broadcast.php");
+                $broadcast_arr = $all_broadcast ? json_decode($all_broadcast, true) : null;
+                $broadcast_arr = is_array($broadcast_arr) ? $broadcast_arr : [];
+                \XoopsCache::write('tadtools_broadcast', ['data' => $broadcast_arr], 600);
+            }
+            $xoopsTpl->assign('all_broadcast', $broadcast_arr);
         }
 
         // themes_common/meta.tpl 會用到
@@ -137,7 +157,9 @@ class TadtoolsCorePreload extends XoopsPreloadItem
             $TadToolsConfig = Utility::getXoopsModuleConfig('tadtools');
 
             if ($TadToolsConfig['jquery_migrate']) {
-                $xoTheme->addScript('modules/tadtools/jquery/jquery-migrate-3.6.0.js');
+                // Migrate 3.x 只支援 jQuery 3、4.x 只支援 jQuery 4，依核心內附的 jQuery 版本選用
+                $migrate_js = Utility::get_core_jquery_major() >= 4 ? 'jquery-migrate-4.0.2.js' : 'jquery-migrate-3.6.0.js';
+                $xoTheme->addScript("modules/tadtools/jquery/{$migrate_js}");
             }
 
             $xoTheme->addStylesheet('modules/tadtools/jquery/themes/base/jquery.ui.all.css');

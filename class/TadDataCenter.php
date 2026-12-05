@@ -1108,6 +1108,29 @@ class TadDataCenter
         }
     }
 
+    // 填答內容轉為可安全輸出的 HTML：一般欄位一律跳脫；所見即所得欄位用 HTMLPurifier 過濾，沒有 HTMLPurifier 時也改為跳脫
+    private function ansToHtml($values, $col_type = '')
+    {
+        $values = array_map('strval', (array) $values);
+
+        if ('ckeditor' === $col_type && class_exists('HTMLPurifier')) {
+            static $purifier = null;
+            if (null === $purifier) {
+                $config = \HTMLPurifier_Config::createDefault();
+                // 不寫入快取檔，避免目錄權限問題
+                $config->set('Cache.DefinitionImpl', null);
+                $purifier = new \HTMLPurifier($config);
+            }
+            return implode('、', array_map([$purifier, 'purify'], $values));
+        }
+
+        $escaped = array_map(static function ($v) {
+            return htmlspecialchars($v, ENT_QUOTES, 'UTF-8');
+        }, $values);
+
+        return nl2br(implode('、', $escaped));
+    }
+
     //已填答案列表： $del_col_name= 'uid'(顯示刪除，並以 uid 為參數) ，$display_mode=vertical
     public function getCustomAns($call_back_func = '', $del_col_name = false, $display_mode = '')
     {
@@ -1137,7 +1160,7 @@ class TadDataCenter
                 $col_type[$data_name] = $dcq['type'];
                 $answer               = [];
                 foreach ($ans as $a) {
-                    $answer[] = nl2br(implode('、', $a[$data_name]));
+                    $answer[] = $this->ansToHtml($a[$data_name] ?? [], $dcq['type']);
                 }
                 $dcq_answer = implode(';', $answer);
                 $main .= "<ul>
@@ -1194,7 +1217,7 @@ class TadDataCenter
                         $TadUpFiles->set_col($this->ans_col_name, $col_sn);
                         $main .= $TadUpFiles->show_files('', true, 'filename', false, false, null, null, false);
                     } else {
-                        $main .= nl2br(implode('、', $ans_arr[$data_name]));
+                        $main .= $this->ansToHtml($ans_arr[$data_name] ?? [], $col_type[$data_name]);
                     }
                     $main .= '</li>';
 

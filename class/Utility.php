@@ -1734,6 +1734,36 @@ class Utility
         return self::getXoopsModuleConfig('tadtools');
     }
 
+    // Smarty 修飾器 |substr 的實作（由 preloads/core.php 註冊）；先轉字串，避免 null 傳入 substr() 的棄用警告
+    public static function smarty_substr($string, $start = 0, $length = null)
+    {
+        $string = is_scalar($string) ? (string) $string : '';
+
+        return null === $length ? substr($string, (int) $start) : substr($string, (int) $start, (int) $length);
+    }
+
+    // 取得 XOOPS 核心內附 jQuery（Frameworks/jquery/jquery.js）的主版號，讀檔頭註解判斷；無法判斷時回傳 0
+    public static function get_core_jquery_major()
+    {
+        static $major = null;
+        if (null !== $major) {
+            return $major;
+        }
+
+        $major = 0;
+        // browse.php?Frameworks/... 對應到 XOOPS_PATH（xoops_lib）
+        $file = defined('XOOPS_PATH') ? XOOPS_PATH . '/Frameworks/jquery/jquery.js' : '';
+
+        if ('' !== $file && is_file($file)) {
+            $head = (string) file_get_contents($file, false, null, 0, 400);
+            if (preg_match('/jQuery (?:JavaScript Library )?v(\d+)\./', $head, $m)) {
+                $major = (int) $m[1];
+            }
+        }
+
+        return $major;
+    }
+
     public static function get_jquery($ui = false, $mode = '', $theme = 'base')
     {
         global $xoTheme;
