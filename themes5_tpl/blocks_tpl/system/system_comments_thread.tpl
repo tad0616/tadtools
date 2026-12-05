@@ -47,7 +47,7 @@
     <{if $commentform|default:false}>
         <div class="aligncenter">
             <button class="btn-comment btn btn-primary btn-md" data-bs-toggle="modal" data-bs-target="#comments-form">
-                <span class="glyphicon glyphicon-comment"></span> Add Comment
+                <span class="fa fa-comment" aria-hidden="true"></span> Add Comment
             </button>
         </div>
         <!-- Modal -->

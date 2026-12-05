@@ -1,5 +1,5 @@
 <{if $xoBlocks.canvas_right|default:null}>
-    <h2 class="sr-only visually-hidden">右邊區域內容</h2>
+    <h2 class="visually-hidden">右邊區域內容</h2>
 	<{foreach item=block from=$xoBlocks.canvas_right|default:null}>
         <{if $block.content|default:false}>
             <div class="rightBlock dont-print">

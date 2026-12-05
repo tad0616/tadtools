@@ -10,7 +10,7 @@
                         <{$smarty.const.TF_USER_ENTER}><{/if}>
                     </legend>
                     <{if $login_description|default:false}><div class="alert alert-warning" role="alert" style="font-size: 0.825rem;"><{$login_description|default:''}></div><{/if}>
-                    <div class="form-group row mb-3">
+                    <div class="row mb-3">
                         <label class="col-md-4 col-form-label text-sm-end" for="uname">
                             <{$smarty.const.TF_USER_S_ID}>
                         </label>
@@ -19,7 +19,7 @@
                         </div>
                     </div>
 
-                    <div class="form-group row mb-3">
+                    <div class="row mb-3">
                         <label class="col-md-4 col-form-label text-sm-end" for="pass">
                             <{$smarty.const.TF_USER_S_PASS}>
                         </label>
@@ -28,7 +28,7 @@
                         </div>
                     </div>
 
-                    <div class="form-group row mb-3">
+                    <div class="row mb-3">
                         <label class="col-md-4 col-form-label text-sm-end">
                         </label>
                         <div class="col-md-8 d-grid gap-2">
@@ -40,7 +40,7 @@
                             <input type="hidden" name="rememberme" value="On">
                             <input type="hidden" name="op" value="login">
                             <input type="hidden" name="xoops_login" value="1">
-                            <button type="submit" class="btn btn-warning btn-block"><{$smarty.const.TF_USER_ENTER}></button>
+                            <button type="submit" class="btn btn-warning"><{$smarty.const.TF_USER_ENTER}></button>
                         </div>
                     </div>
                 </fieldset>

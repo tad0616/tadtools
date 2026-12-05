@@ -13,7 +13,7 @@
     <div id="loginMsg" class="text-white mb-2 p-2" role="alert" aria-live="assertive" aria-atomic="true" aria-relevant="text" tabindex="-1" style="background-color:#910613;"></div>
 
     <form id="loginForm" action="<{$xoops_url}>/user.php" method="post" role="form">
-      <div class="form-group row mb-3">
+      <div class="row mb-3">
         <div class="col-sm-12">
           <div class="input-group">
               <label for="uname" class="input-group-text"><{$lang_username|default:''}></label>
@@ -22,7 +22,7 @@
         </div>
       </div>
 
-      <div class="form-group row mb-3">
+      <div class="row mb-3">
         <div class="col-sm-12">
           <div class="input-group">
             <label for="pass" class="input-group-text"><{$lang_password|default:''}></label>

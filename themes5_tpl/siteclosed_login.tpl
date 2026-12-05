@@ -1,7 +1,7 @@
 <h1 class="text-center"><{$lang_siteclosemsg|default:''}></h1>
-<div class="jumbotron">
+<div class="p-4 p-md-5 mb-4 bg-light rounded-3">
     <form action="<{$xoops_url}>/user.php" method="post" role="form">
-        <div class="form-group row mb-3">
+        <div class="row mb-3">
             <label class="col-md-2 col-form-label text-md-end">
                 <{$smarty.const.TF_USER_S_ID}>
             </label>
@@ -24,7 +24,7 @@
                 <input type="hidden" name="rememberme" value="On">
                 <input type="hidden" name="op" value="login">
                 <input type="hidden" name="xoops_login" value="1">
-                <button type="submit" class="btn btn-primary btn-block"><{$smarty.const.TF_USER_ENTER}></button>
+                <button type="submit" class="btn btn-primary"><{$smarty.const.TF_USER_ENTER}></button>
             </div>
         </div>
 

@@ -5,7 +5,7 @@
         <!-- 若是有左、右區塊 -->
         <div id="xoops_theme_left_zone" class="<{if $lb_width=="auto"}>col-lg<{else}>col-xl-<{$lb_width|default:''}><{/if}> order-2 order-xl-1">
             <div id="xoops_theme_left" style="<{$leftBlocks|default:''}>">
-                <a accesskey="L" href="#xoops_theme_left_zone"  id="xoops_theme_left_zone_key" class="sr-only-focusable" aria-label="跳到左邊區域">:::</a>
+                <a accesskey="L" href="#xoops_theme_left_zone"  id="xoops_theme_left_zone_key" class="visually-hidden-focusable" aria-label="跳到左邊區域">:::</a>
                 <{include file="$xoops_rootpath/modules/tadtools/themes5_tpl/leftBlock.tpl"}>
             </div>
         </div>
@@ -16,7 +16,7 @@
 
         <div id="xoops_theme_right_zone" class="<{if $rb_width=="auto"}>col-lg<{else}>col-xl-<{$rb_width|default:''}><{/if}> order-3 order-xl-3">
             <div id="xoops_theme_right"  style="<{$rightBlocks|default:''}>">
-                <a accesskey="B"  href="#xoops_theme_right_zone" id="xoops_theme_right_zone_key" class="sr-only-focusable" aria-label="跳到右邊區域">:::</a>
+                <a accesskey="B"  href="#xoops_theme_right_zone" id="xoops_theme_right_zone_key" class="visually-hidden-focusable" aria-label="跳到右邊區域">:::</a>
                 <{include file="$xoops_rootpath/modules/tadtools/themes5_tpl/rightBlock.tpl"}>
             </div>
         </div>
@@ -34,7 +34,7 @@
 
         <div id="xoops_theme_left_zone" class="<{if $lb_width=="auto"}>col-lg<{else}>col-xl-<{$lb_width|default:''}><{/if}> order-2 order-xl-1">
             <div id="xoops_theme_left" style="<{$leftBlocks|default:''}>">
-                <a accesskey="L" href="#xoops_theme_left_zone"  id="xoops_theme_left_zone_key" class="sr-only-focusable" aria-label="跳到左邊區域">:::</a>
+                <a accesskey="L" href="#xoops_theme_left_zone"  id="xoops_theme_left_zone_key" class="visually-hidden-focusable" aria-label="跳到左邊區域">:::</a>
                 <{include file="$xoops_rootpath/modules/tadtools/themes5_tpl/leftBlock.tpl"}>
             </div>
         </div>
@@ -59,7 +59,7 @@
 
         <div id="xoops_theme_right_zone" class="<{if $rb_width=="auto"}>col-lg<{else}>col-xl-<{$rb_width|default:''}><{/if}> order-2 order-xl-2">
             <div id="xoops_theme_right"  style="<{$rightBlocks|default:''}>">
-                <a accesskey="B"  href="#xoops_theme_right_zone" id="xoops_theme_right_zone_key" class="sr-only-focusable" aria-label="跳到右邊區域">:::</a>
+                <a accesskey="B"  href="#xoops_theme_right_zone" id="xoops_theme_right_zone_key" class="visually-hidden-focusable" aria-label="跳到右邊區域">:::</a>
                 <{include file="$xoops_rootpath/modules/tadtools/themes5_tpl/rightBlock.tpl"}>
             </div>
         </div>

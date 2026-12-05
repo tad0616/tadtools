@@ -52,7 +52,7 @@
 
             <{if $xoops_isadmin|default:false}>
                 <li role="none">
-                    <a href="<{$xoops_url}>/modules/tad_themes/admin/dropdown.php" role="menuitem" title="<{$smarty.const._TAD_MENU_CONFIG}>"><i class="fa fa-plus-circle" aria-hidden="true"></i><span class="sr-only visually-hidden"><{$smarty.const._TAD_MENU_CONFIG}></span></a>
+                    <a href="<{$xoops_url}>/modules/tad_themes/admin/dropdown.php" role="menuitem" title="<{$smarty.const._TAD_MENU_CONFIG}>"><i class="fa fa-plus-circle" aria-hidden="true"></i><span class="visually-hidden"><{$smarty.const._TAD_MENU_CONFIG}></span></a>
                 </li>
                 <{if $xoops_dirname=="" || $xoops_dirname=="system" || $xoops_dirname|substr:0:3=="kw_"}>
                     <li role="none">

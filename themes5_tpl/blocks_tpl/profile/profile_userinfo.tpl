@@ -89,9 +89,9 @@
 <{if $modules|default:false}>
     <h3><{$recent_activity|default:''}></h3>
     <{foreach item=module from=$modules}>
-        <div class="panel">
-            <div class="panel-heading"><{$module.name}> (<{$module.showall_link}>)</div>
-            <ul class="list-group">
+        <div class="card mb-3">
+            <div class="card-header"><{$module.name}> (<{$module.showall_link}>)</div>
+            <ul class="list-group list-group-flush">
             <{foreach item=result from=$module.results}>
                 <li class="list-group-item"><img src="<{$result.image}>" alt="<{$module.name}>"> <a href="<{$result.link}>"><{$result.title}></a> (<{$result.time}>)</li>
             <{/foreach}>

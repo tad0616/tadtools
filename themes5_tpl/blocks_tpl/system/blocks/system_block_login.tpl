@@ -1,6 +1,6 @@
 <div class="loginform">
   <form action="<{$xoops_url}>/user.php" method="post" role="form">
-    <div class="form-group row mb-3">
+    <div class="row mb-3">
       <label class="col-md-4 col-form-label text-sm-end" for="uname">
         <{$smarty.const.TF_USER_S_ID}>
       </label>
@@ -9,7 +9,7 @@
       </div>
     </div>
 
-    <div class="form-group row mb-3">
+    <div class="row mb-3">
       <label class="col-md-4 col-form-label text-sm-end" for="pass">
         <{$smarty.const.TF_USER_S_PASS}>
       </label>
@@ -18,7 +18,7 @@
       </div>
     </div>
 
-    <div class="form-group row mb-3">
+    <div class="row mb-3">
       <label class="col-md-4 col-form-label text-sm-end checkbox" for="rememberme">
         <{if isset($block.lang_rememberme)}>
             <input type="checkbox" name="rememberme" id="rememberme" value="On" class="formButton">
@@ -35,12 +35,12 @@
         <input type="hidden" name="op" value="login">
         <input type="hidden" name="xoops_login" value="1"/>
         <{$block.sslloginlink|default:''}>
-        <button type="submit" class="btn btn-primary btn-block"><{$smarty.const.TF_USER_ENTER}></button>
+        <button type="submit" class="btn btn-primary"><{$smarty.const.TF_USER_ENTER}></button>
       </div>
     </div>
 
     <{if $allow_register|default:false}>
-      <div class="form-group row mb-3">
+      <div class="row mb-3">
         <div class="col-md-5">
           <a href="<{$xoops_url}>/register.php" class="btn btn-sm btn-link">
             <span class="fa fa-pencil"></span>

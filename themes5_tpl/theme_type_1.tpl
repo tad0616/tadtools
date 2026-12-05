@@ -2,7 +2,7 @@
     <{if $xoBlocks.canvas_left|default:null or $xoBlocks.canvas_right|default:null}>
         <div id="xoops_theme_left_zone" class="col-xl-<{$lb_width|default:''}> order-2 order-xl-1">
             <div id="xoops_theme_left" style="<{$leftBlocks|default:''}>">
-                <a accesskey="L" href="#xoops_theme_left_zone"  id="xoops_theme_left_zone_key" class="sr-only-focusable" aria-label="跳到左邊區域">:::</a>
+                <a accesskey="L" href="#xoops_theme_left_zone"  id="xoops_theme_left_zone_key" class="visually-hidden-focusable" aria-label="跳到左邊區域">:::</a>
 
                 <{if $xoBlocks.canvas_left|default:null}>
                     <{include file="$xoops_rootpath/modules/tadtools/themes5_tpl/leftBlock.tpl"}>

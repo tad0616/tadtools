@@ -560,7 +560,8 @@ class TadUpFiles
                 $file_name = $this->hash ? $hash_filename : $file_name;
                 $img_size  = '';
                 // 檔案與圖片分支都會用到副檔名
-                $fext = strtolower(pathinfo($file_name, PATHINFO_EXTENSION));
+                $fext           = strtolower(pathinfo($file_name, PATHINFO_EXTENSION));
+                $tooltip_toggle = (($_SESSION['bootstrap'] ?? '') == 5) ? 'data-bs-toggle="tooltip"' : 'data-toggle="tooltip"';
 
                 if ($thumb) {
                     if ($kind === 'file') {
@@ -574,10 +575,10 @@ class TadUpFiles
                             <div class='col-sm-3 text-left text-start'>
                             </div>
                             <div class='col-sm-6 text-center'>
-                                <a href=\"javascript:remove_file('{$files_sn}', '{$this->thumbs_dir}');\" style='font-size: 0.8rem;' class='text-danger' data-toggle=\"tooltip\" title=\"" . sprintf(_TM_FILE_DEL_BY, $uid_name, $uid_name) . "\">
+                                <a href=\"javascript:remove_file('{$files_sn}', '{$this->thumbs_dir}');\" style='font-size: 0.8rem;' class='text-danger' {$tooltip_toggle} title=\"" . sprintf(_TM_FILE_DEL_BY, $uid_name, $uid_name) . "\">
                                     <i class=\"fa fa-trash\"></i> " . _TAD_DEL . "
                                 </a></div>
-                            <div class='col-sm-3 text-right'>
+                            <div class='col-sm-3 text-right text-end'>
                             </div>
                         </div>";
 
@@ -606,15 +607,15 @@ class TadUpFiles
                         $thumb_tool = "
                         <table class='table'>
                             <tr>
-                            <td class='text-right'>
+                            <td class='text-right text-end'>
                                 <a href=\"javascript:rotate_img('left','{$files_sn}','{$this->dir}{$this->subdir}','{$this->image_dir}','{$this->thumbs_dir}','{$file_name}','{$file_type}')\" id='left90'><i class=\"fa fa-undo text-success\" title='" . TADTOOLS_ROTATE_LEFT . "'></i></a>
                             </td>
                             <td class='text-center'>
-                                <a href=\"javascript:remove_file('{$files_sn}', '{$this->thumbs_dir}');\" style='font-size: 0.8rem;' class='text-danger' data-toggle=\"tooltip\" title=\"" . sprintf(_TM_FILE_DEL_BY, $uid_name, $uid_name) . "\">
+                                <a href=\"javascript:remove_file('{$files_sn}', '{$this->thumbs_dir}');\" style='font-size: 0.8rem;' class='text-danger' {$tooltip_toggle} title=\"" . sprintf(_TM_FILE_DEL_BY, $uid_name, $uid_name) . "\">
                                     <i class=\"fa fa-times text-danger\" title=\"" . _TAD_DEL . "\"></i>
                                 </a>
                             </td>
-                            <td class='text-left'>
+                            <td class='text-left text-start'>
                                 <a href=\"javascript:rotate_img('right','{$files_sn}','{$this->dir}{$this->subdir}','{$this->image_dir}','{$this->thumbs_dir}','{$file_name}','{$file_type}')\" id='right90'><i class=\"fa fa-repeat text-info\" title='" . TADTOOLS_ROTATE_RIGHT . "'></i></a>
                             </td>
                             </tr>
@@ -628,7 +629,7 @@ class TadUpFiles
                     $w  = 'width:130px; word-break: break-word;';
                     $w2 = "width:{$this->thumb_width}; float:left; margin-right:10px;";
                 } else {
-                    $thumb_tool = "<a href=\"javascript:remove_file('{$files_sn}', '{$this->thumbs_dir}');\" style='font-size: 0.8rem;' class='text-danger' data-toggle=\"tooltip\" title=\"" . sprintf(_TM_FILE_DEL_BY, $uid_name, $uid_name) . "\">
+                    $thumb_tool = "<a href=\"javascript:remove_file('{$files_sn}', '{$this->thumbs_dir}');\" style='font-size: 0.8rem;' class='text-danger' {$tooltip_toggle} title=\"" . sprintf(_TM_FILE_DEL_BY, $uid_name, $uid_name) . "\">
                                 <i class=\"fa fa-trash\"></i> " . _TAD_DEL . '</a></div>';
                     $thumb_style  = '';
                     $thumb_style2 = '';
@@ -683,7 +684,7 @@ class TadUpFiles
                     $file_href = ($kind === 'file') ? "href='{$this->TadUpFilesUrl}/{$file_name}'" : "href='{$this->TadUpFilesImgUrl}/{$file_name}' class='fancybox_demo' rel='demo'";
                     $all_file .= "
                 <li id='fdtr_{$files_sn}' name='{$files_sn}'>
-                    <i class='fa fa-times-circle' aria-hidden='true' onClick=\"remove_file('{$files_sn}', '{$this->thumbs_dir}');\" style='color: red;position: relative; float:right; z-index:10;' data-toggle=\"tooltip\" title=\"" . sprintf(_TM_FILE_DEL_BY, $uid_name, $uid_name) . "\"></i>
+                    <i class='fa fa-times-circle' aria-hidden='true' onClick=\"remove_file('{$files_sn}', '{$this->thumbs_dir}');\" style='color: red;position: relative; float:right; z-index:10;' {$tooltip_toggle} title=\"" . sprintf(_TM_FILE_DEL_BY, $uid_name, $uid_name) . "\"></i>
                     <a $file_href style='position: relative;z-index:9;'>{$show_file_name}</a>
                 </li>
                 ";

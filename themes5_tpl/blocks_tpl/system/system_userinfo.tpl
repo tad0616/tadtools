@@ -34,78 +34,78 @@
   <div class="list-group">
       <{if $user_websiteurl|default:false}>
         <div class="list-group-item">
-          <h4 class="list-group-item-heading"><{$lang_website|default:''}></h4>
-          <p class="list-group-item-text"><{$user_websiteurl|default:''}></p>
+          <h4 class="mb-1"><{$lang_website|default:''}></h4>
+          <p class="mb-0"><{$user_websiteurl|default:''}></p>
         </div>
       <{/if}>
 
       <{if $user_email|default:false}>
         <div class="list-group-item">
-          <h4 class="list-group-item-heading"><{$lang_email|default:''}></h4>
-          <p class="list-group-item-text"><{$user_email|default:''}></p>
+          <h4 class="mb-1"><{$lang_email|default:''}></h4>
+          <p class="mb-0"><{$user_email|default:''}></p>
         </div>
       <{/if}>
 
       <{if !$user_ownpage == true}>
         <div class="list-group-item">
-          <h4 class="list-group-item-heading"><{$lang_privmsg|default:''}></h4>
-          <p class="list-group-item-text"><{$user_pmlink|default:''}></p>
+          <h4 class="mb-1"><{$lang_privmsg|default:''}></h4>
+          <p class="mb-0"><{$user_pmlink|default:''}></p>
         </div>
       <{/if}>
 
       <{if $user_icq|default:false}>
         <div class="list-group-item">
-          <h4 class="list-group-item-heading"><{$lang_icq|default:''}></h4>
-          <p class="list-group-item-text"><{$user_icq|default:''}></p>
+          <h4 class="mb-1"><{$lang_icq|default:''}></h4>
+          <p class="mb-0"><{$user_icq|default:''}></p>
         </div>
       <{/if}>
 
       <{if $user_aim|default:false}>
         <div class="list-group-item">
-          <h4 class="list-group-item-heading"><{$lang_aim|default:''}></h4>
-          <p class="list-group-item-text"><{$user_aim|default:''}></p>
+          <h4 class="mb-1"><{$lang_aim|default:''}></h4>
+          <p class="mb-0"><{$user_aim|default:''}></p>
         </div>
       <{/if}>
 
       <{if $user_yim|default:false}>
         <div class="list-group-item">
-          <h4 class="list-group-item-heading"><{$lang_yim|default:''}></h4>
-          <p class="list-group-item-text"><{$user_yim|default:''}></p>
+          <h4 class="mb-1"><{$lang_yim|default:''}></h4>
+          <p class="mb-0"><{$user_yim|default:''}></p>
         </div>
       <{/if}>
 
       <{if $user_msnm|default:false}>
         <div class="list-group-item">
-          <h4 class="list-group-item-heading"><{$lang_msnm|default:''}></h4>
-          <p class="list-group-item-text"><{$user_msnm|default:''}></p>
+          <h4 class="mb-1"><{$lang_msnm|default:''}></h4>
+          <p class="mb-0"><{$user_msnm|default:''}></p>
         </div>
       <{/if}>
 
       <{if $user_location|default:false}>
         <div class="list-group-item">
-          <h4 class="list-group-item-heading"><{$lang_location|default:''}></h4>
-          <p class="list-group-item-text"><{$user_location|default:''}></p>
+          <h4 class="mb-1"><{$lang_location|default:''}></h4>
+          <p class="mb-0"><{$user_location|default:''}></p>
         </div>
       <{/if}>
 
       <{if $user_occupation|default:false}>
         <div class="list-group-item">
-          <h4 class="list-group-item-heading"><{$lang_occupation|default:''}></h4>
-          <p class="list-group-item-text"><{$user_occupation|default:''}></p>
+          <h4 class="mb-1"><{$lang_occupation|default:''}></h4>
+          <p class="mb-0"><{$user_occupation|default:''}></p>
         </div>
       <{/if}>
 
       <{if $user_interest|default:false}>
         <div class="list-group-item">
-          <h4 class="list-group-item-heading"><{$lang_interest|default:''}></h4>
-          <p class="list-group-item-text"><{$user_interest|default:''}></p>
+          <h4 class="mb-1"><{$lang_interest|default:''}></h4>
+          <p class="mb-0"><{$user_interest|default:''}></p>
         </div>
       <{/if}>
 
       <{if $user_extrainfo|default:false}>
         <div class="list-group-item">
-          <h4 class="list-group-item-heading"><{$lang_extrainfo|default:''}></h4>
-          <p class="list-group-item-text"><{$user_extrainfo|default:''}></p>
+          <h4 class="mb-1"><{$lang_extrainfo|default:''}></h4>
+          <p class="mb-0"><{$user_extrainfo|default:''}></p>
         </div>
       <{/if}>
   </div>
@@ -114,23 +114,23 @@
 
   <div class="list-group">
     <div class="list-group-item">
-      <h4 class="list-group-item-heading"><{$lang_membersince|default:''}></h4>
-      <p class="list-group-item-text"><{$user_joindate|default:''}></p>
+      <h4 class="mb-1"><{$lang_membersince|default:''}></h4>
+      <p class="mb-0"><{$user_joindate|default:''}></p>
     </div>
   </div>
 
   <div class="list-group">
     <div class="list-group-item">
-      <h4 class="list-group-item-heading"><{$lang_rank|default:''}></h4>
-      <p class="list-group-item-text"><{$user_rankimage|default:''}> <{$user_ranktitle|default:''}></p>
+      <h4 class="mb-1"><{$lang_rank|default:''}></h4>
+      <p class="mb-0"><{$user_rankimage|default:''}> <{$user_ranktitle|default:''}></p>
     </div>
   </div>
 
 
   <div class="list-group">
     <div class="list-group-item">
-      <h4 class="list-group-item-heading"><{$lang_posts|default:''}></h4>
-      <p class="list-group-item-text"><{$user_posts|default:''}></p>
+      <h4 class="mb-1"><{$lang_posts|default:''}></h4>
+      <p class="mb-0"><{$user_posts|default:''}></p>
     </div>
   </div>
 
@@ -138,8 +138,8 @@
 
   <div class="list-group">
     <div class="list-group-item">
-      <h4 class="list-group-item-heading"><{$lang_lastlogin|default:''}></h4>
-      <p class="list-group-item-text"><{$user_lastlogin|default:''}></p>
+      <h4 class="mb-1"><{$lang_lastlogin|default:''}></h4>
+      <p class="mb-0"><{$user_lastlogin|default:''}></p>
     </div>
   </div>
 

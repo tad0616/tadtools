@@ -30,7 +30,7 @@
                 <{/foreach}>
             <{/foreach}>
             <tr>
-                <td class="foot txtcenter" colspan="3"><button class="btn btn-primary" type="submit" name="not_submit"><span class="glyphicon glyphicon-save"></span> <{$lang_updatenow|default:''}></button></td>
+                <td class="foot txtcenter" colspan="3"><button class="btn btn-primary" type="submit" name="not_submit"><span class="fa fa-save" aria-hidden="true"></span> <{$lang_updatenow|default:''}></button></td>
             </tr>
         </table>
         <div class="txtcenter">
