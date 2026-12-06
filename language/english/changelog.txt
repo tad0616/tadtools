@@ -1,3 +1,32 @@
+TadTools 4.1.1 (Released 2026-12-07)
+====================================
+1. Fixed plain text files such as .txt being mistakenly rejected as disallowed file types during upload
+2. Fixed undefined variable warnings when checking category permissions for guests and now fetches categories according to actual group permissions
+3. Fixed PHP 8 deprecation warnings when theme type is not set
+4. Updated FooTable to use native syntax for jQuery 4 compatibility
+5. Restored floating label styling on the navbar login form while maintaining accessibility compliance
+6. Migrated shared permission and group helper functions to parameterized queries and fixed SQL syntax error when fetching group members
+7. Added security token validation when saving theme settings in the admin panel
+8. Hardened input validation for 360 panorama viewer, font preview, image rotation, and file deletion endpoints
+9. Fixed duplicate footer output on the admin index page and undefined variable warnings in blocks and APIs
+10. Restricted custom form submissions to authorized sessions and added security token validation
+11. Restricted image rotation to images displayed in the current editing view
+12. Removed administrator email exposure from the App site info API for unauthenticated visitors
+13. Added security token validation to file deletion, file sorting, custom form field/answer deletion, and theme config reload; restricted guest theme reload to same-site requests with a 1-minute rate limit
+14. Fixed potential open redirect after deleting custom form records
+15. Removed the obsolete PDF font conversion script that could be triggered by any logged-in user
+16. Fixed extra backslashes being added to quotes in custom form responses
+17. Added security token validation to custom form field sorting
+18. Fixed confirm button not working when both old and new delete confirmation dialogs appear on the same page
+19. Fixed stored XSS in custom form answer lists where submitted HTML or JavaScript could be executed
+20. Loaded the matching jQuery Migrate version based on the site's jQuery version when enabled (bundled jQuery Migrate 4.0.2)
+21. Switched theme menu templates to use the formally registered substr modifier to avoid Smarty 4 deprecation notices
+22. Added a 10-minute cache for broadcast content to avoid fetching on every page load
+23. Updated legacy Bootstrap classes in Bootstrap 5 shared theme templates and upload widgets, and fixed visually hidden links and icon display
+24. Fixed missed hashed image deletion, missing group download permission check, undefined extension warnings, and parameterized queries in TadUpFiles
+25. Fixed Windows filename encoding conversion causing copy failures when previewing or downloading attachments with non-ASCII names (e.g., PDF)
+26. Disabled automatic browser speech synthesis by default in GLightbox while keeping ARIA live screen-reader announcements
+
 TadTools 4.1.0 (Released 2026-12-03)
 ====================================
 1. Improved slideshow (tad_slide 1.2.0) accessibility: screen readers now announce "slide X of Y" and the slide content on change (including text-only slides), announce the pause/play state, and the pagination dots use proper semantics
