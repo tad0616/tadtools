@@ -14,7 +14,7 @@ class GLightbox
     public $show_jquery;
     public $show_js;
     public $skin = 'fancybox2';
-    public $speech = true;
+    public $speech = false;
 
     // 建構函數（參數與 FancyBox 保持一致，方便日後模組轉移）
     public function __construct($name = '', $width = '90%', $height = null, $show_jquery = false, $show_js = true)

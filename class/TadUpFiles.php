@@ -1116,7 +1116,7 @@ class TadUpFiles
                 $new_filename = $this->force_filename;
             }
 
-            $os_charset = (PATH_SEPARATOR === ':') ? 'UTF-8' : 'Big5';
+            $os_charset = $this->getOsCharset();
             if ($os_charset != _CHARSET) {
                 $new_filename = iconv(_CHARSET, $os_charset, $new_filename);
             }
@@ -2263,7 +2263,7 @@ class TadUpFiles
         Utility::query($sql, 'i', [(int) $files_sn], null, null, $this->mysqli) or Utility::web_error($sql, __FILE__, __LINE__);
 
         $file_hd_saved = ($file['kind'] === 'img') ? "{$this->TadUpFilesImgDir}/{$dl_name}" : "{$this->TadUpFilesDir}/{$dl_name}";
-        $os_charset    = (PATH_SEPARATOR === ':') ? 'UTF-8' : 'Big5';
+        $os_charset    = $this->getOsCharset();
 
         if (function_exists('mb_http_output')) {
             mb_http_output('pass');
@@ -2388,7 +2388,7 @@ class TadUpFiles
         $tmp_url = XOOPS_URL . "/uploads/{$this->dir}/tmp/{$file['files_sn']}";
         Utility::mk_dir($tmp_dir);
         $tmp_file     = $tmp_dir . '/' . $file_display;
-        $tmp_file_url = $tmp_url . '/' . $file_display;
+        $tmp_file_url = $tmp_url . '/' . rawurlencode($file_display);
 
         if (!file_exists($tmp_file)) {
             if (!copy($file_hd_saved, $tmp_file)) {
@@ -2396,7 +2396,7 @@ class TadUpFiles
             }
         }
 
-        if ($this->auto_charset != 0) {
+        if ($os_charset != _CHARSET && $this->auto_charset != 0) {
             $tmp_file_url = Utility::auto_charset($tmp_file_url);
         }
 
@@ -2416,5 +2416,17 @@ class TadUpFiles
             redirect_header($_SERVER['PHP_SELF'], 3, "File does not exist");
         }
         exit;
+    }
+
+    /**
+     * 取得檔案系統使用的編碼（PHP 7.1 起 Windows 原生支援 UTF-8 檔名 API，不再轉為 Big5）。
+     */
+    private function getOsCharset()
+    {
+        if (PHP_VERSION_ID >= 70100 || PATH_SEPARATOR === ':') {
+            return 'UTF-8';
+        }
+
+        return 'Big5';
     }
 }
