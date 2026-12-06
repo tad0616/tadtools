@@ -1,0 +1,1004 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light dark">
+  <title>Utility 使用手冊 — TadTools</title>
+  <style>
+    :root {
+      --bg-light: #f8fafc;
+      --bg-dark: #0f172a;
+      --surface-light: #ffffff;
+      --surface-dark: #1e293b;
+      --surface-alt-light: #f1f5f9;
+      --surface-alt-dark: #273449;
+      --text-light: #0f172a;
+      --text-dark: #e2e8f0;
+      --muted-light: #475569;
+      --muted-dark: #94a3b8;
+      --border-light: #cbd5e1;
+      --border-dark: #334155;
+      --brand-light: #0369a1;
+      --brand-dark: #38bdf8;
+      --brand-soft-light: #e0f2fe;
+      --brand-soft-dark: #0c4a6e;
+      --warn-bg-light: #fef3c7;
+      --warn-bg-dark: #451a03;
+      --warn-border-light: #d97706;
+      --warn-border-dark: #f59e0b;
+      --code-bg-light: #1e293b;
+      --code-bg-dark: #020617;
+      --code-text-light: #f8fafc;
+      --code-text-dark: #e2e8f0;
+      --inline-code-bg-light: #e2e8f0;
+      --inline-code-bg-dark: #334155;
+
+      --bg: var(--bg-light);
+      --surface: var(--surface-light);
+      --surface-alt: var(--surface-alt-light);
+      --text: var(--text-light);
+      --muted: var(--muted-light);
+      --border: var(--border-light);
+      --brand: var(--brand-light);
+      --brand-soft: var(--brand-soft-light);
+      --warn-bg: var(--warn-bg-light);
+      --warn-border: var(--warn-border-light);
+      --code-bg: var(--code-bg-light);
+      --code-text: var(--code-text-light);
+      --inline-code-bg: var(--inline-code-bg-light);
+
+      color-scheme: light dark;
+      accent-color: var(--brand);
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: var(--bg-dark);
+        --surface: var(--surface-dark);
+        --surface-alt: var(--surface-alt-dark);
+        --text: var(--text-dark);
+        --muted: var(--muted-dark);
+        --border: var(--border-dark);
+        --brand: var(--brand-dark);
+        --brand-soft: var(--brand-soft-dark);
+        --warn-bg: var(--warn-bg-dark);
+        --warn-border: var(--warn-border-dark);
+        --code-bg: var(--code-bg-dark);
+        --code-text: var(--code-text-dark);
+        --inline-code-bg: var(--inline-code-bg-dark);
+      }
+    }
+
+    @supports (color: light-dark(white, black)) {
+      :root {
+        --bg: light-dark(var(--bg-light), var(--bg-dark));
+        --surface: light-dark(var(--surface-light), var(--surface-dark));
+        --surface-alt: light-dark(var(--surface-alt-light), var(--surface-alt-dark));
+        --text: light-dark(var(--text-light), var(--text-dark));
+        --muted: light-dark(var(--muted-light), var(--muted-dark));
+        --border: light-dark(var(--border-light), var(--border-dark));
+        --brand: light-dark(var(--brand-light), var(--brand-dark));
+        --brand-soft: light-dark(var(--brand-soft-light), var(--brand-soft-dark));
+        --warn-bg: light-dark(var(--warn-bg-light), var(--warn-bg-dark));
+        --warn-border: light-dark(var(--warn-border-light), var(--warn-border-dark));
+        --code-bg: light-dark(var(--code-bg-light), var(--code-bg-dark));
+        --code-text: light-dark(var(--code-text-light), var(--code-text-dark));
+        --inline-code-bg: light-dark(var(--inline-code-bg-light), var(--inline-code-bg-dark));
+      }
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans TC", "Microsoft JhengHei", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.7;
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: 280px minmax(0, 1fr);
+      min-height: 100vh;
+    }
+
+    aside.sidebar {
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      overflow-y: auto;
+      padding: 1.5rem 1.25rem;
+      background: var(--surface);
+      border-inline-end: 1px solid var(--border);
+    }
+    .brand {
+      font-size: 1.2rem;
+      font-weight: 700;
+      color: var(--brand);
+      margin: 0 0 0.25rem;
+    }
+    .brand-sub {
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin: 0 0 1rem;
+    }
+    .toc-search {
+      width: 100%;
+      padding: 0.5rem 0.7rem;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      background: var(--bg);
+      color: var(--text);
+      font-size: 0.9rem;
+      margin-bottom: 0.5rem;
+    }
+    .search-hint {
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin: 0 0 0.9rem;
+    }
+    nav.toc ul {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+    }
+    nav.toc li { margin: 0.15rem 0; }
+    nav.toc a {
+      display: block;
+      padding: 0.35rem 0.6rem;
+      border-radius: 6px;
+      color: var(--text);
+      text-decoration: none;
+      font-size: 0.91rem;
+    }
+    nav.toc a:hover, nav.toc a:focus-visible {
+      background: var(--brand-soft);
+      color: var(--brand);
+    }
+    .related-doc {
+      margin-top: 1.25rem;
+      padding-top: 1rem;
+      border-top: 1px solid var(--border);
+      font-size: 0.85rem;
+      color: var(--muted);
+      display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
+    }
+    .related-doc a { color: var(--brand); text-decoration: none; }
+    .related-doc a:hover { text-decoration: underline; }
+
+    main.content {
+      padding: 2rem clamp(1.25rem, 4vw, 3.5rem) 4rem;
+      max-width: 1140px;
+      width: 100%;
+    }
+    header.hero {
+      border-bottom: 2px solid var(--border);
+      padding-bottom: 1.25rem;
+      margin-bottom: 2rem;
+    }
+    header.hero h1 {
+      margin: 0 0 0.5rem;
+      font-size: clamp(1.7rem, 3vw, 2.3rem);
+      color: var(--brand);
+    }
+    .badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-top: 0.75rem;
+    }
+    .badge {
+      display: inline-block;
+      padding: 0.2rem 0.65rem;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      background: var(--brand-soft);
+      color: var(--brand);
+    }
+
+    section {
+      margin-bottom: 2.75rem;
+      scroll-margin-top: 1.25rem;
+    }
+    h2 {
+      font-size: 1.42rem;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 0.4rem;
+      margin: 0 0 1rem;
+      color: var(--brand);
+    }
+    h3 {
+      font-size: 1.08rem;
+      margin: 1.35rem 0 0.55rem;
+    }
+    p { margin: 0.5rem 0 0.9rem; }
+
+    code {
+      font-family: ui-monospace, SFMono-Regular, Consolas, "Liberation Mono", Menlo, monospace;
+      font-size: 0.86em;
+      background: var(--inline-code-bg);
+      padding: 0.12rem 0.36rem;
+      border-radius: 4px;
+      word-break: break-word;
+    }
+    .code-block {
+      position: relative;
+      margin: 0.85rem 0 1.2rem;
+    }
+    pre {
+      margin: 0;
+      padding: 1rem 1.15rem;
+      border-radius: 8px;
+      background: var(--code-bg);
+      color: var(--code-text);
+      overflow-x: auto;
+      font-size: 0.86rem;
+      line-height: 1.55;
+      color-scheme: dark;
+      accent-color: var(--brand);
+    }
+    pre code {
+      background: transparent;
+      padding: 0;
+      color: inherit;
+      font-size: inherit;
+      word-break: normal;
+    }
+    .copy-btn {
+      position: absolute;
+      top: 0.5rem;
+      inset-inline-end: 0.5rem;
+      padding: 0.25rem 0.6rem;
+      font-size: 0.78rem;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      border-radius: 5px;
+      background: rgba(15, 23, 42, 0.75);
+      color: #f8fafc;
+      cursor: pointer;
+    }
+    .copy-btn:hover { background: rgba(56, 189, 248, 0.35); }
+
+    .callout {
+      padding: 0.9rem 1.1rem;
+      border-radius: 8px;
+      margin: 1rem 0;
+      border-inline-start: 4px solid var(--brand);
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      border-inline-end: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+    }
+    .callout.warn {
+      border-inline-start-color: var(--warn-border);
+      background: var(--warn-bg);
+    }
+    .callout strong { display: block; margin-bottom: 0.25rem; }
+
+    /* 響應式資料表（遵循 responsive-table 指南） */
+    .table-wrapper {
+      overflow: auto;
+      max-inline-size: 100%;
+      max-block-size: min(620px, 80vh);
+      container-type: inline-size;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--surface);
+      margin: 0.85rem 0 1.25rem;
+    }
+    .table-wrapper:focus-visible {
+      outline: 2px solid var(--brand);
+      outline-offset: 2px;
+    }
+    table {
+      width: 100%;
+      border-collapse: separate;
+      border-spacing: 0;
+      font-size: 0.89rem;
+    }
+    caption {
+      text-align: start;
+      font-weight: 600;
+      font-size: 0.92rem;
+      padding: 0.65rem 0.9rem;
+      background: var(--surface-alt);
+      border-bottom: 1px solid var(--border);
+      color: var(--muted);
+    }
+    thead {
+      position: sticky;
+      inset-block-start: 0;
+      z-index: 2;
+      background: var(--surface-alt);
+    }
+    th, td {
+      padding: 0.6rem 0.85rem;
+      border-bottom: 1px solid var(--border);
+      text-align: start;
+      vertical-align: top;
+    }
+    thead th {
+      font-weight: 700;
+      white-space: nowrap;
+      border-bottom: 2px solid var(--border);
+    }
+    tbody th {
+      position: sticky;
+      inset-inline-start: 0;
+      z-index: 1;
+      background: var(--surface);
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    tbody tr:hover td, tbody tr:hover th {
+      background: var(--surface-alt);
+    }
+    .hidden-row { display: none !important; }
+
+    @container (width < 600px) {
+      table, thead, tbody, tr, th, td { display: block; }
+      thead { display: none; }
+      tr {
+        margin: 0.75rem;
+        border: 1px solid var(--border);
+        border-radius: 6px;
+        overflow: hidden;
+      }
+      tbody th {
+        position: sticky;
+        inset-block-start: 0;
+        z-index: 2;
+        background: var(--surface-alt);
+        white-space: normal;
+      }
+      td { border-bottom: 1px dashed var(--border); }
+      td:last-child { border-bottom: none; }
+      td::before {
+        font-weight: 700;
+        color: var(--muted);
+      }
+      table.cols-3 td:nth-child(2)::before { content: var(--label-2) "："; }
+      table.cols-3 td:nth-child(3)::before { content: var(--label-3) "："; }
+    }
+
+    @media (max-width: 900px) {
+      .layout { grid-template-columns: 1fr; }
+      aside.sidebar {
+        position: static;
+        height: auto;
+        border-inline-end: none;
+        border-bottom: 1px solid var(--border);
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="layout">
+    <aside class="sidebar" aria-label="手冊目錄">
+      <p class="brand">Utility 使用手冊</p>
+      <p class="brand-sub">XoopsModules\Tadtools\Utility</p>
+      <label for="methodFilter" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);">搜尋方法名稱或說明</label>
+      <input id="methodFilter" class="toc-search" type="search" placeholder="搜尋 70 個方法名稱或關鍵字…">
+      <p id="filterCount" class="search-hint">共收錄 70 個靜態方法</p>
+      <nav class="toc">
+        <ul>
+          <li><a href="#intro">0. 引入與使用方式</a></li>
+          <li><a href="#db-page">1. 資料庫與分頁（3）</a></li>
+          <li><a href="#security-debug">2. 安全檢查、密碼與除錯（7）</a></li>
+          <li><a href="#perm-group">3. 群組、使用者與權限（16）</a></li>
+          <li><a href="#file-image">4. 檔案、目錄與圖片（10）</a></li>
+          <li><a href="#ui-nav">5. 前端 UI、資產與導覽（11）</a></li>
+          <li><a href="#text-a11y">6. 文字、編碼、連結與無障礙（9）</a></li>
+          <li><a href="#form-rand">7. 表單輔助與亂數（3）</a></li>
+          <li><a href="#version-config">8. 版本、路徑與模組設定（7）</a></li>
+          <li><a href="#net-misc">9. 網路、社群、QR Code 與 SSH（4）</a></li>
+        </ul>
+      </nav>
+      <div class="related-doc">
+        <span>相關手冊：</span>
+        <a href="TadUpFiles.html">TadUpFiles 使用手冊</a>
+        <a href="TadDataCenter.html">TadDataCenter 使用手冊</a>
+      </div>
+    </aside>
+
+    <main class="content">
+      <header class="hero">
+        <h1>Utility 使用手冊</h1>
+        <p><code>XoopsModules\Tadtools\Utility</code> 全站共用靜態工具函式庫完整參考（涵蓋 70 個公開靜態方法，依功能分為 9 大類）。</p>
+        <div class="badges">
+          <span class="badge">Namespace: XoopsModules\Tadtools</span>
+          <span class="badge">70 Static Methods</span>
+          <span class="badge">XOOPS 2.5.11+ / 2.7.x</span>
+          <span class="badge">PHP 8.3 ~ 8.5</span>
+        </div>
+      </header>
+
+      <!-- 0. 引入 -->
+      <section id="intro">
+        <h2>0. 引入與使用方式</h2>
+        <p>只要已安裝並啟用 TadTools，其 autoloader 會自動載入 <code>Utility</code>，無須手動 <code>require</code>；所有工具方法皆以靜態方式呼叫（若 <code>new Utility()</code> 僅會執行 <code>get_jquery()</code> 與 <code>get_bootstrap()</code>）：</p>
+        <div class="code-block">
+          <button type="button" class="copy-btn">複製</button>
+          <pre><code>use XoopsModules\Tadtools\Utility;
+
+// 範例：參數化查詢 + 表單安全檢查 + 分頁
+Utility::xoops_security_check();
+$result = Utility::query('SELECT * FROM `' . $xoopsDB->prefix('demo') . '` WHERE `sn` = ?', 'i', [$sn]);
+$row    = $xoopsDB->fetchArray($result);</code></pre>
+        </div>
+      </section>
+
+      <!-- 1. 資料庫與分頁 -->
+      <section id="db-page">
+        <h2>1. 資料庫與分頁（3）</h2>
+        <div class="table-wrapper" tabindex="0" role="region" aria-labelledby="cap-db">
+          <table class="cols-3" style="--label-2:'參數簽章';--label-3:'說明與回傳值';">
+            <caption id="cap-db">資料庫與分頁方法</caption>
+            <thead>
+              <tr>
+                <th>方法</th>
+                <th>參數簽章</th>
+                <th>說明與回傳值</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th><code>query</code></th>
+                <td><code>($sql, $types = '', array $params = [], $throwExceptions = true, $debug = false, $mysqli = null, $return_affected_rows = false)</code></td>
+                <td>以 <code>mysqli</code> prepared statement 執行參數化查詢，自動檢查 <code>?</code> 數量與 <code>$types</code>（<code>i/d/s/b</code>）長度。<code>SELECT</code> 回傳 <code>mysqli_result</code>，寫入語句回傳布林值或（當 <code>$return_affected_rows=true</code>）受影響列數。可透過 <code>$mysqli</code> 傳入外部連線。</td>
+              </tr>
+              <tr>
+                <th><code>web_error</code></th>
+                <td><code>($sql, $file = '', $line = '', $force = false)</code></td>
+                <td>統一處理 SQL 執行失敗錯誤：依 TadTools 偏好設定決定顯示詳細錯誤或僅顯示錯誤代碼並寫入 <code>XOOPS_VAR_PATH/logs/tadtools_error.log</code>。</td>
+              </tr>
+              <tr>
+                <th><code>getPageBar</code></th>
+                <td><code>($sql = '', $show_num = 20, $page_list = 10, $to_page = '', $url_other = '', $bootstrap = '', $g2p_name = 'g2p', $order_sql = '')</code></td>
+                <td>依傳入 <code>$sql</code> 自動計算總筆數與 <code>LIMIT</code>，回傳陣列 <code>['sql' =&gt; 加上 LIMIT 的 SQL, 'bar' =&gt; 分頁列 HTML, 'total' =&gt; 總筆數]</code>。</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="code-block">
+          <button type="button" class="copy-btn">複製</button>
+          <pre><code>// 參數化查詢範例
+$sql    = 'SELECT * FROM `' . $xoopsDB->prefix('my_table') . '` WHERE `cate_sn` = ? AND `enable` = ?';
+$result = Utility::query($sql, 'is', [$cate_sn, '1']) or Utility::web_error($sql, __FILE__, __LINE__);
+
+// 分頁範例
+$PageBar = Utility::getPageBar($sql, 20, 10);
+$bar     = $PageBar['bar'];
+$sql     = $PageBar['sql'];
+$total   = $PageBar['total'];</code></pre>
+        </div>
+      </section>
+
+      <!-- 2. 安全檢查、密碼與除錯 -->
+      <section id="security-debug">
+        <h2>2. 安全檢查、密碼與除錯（7）</h2>
+        <div class="table-wrapper" tabindex="0" role="region" aria-labelledby="cap-sec">
+          <table class="cols-3" style="--label-2:'參數簽章';--label-3:'說明與回傳值';">
+            <caption id="cap-sec">安全性、輸入過濾與除錯方法</caption>
+            <thead>
+              <tr>
+                <th>方法</th>
+                <th>參數簽章</th>
+                <th>說明與回傳值</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th><code>xoops_security_check</code></th>
+                <td><code>($file = '', $line = '', $redirect_to = '')</code></td>
+                <td>檢查 <code>$GLOBALS['xoopsSecurity']-&gt;check()</code>，失敗時立即以 <code>redirect_header()</code> 導回並顯示錯誤訊息（含選用來源檔名／行號）。</td>
+              </tr>
+              <tr>
+                <th><code>token_form</code></th>
+                <td><code>($mode = 'assign')</code></td>
+                <td>產生 XOOPS CSRF token 隱藏欄位；<code>'assign'</code> 直接指派給 <code>$xoopsTpl-&gt;assign('XOOPS_TOKEN', ...)</code>，<code>'return'</code> 回傳 HTML 字串。</td>
+              </tr>
+              <tr>
+                <th><code>check_string</code></th>
+                <td><code>($string = '')</code></td>
+                <td>驗證識別字／欄位名／前綴僅含 1~64 字元之英數、底線、點、中文、空白與連字號，不符時拋出 <code>InvalidArgumentException</code>。</td>
+              </tr>
+              <tr>
+                <th><code>check_path</code></th>
+                <td><code>($string = '')</code></td>
+                <td>驗證相對路徑不含 <code>..</code> 與非法字元（長度 &le; 255），防止目錄穿越；不符時拋出 <code>InvalidArgumentException</code>。</td>
+              </tr>
+              <tr>
+                <th><code>generateStrongPassword</code></th>
+                <td><code>(int $length = 20): string</code></td>
+                <td>以 <code>random_int()</code> 產生密碼學安全的強密碼（最低 12 碼，至少包含大寫、小寫、數字與符號）。</td>
+              </tr>
+              <tr>
+                <th><code>dd</code></th>
+                <td><code>($array = [], $mode = '')</code></td>
+                <td>以 <code>&lt;pre&gt;</code> 格式化輸出變數內容（<code>var_export</code>）並 <code>die()</code>（傳入 <code>$mode = 'return'</code> 則回傳字串不中止）。</td>
+              </tr>
+              <tr>
+                <th><code>test</code></th>
+                <td><code>($var, $v = 1, $mode = 'dd', $key = 'test', $force = false)</code></td>
+                <td>條件式除錯：在網址加上 <code>?{$key}={$v}</code>（預設 <code>?test=1</code>）且符合測試模式／管理員權限時，依 <code>$mode</code>（<code>dd</code> / <code>die</code> / <code>echo</code> / <code>var_dump</code> / <code>var_export</code>）印出變數。</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- 3. 群組、使用者與權限 -->
+      <section id="perm-group">
+        <h2>3. 群組、使用者與權限（16）</h2>
+        <div class="table-wrapper" tabindex="0" role="region" aria-labelledby="cap-perm">
+          <table class="cols-3" style="--label-2:'參數簽章';--label-3:'說明與回傳值';">
+            <caption id="cap-perm">細部權限（gperm）與 XOOPS 群組／會員操作</caption>
+            <thead>
+              <tr>
+                <th>方法</th>
+                <th>參數簽章</th>
+                <th>說明與回傳值</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th><code>power_chk</code></th>
+                <td><code>($perm_name = '', $perm_itemid = '', $module_id = '', $trueifadmin = true, $mod_name = '')</code></td>
+                <td>判斷目前登入者（或訪客）對指定 <code>$perm_name</code> + <code>$perm_itemid</code> 是否具權限（回傳 <code>bool</code>；<code>$trueifadmin=true</code> 時管理員一律通過）。</td>
+              </tr>
+              <tr>
+                <th><code>save_perm</code></th>
+                <td><code>($groups, $itemid, $perm_name)</code></td>
+                <td>先清除再批次寫入指定項目的群組權限（<code>group_permission</code>）。</td>
+              </tr>
+              <tr>
+                <th><code>get_perm</code></th>
+                <td><code>($itemid, $gperm_name)</code></td>
+                <td>取回指定項目已授權的群組 ID 陣列。</td>
+              </tr>
+              <tr>
+                <th><code>del_perm</code></th>
+                <td><code>($itemid, $gperm_name)</code></td>
+                <td>刪除指定項目與權限名稱的所有群組權限紀錄。</td>
+              </tr>
+              <tr>
+                <th><code>get_gperm_cate_arr</code></th>
+                <td><code>($gperm_name = '', $dirname = '')</code></td>
+                <td>取得目前使用者（含訪客）在指定模組與權限名稱下有權存取的所有項目／分類 ID 陣列。</td>
+              </tr>
+              <tr>
+                <th><code>get_all_groups</code></th>
+                <td><code>()</code></td>
+                <td>回傳全站群組陣列 <code>[groupid =&gt; name]</code>。</td>
+              </tr>
+              <tr>
+                <th><code>mk_group</code></th>
+                <td><code>($name = "")</code></td>
+                <td>若群組名稱不存在則建立新群組並回傳 <code>groupid</code>（已存在則回傳原 <code>groupid</code>）。</td>
+              </tr>
+              <tr>
+                <th><code>group_id_from_name</code></th>
+                <td><code>($name = '')</code></td>
+                <td>依群組名稱查詢對應的 <code>groupid</code>。</td>
+              </tr>
+              <tr>
+                <th><code>get_group_from_name</code></th>
+                <td><code>($name = "")</code></td>
+                <td>依群組名稱取回群組完整資料列陣列。</td>
+              </tr>
+              <tr>
+                <th><code>get_group</code></th>
+                <td><code>($groupid = "")</code></td>
+                <td>依 <code>$groupid</code> 取回群組完整資料列陣列。</td>
+              </tr>
+              <tr>
+                <th><code>get_group_users</code></th>
+                <td><code>($groupid)</code></td>
+                <td>查詢屬於指定群組的所有會員資料（已改用參數化查詢）。</td>
+              </tr>
+              <tr>
+                <th><code>get_user_groups</code></th>
+                <td><code>($uid)</code></td>
+                <td>查詢指定 <code>$uid</code> 所屬的所有群組 ID 陣列。</td>
+              </tr>
+              <tr>
+                <th><code>add_user_to_group</code></th>
+                <td><code>($uid, $group_id)</code></td>
+                <td>將指定使用者加入指定群組。</td>
+              </tr>
+              <tr>
+                <th><code>del_user_from_group</code></th>
+                <td><code>($uid, $group_id)</code></td>
+                <td>將指定使用者自指定群組移除。</td>
+              </tr>
+              <tr>
+                <th><code>txt_to_group_name</code></th>
+                <td><code>($groupid_txt = '', $default_txt = '', $syb = '&lt;br&gt;')</code></td>
+                <td>將逗號分隔的群組 ID 字串（如 <code>'1,2'</code>）轉成群組名稱並以 <code>$syb</code> 串接。</td>
+              </tr>
+              <tr>
+                <th><code>get_name_by_uid</code></th>
+                <td><code>($uid)</code></td>
+                <td>依 <code>$uid</code> 取得使用者姓名（優先真實姓名，空值則回傳帳號）。</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- 4. 檔案、目錄與圖片 -->
+      <section id="file-image">
+        <h2>4. 檔案、目錄與圖片處理（10）</h2>
+        <div class="table-wrapper" tabindex="0" role="region" aria-labelledby="cap-file">
+          <table class="cols-3" style="--label-2:'參數簽章';--label-3:'說明與回傳值';">
+            <caption id="cap-file">檔案系統操作與圖片縮圖／標題圖產生</caption>
+            <thead>
+              <tr>
+                <th>方法</th>
+                <th>參數簽章</th>
+                <th>說明與回傳值</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th><code>mk_dir</code></th>
+                <td><code>($dir = '')</code></td>
+                <td>遞迴建立目錄（若不存在則建立並設權限 <code>0777</code>）。</td>
+              </tr>
+              <tr>
+                <th><code>delete_directory</code></th>
+                <td><code>($dirname)</code></td>
+                <td>遞迴刪除整個目錄與其內容檔案。</td>
+              </tr>
+              <tr>
+                <th><code>rrmdir</code></th>
+                <td><code>($path)</code></td>
+                <td>遞迴刪除目錄（已相容 PHP 8，處理隱藏檔與子目錄）。</td>
+              </tr>
+              <tr>
+                <th><code>full_copy</code></th>
+                <td><code>($source = '', $dest = '', $overwrite = true)</code></td>
+                <td>遞迴複製整個目錄到目標位置（路徑尾端不需加 <code>/</code>）。</td>
+              </tr>
+              <tr>
+                <th><code>rename_win</code></th>
+                <td><code>($oldfile, $newfile)</code></td>
+                <td>跨平台安全改名（Windows 上 <code>rename()</code> 失敗時退回複製並刪除原檔）。</td>
+              </tr>
+              <tr>
+                <th><code>copyemz</code></th>
+                <td><code>($file1, $file2)</code></td>
+                <td>以串流分段方式複製大型檔案，降低記憶體佔用。</td>
+              </tr>
+              <tr>
+                <th><code>get_basename</code></th>
+                <td><code>($filename)</code></td>
+                <td>跨語系正確取得含中文檔名的 <code>basename</code>（解決 PHP 預設 <code>basename()</code> 在特定 locale 下截斷中文的問題）。</td>
+              </tr>
+              <tr>
+                <th><code>fileExtensions</code></th>
+                <td><code>($url, $extensions = [])</code></td>
+                <td>判斷網址或路徑是否指向指定（或預設常見）副檔名的檔案，回傳 <code>bool</code>。</td>
+              </tr>
+              <tr>
+                <th><code>generateThumbnail</code></th>
+                <td><code>($imagePath, $imagethumbPath = '', $width = '', $height = '', $angle = 0)</code></td>
+                <td>使用 GD 產生等比例縮圖並支援旋轉角度（<code>$angle</code>），支援 JPG／PNG／GIF／WebP。</td>
+              </tr>
+              <tr>
+                <th><code>mkTitlePic</code></th>
+                <td><code>($save_path = '/uploads/', $filename = 'logo', $title = '', $size = 24, $border_size = 2, $color = '#00a3a8', $border_color = '#FFFFFF', $font_file_sn = 0, $shadow_color = '#000000', $shadow_x = 1, $shadow_y = 1, $shadow_size = 3, $margin_top = 0, $margin_bottom = 0, $echo = true, $pic_width = 0, $pic_height = 0)</code></td>
+                <td>以 TrueType 字型繪製帶外框與陰影的標題／Logo PNG 圖片並存檔。</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- 5. 前端 UI、資產與導覽 -->
+      <section id="ui-nav">
+        <h2>5. 前端 UI、資產載入與導覽（11）</h2>
+        <div class="table-wrapper" tabindex="0" role="region" aria-labelledby="cap-ui">
+          <table class="cols-3" style="--label-2:'參數簽章';--label-3:'說明與回傳值';">
+            <caption id="cap-ui">前端函式庫載入、工具列、麵包屑與頁面包裝</caption>
+            <thead>
+              <tr>
+                <th>方法</th>
+                <th>參數簽章</th>
+                <th>說明與回傳值</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th><code>get_jquery</code></th>
+                <td><code>($ui = false, $mode = '', $theme = 'base')</code></td>
+                <td>載入 XOOPS 核心 jQuery（與選用的 jQuery UI + Touch Punch）。有 <code>$xoTheme</code> 且非 <code>'return'</code> 時註冊至頁頭，否則回傳 <code>&lt;script&gt;</code> HTML。</td>
+              </tr>
+              <tr>
+                <th><code>get_core_jquery_major</code></th>
+                <td><code>()</code></td>
+                <td>讀取 XOOPS 核心 <code>Frameworks/jquery/jquery.js</code> 檔頭註解回傳主版號（如 <code>3</code> 或 <code>4</code>，無法判斷時回傳 <code>0</code>）。</td>
+              </tr>
+              <tr>
+                <th><code>add_migrate</code></th>
+                <td><code>($mode = "")</code></td>
+                <td>依系統核心 jQuery 版本自動載入對應的 jQuery Migrate（3.x 或 4.0.2，僅在偏好設定啟用時載入）。</td>
+              </tr>
+              <tr>
+                <th><code>get_bootstrap</code></th>
+                <td><code>($mode = '')</code></td>
+                <td>載入 Bootstrap 樣式與腳本（主要供後台或未含 Bootstrap 的獨立頁使用）。</td>
+              </tr>
+              <tr>
+                <th><code>toolbar_bootstrap</code></th>
+                <td><code>($interface_menu = [], $force = false, $interface_icon = [])</code></td>
+                <td>將模組 <code>interface_menu.php</code> 定義的選單陣列轉成 Bootstrap 導覽工具列 HTML（含無障礙 <code>aria-label</code>）。</td>
+              </tr>
+              <tr>
+                <th><code>tad_breadcrumb</code></th>
+                <td><code>($cate_sn = '0', $cate_path_array = [], $url_page = 'index.php', $page_cate_name = 'csn', $cate_title_name = 'title', $last = '')</code></td>
+                <td>產生分類路徑導覽列（Breadcrumb），常搭配各模組的 <code>get_模組_cate_path()</code> 使用。</td>
+              </tr>
+              <tr>
+                <th><code>generateBreadcrumb</code></th>
+                <td><code>($breadcrumbs = [], $options = [], $tail = '')</code></td>
+                <td>更彈性的麵包屑產生器，支援 <code>$options</code>（<code>divider</code>、<code>home_icon</code>、<code>class</code>）與尾端純文字 <code>$tail</code>。</td>
+              </tr>
+              <tr>
+                <th><code>html5</code></th>
+                <td><code>($content = '', $ui = false, $bootstrap = true, $bootstrap_version = '', $use_jquery = true, $container = 'container', $title = 'XOOPS', $head_code = '', $font_awesome = true, $prism = true)</code></td>
+                <td>將片段內容包裝成完整獨立的 HTML5 頁面（自動帶入 Bootstrap、jQuery、FontAwesome、Prism 等資產，適合彈窗或列印頁）。</td>
+              </tr>
+              <tr>
+                <th><code>setup_meta</code></th>
+                <td><code>($title = '', $content = '', $image = '')</code></td>
+                <td>設定網頁 <code>title</code>、<code>meta description</code> 與 Open Graph（<code>og:title</code> / <code>og:description</code> / <code>og:image</code>）。</td>
+              </tr>
+              <tr>
+                <th><code>prism</code></th>
+                <td><code>($mode = '', $line_numbers = false)</code></td>
+                <td>載入 Prism.js 程式碼語法高亮度樣式與腳本（可選行號顯示）。</td>
+              </tr>
+              <tr>
+                <th><code>del_theme_json</code></th>
+                <td><code>($theme_name = '')</code></td>
+                <td>刪除佈景設定快取檔 <code>xoops_data/data/theme_set_{name}.json</code>，促使下次載入重讀設定。</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- 6. 文字、編碼、連結與無障礙 -->
+      <section id="text-a11y">
+        <h2>6. 文字、編碼、連結與無障礙（9）</h2>
+        <div class="table-wrapper" tabindex="0" role="region" aria-labelledby="cap-text">
+          <table class="cols-3" style="--label-2:'參數簽章';--label-3:'說明與回傳值';">
+            <caption id="cap-text">字串處理、編碼轉換、自動連結與無障礙修正</caption>
+            <thead>
+              <tr>
+                <th>方法</th>
+                <th>參數簽章</th>
+                <th>說明與回傳值</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th><code>insert_spacing</code></th>
+                <td><code>($str)</code></td>
+                <td>在中文字與英文／數字之間自動補上盤古空白，提升閱讀舒適度。</td>
+              </tr>
+              <tr>
+                <th><code>check_title</code></th>
+                <td><code>($content)</code></td>
+                <td>檢查並優化 HTML 中 <code>&lt;a&gt;</code> 的 <code>title</code> 屬性，避免空白或與連結文字重複導致螢幕報讀軟體重複朗讀。</td>
+              </tr>
+              <tr>
+                <th><code>linkify</code></th>
+                <td><code>($value, $protocols = ['http'], array $attributes = [])</code></td>
+                <td>將純文字中的網址轉為圖示連結（保留原始網址文字）。</td>
+              </tr>
+              <tr>
+                <th><code>auto_link</code></th>
+                <td><code>($text)</code></td>
+                <td>將純文字中的 URL 自動轉為可點擊超連結並回傳新字串（內部呼叫 <code>autolink()</code>）。</td>
+              </tr>
+              <tr>
+                <th><code>autolink</code></th>
+                <td><code>(&amp;$text, $target = '_blank', $nofollow = true)</code></td>
+                <td>以傳址方式原地將文字中的網址轉為 <code>&lt;a&gt;</code> 標籤。</td>
+              </tr>
+              <tr>
+                <th><code>to_utf8</code></th>
+                <td><code>($buffer = '')</code></td>
+                <td>若輸入非 UTF-8（例如 Big5），自動轉換為 UTF-8 輸出。</td>
+              </tr>
+              <tr>
+                <th><code>is_utf8</code></th>
+                <td><code>($str)</code></td>
+                <td>判斷字串是否為合法 UTF-8 編碼，回傳 <code>bool</code>。</td>
+              </tr>
+              <tr>
+                <th><code>auto_charset</code></th>
+                <td><code>($str = '', $OS_or_Web = 'web')</code></td>
+                <td>在舊環境中於作業系統編碼與網頁 <code>_CHARSET</code> 間轉換字串。</td>
+              </tr>
+              <tr>
+                <th><code>smarty_substr</code></th>
+                <td><code>($string, $start = 0, $length = null)</code></td>
+                <td>Smarty <code>|substr</code> 修飾器正式實作（由 <code>preloads/core.php</code> 註冊），先轉字串避免 PHP 8 對 <code>null</code> 發出棄用警告。</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- 7. 表單輔助與亂數 -->
+      <section id="form-rand">
+        <h2>7. 表單輔助與亂數（3）</h2>
+        <div class="table-wrapper" tabindex="0" role="region" aria-labelledby="cap-form">
+          <table class="cols-3" style="--label-2:'參數簽章';--label-3:'說明與回傳值';">
+            <caption id="cap-form">表單預設選取與亂數字串</caption>
+            <thead>
+              <tr>
+                <th>方法</th>
+                <th>參數簽章</th>
+                <th>說明與回傳值</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th><code>chk</code></th>
+                <td><code>($DBV = null, $NEED_V = '', $defaul = '', $return = "checked='checked'")</code></td>
+                <td>單選／下拉選單回復選取狀態：若 <code>$DBV == $NEED_V</code>（或空值且 <code>$defaul == '1'</code>）則回傳 <code>$return</code>（下拉選單可傳 <code>'selected'</code>）。</td>
+              </tr>
+              <tr>
+                <th><code>chk2</code></th>
+                <td><code>($default_array = [], $NEED_V = '', $default = 0)</code></td>
+                <td>複選框回復勾選狀態：檢查 <code>$NEED_V</code> 是否在 <code>$default_array</code> 中，符合則回傳 <code>checked</code>。</td>
+              </tr>
+              <tr>
+                <th><code>randStr</code></th>
+                <td><code>($len = 6, $format = 'ALL')</code></td>
+                <td>產生指定長度亂數字串；<code>$format</code> 可為 <code>'ALL'</code>（英數）、<code>'CHAR'</code>（純英文）、<code>'NUMBER'</code>（純數字）。</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- 8. 版本、路徑與模組設定 -->
+      <section id="version-config">
+        <h2>8. 版本、路徑與模組設定（7）</h2>
+        <div class="table-wrapper" tabindex="0" role="region" aria-labelledby="cap-ver">
+          <table class="cols-3" style="--label-2:'參數簽章';--label-3:'說明與回傳值';">
+            <caption id="cap-ver">版本判斷、XOOPS 路徑與偏好設定讀取</caption>
+            <thead>
+              <tr>
+                <th>方法</th>
+                <th>參數簽章</th>
+                <th>說明與回傳值</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th><code>get_version</code></th>
+                <td><code>($type = 'xoops', $ver = '', $dirname = '')</code></td>
+                <td>取得格式化版本號，<code>$type</code> 支援 <code>'xoops'</code>、<code>'php'</code>、<code>'module'</code>、<code>'theme'</code> 等。</td>
+              </tr>
+              <tr>
+                <th><code>get_theme_version</code></th>
+                <td><code>($dirname)</code></td>
+                <td>讀取指定佈景目錄的版本號。</td>
+              </tr>
+              <tr>
+                <th><code>version_format</code></th>
+                <td><code>($type = 'xoops', $ver = '', $my_xoops_version = '')</code></td>
+                <td>將版本字串正規化為便於數值或字串比對的統一格式。</td>
+              </tr>
+              <tr>
+                <th><code>get_xoops_url</code></th>
+                <td><code>()</code></td>
+                <td>未載入 <code>mainfile.php</code> 時自動推算目前網站的 <code>XOOPS_URL</code>。</td>
+              </tr>
+              <tr>
+                <th><code>get_xoops_path</code></th>
+                <td><code>()</code></td>
+                <td>未載入 <code>mainfile.php</code> 時自動推算網站根目錄實體路徑。</td>
+              </tr>
+              <tr>
+                <th><code>getXoopsModuleConfig</code></th>
+                <td><code>($module)</code></td>
+                <td>依模組目錄名稱（如 <code>'tadnews'</code>）取得該模組的偏好設定陣列（具快取，不影響全域 <code>$xoopsModuleConfig</code>）。</td>
+              </tr>
+              <tr>
+                <th><code>TadToolsXoopsModuleConfig</code></th>
+                <td><code>()</code></td>
+                <td>快速取得 <code>tadtools</code> 模組自身偏好設定陣列（等同 <code>getXoopsModuleConfig('tadtools')</code>）。</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- 9. 網路、社群、QR Code 與 SSH -->
+      <section id="net-misc">
+        <h2>9. 網路、社群、QR Code 與 SSH（4）</h2>
+        <div class="table-wrapper" tabindex="0" role="region" aria-labelledby="cap-net">
+          <table class="cols-3" style="--label-2:'參數簽章';--label-3:'說明與回傳值';">
+            <caption id="cap-net">遠端抓取、分享按鈕、QR Code 與 SSH 連線</caption>
+            <thead>
+              <tr>
+                <th>方法</th>
+                <th>參數簽章</th>
+                <th>說明與回傳值</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th><code>vita_get_url_content</code></th>
+                <td><code>($url, $verify_ssl = true)</code></td>
+                <td>抓取遠端 URL 內容（優先使用 cURL，無 cURL 時退回 <code>file_get_contents()</code>）；預設啟用 SSL 憑證驗證，自簽憑證環境可傳 <code>false</code>。</td>
+              </tr>
+              <tr>
+                <th><code>push_url</code></th>
+                <td><code>($enable = 1, $mode = '')</code></td>
+                <td>產生社群分享／推文工具按鈕列（LINE、Facebook 等）；<code>$mode='return'</code> 回傳 HTML，否則 assign 至樣板。</td>
+              </tr>
+              <tr>
+                <th><code>mk_qrcode</code></th>
+                <td><code>($url)</code></td>
+                <td>依傳入網址產生 QR Code 圖片並回傳檔案路徑／網址（內部使用 phpqrcode）。</td>
+              </tr>
+              <tr>
+                <th><code>ssh_login</code></th>
+                <td><code>($ssh_host, $ssh_port, $ssh_id, $ssh_passwd)</code></td>
+                <td>透過內含的 <code>phpseclib</code>（3.0.59+）建立 SSH2 連線並回傳已登入物件。</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    // 一鍵複製程式碼
+    document.querySelectorAll('.copy-btn').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var code = btn.nextElementSibling ? btn.nextElementSibling.innerText : '';
+        if (!navigator.clipboard) return;
+        navigator.clipboard.writeText(code).then(function () {
+          var prev = btn.textContent;
+          btn.textContent = '已複製';
+          setTimeout(function () { btn.textContent = prev; }, 1500);
+        });
+      });
+    });
+
+    // 即時篩選全部 70 個方法列
+    var filterInput = document.getElementById('methodFilter');
+    var countEl = document.getElementById('filterCount');
+    var allRows = Array.from(document.querySelectorAll('tbody tr'));
+    if (filterInput) {
+      filterInput.addEventListener('input', function () {
+        var q = filterInput.value.trim().toLowerCase();
+        var visible = 0;
+        allRows.forEach(function (tr) {
+          var match = !q || (tr.textContent || '').toLowerCase().indexOf(q) !== -1;
+          tr.classList.toggle('hidden-row', !match);
+          if (match) visible++;
+        });
+        if (countEl) {
+          countEl.textContent = q ? ('符合條件：' + visible + ' / ' + allRows.length + ' 個方法') : ('共收錄 ' + allRows.length + ' 個靜態方法');
+        }
+      });
+    }
+  </script>
+</body>
+</html>

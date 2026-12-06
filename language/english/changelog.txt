@@ -26,6 +26,7 @@ TadTools 4.1.1 (Released 2026-12-07)
 24. Fixed missed hashed image deletion, missing group download permission check, undefined extension warnings, and parameterized queries in TadUpFiles
 25. Fixed Windows filename encoding conversion causing copy failures when previewing or downloading attachments with non-ASCII names (e.g., PDF)
 26. Disabled automatic browser speech synthesis by default in GLightbox while keeping ARIA live screen-reader announcements
+27. Fixed PHP 8.5 deprecation warnings in Utility, enabled SSL certificate verification by default for remote fetches, and fixed HTTPS URL detection and QR code query parameter handling
 
 TadTools 4.1.0 (Released 2026-12-03)
 ====================================

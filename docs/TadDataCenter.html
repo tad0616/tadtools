@@ -1,0 +1,929 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light dark">
+  <title>TadDataCenter 使用手冊 — TadTools</title>
+  <style>
+    :root {
+      --bg-light: #f8fafc;
+      --bg-dark: #0f172a;
+      --surface-light: #ffffff;
+      --surface-dark: #1e293b;
+      --surface-alt-light: #f1f5f9;
+      --surface-alt-dark: #273449;
+      --text-light: #0f172a;
+      --text-dark: #e2e8f0;
+      --muted-light: #475569;
+      --muted-dark: #94a3b8;
+      --border-light: #cbd5e1;
+      --border-dark: #334155;
+      --brand-light: #0369a1;
+      --brand-dark: #38bdf8;
+      --brand-soft-light: #e0f2fe;
+      --brand-soft-dark: #0c4a6e;
+      --warn-bg-light: #fef3c7;
+      --warn-bg-dark: #451a03;
+      --warn-border-light: #d97706;
+      --warn-border-dark: #f59e0b;
+      --code-bg-light: #1e293b;
+      --code-bg-dark: #020617;
+      --code-text-light: #f8fafc;
+      --code-text-dark: #e2e8f0;
+      --inline-code-bg-light: #e2e8f0;
+      --inline-code-bg-dark: #334155;
+
+      --bg: var(--bg-light);
+      --surface: var(--surface-light);
+      --surface-alt: var(--surface-alt-light);
+      --text: var(--text-light);
+      --muted: var(--muted-light);
+      --border: var(--border-light);
+      --brand: var(--brand-light);
+      --brand-soft: var(--brand-soft-light);
+      --warn-bg: var(--warn-bg-light);
+      --warn-border: var(--warn-border-light);
+      --code-bg: var(--code-bg-light);
+      --code-text: var(--code-text-light);
+      --inline-code-bg: var(--inline-code-bg-light);
+
+      color-scheme: light dark;
+      accent-color: var(--brand);
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: var(--bg-dark);
+        --surface: var(--surface-dark);
+        --surface-alt: var(--surface-alt-dark);
+        --text: var(--text-dark);
+        --muted: var(--muted-dark);
+        --border: var(--border-dark);
+        --brand: var(--brand-dark);
+        --brand-soft: var(--brand-soft-dark);
+        --warn-bg: var(--warn-bg-dark);
+        --warn-border: var(--warn-border-dark);
+        --code-bg: var(--code-bg-dark);
+        --code-text: var(--code-text-dark);
+        --inline-code-bg: var(--inline-code-bg-dark);
+      }
+    }
+
+    @supports (color: light-dark(white, black)) {
+      :root {
+        --bg: light-dark(var(--bg-light), var(--bg-dark));
+        --surface: light-dark(var(--surface-light), var(--surface-dark));
+        --surface-alt: light-dark(var(--surface-alt-light), var(--surface-alt-dark));
+        --text: light-dark(var(--text-light), var(--text-dark));
+        --muted: light-dark(var(--muted-light), var(--muted-dark));
+        --border: light-dark(var(--border-light), var(--border-dark));
+        --brand: light-dark(var(--brand-light), var(--brand-dark));
+        --brand-soft: light-dark(var(--brand-soft-light), var(--brand-soft-dark));
+        --warn-bg: light-dark(var(--warn-bg-light), var(--warn-bg-dark));
+        --warn-border: light-dark(var(--warn-border-light), var(--warn-border-dark));
+        --code-bg: light-dark(var(--code-bg-light), var(--code-bg-dark));
+        --code-text: light-dark(var(--code-text-light), var(--code-text-dark));
+        --inline-code-bg: light-dark(var(--inline-code-bg-light), var(--inline-code-bg-dark));
+      }
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans TC", "Microsoft JhengHei", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.7;
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: 270px minmax(0, 1fr);
+      min-height: 100vh;
+    }
+
+    aside.sidebar {
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      overflow-y: auto;
+      padding: 1.5rem 1.25rem;
+      background: var(--surface);
+      border-inline-end: 1px solid var(--border);
+    }
+    .brand {
+      font-size: 1.2rem;
+      font-weight: 700;
+      color: var(--brand);
+      margin: 0 0 0.25rem;
+    }
+    .brand-sub {
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin: 0 0 1rem;
+    }
+    .toc-search {
+      width: 100%;
+      padding: 0.5rem 0.7rem;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      background: var(--bg);
+      color: var(--text);
+      font-size: 0.9rem;
+      margin-bottom: 1rem;
+    }
+    nav.toc ul {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+    }
+    nav.toc li { margin: 0.15rem 0; }
+    nav.toc a {
+      display: block;
+      padding: 0.35rem 0.6rem;
+      border-radius: 6px;
+      color: var(--text);
+      text-decoration: none;
+      font-size: 0.92rem;
+    }
+    nav.toc a:hover, nav.toc a:focus-visible {
+      background: var(--brand-soft);
+      color: var(--brand);
+    }
+    nav.toc .toc-sub {
+      padding-inline-start: 0.9rem;
+      font-size: 0.85rem;
+    }
+    nav.toc .toc-sub a { color: var(--muted); }
+    .related-doc {
+      margin-top: 1.25rem;
+      padding-top: 1rem;
+      border-top: 1px solid var(--border);
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+    .related-doc a { color: var(--brand); text-decoration: none; }
+    .related-doc a:hover { text-decoration: underline; }
+
+    main.content {
+      padding: 2rem clamp(1.25rem, 4vw, 3.5rem) 4rem;
+      max-width: 1080px;
+      width: 100%;
+    }
+    header.hero {
+      border-bottom: 2px solid var(--border);
+      padding-bottom: 1.25rem;
+      margin-bottom: 2rem;
+    }
+    header.hero h1 {
+      margin: 0 0 0.5rem;
+      font-size: clamp(1.7rem, 3vw, 2.3rem);
+      color: var(--brand);
+    }
+    .badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-top: 0.75rem;
+    }
+    .badge {
+      display: inline-block;
+      padding: 0.2rem 0.65rem;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      background: var(--brand-soft);
+      color: var(--brand);
+    }
+
+    section {
+      margin-bottom: 2.75rem;
+      scroll-margin-top: 1.25rem;
+    }
+    h2 {
+      font-size: 1.45rem;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 0.4rem;
+      margin: 0 0 1rem;
+      color: var(--brand);
+    }
+    h3 {
+      font-size: 1.12rem;
+      margin: 1.5rem 0 0.6rem;
+    }
+    p { margin: 0.5rem 0 0.9rem; }
+
+    code {
+      font-family: ui-monospace, SFMono-Regular, Consolas, "Liberation Mono", Menlo, monospace;
+      font-size: 0.88em;
+      background: var(--inline-code-bg);
+      padding: 0.12rem 0.38rem;
+      border-radius: 4px;
+    }
+    .code-block {
+      position: relative;
+      margin: 0.85rem 0 1.2rem;
+    }
+    pre {
+      margin: 0;
+      padding: 1rem 1.15rem;
+      border-radius: 8px;
+      background: var(--code-bg);
+      color: var(--code-text);
+      overflow-x: auto;
+      font-size: 0.87rem;
+      line-height: 1.55;
+      color-scheme: dark;
+      accent-color: var(--brand);
+    }
+    pre code {
+      background: transparent;
+      padding: 0;
+      color: inherit;
+      font-size: inherit;
+    }
+    .copy-btn {
+      position: absolute;
+      top: 0.5rem;
+      inset-inline-end: 0.5rem;
+      padding: 0.25rem 0.6rem;
+      font-size: 0.78rem;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      border-radius: 5px;
+      background: rgba(15, 23, 42, 0.75);
+      color: #f8fafc;
+      cursor: pointer;
+    }
+    .copy-btn:hover { background: rgba(56, 189, 248, 0.35); }
+
+    .callout {
+      padding: 0.9rem 1.1rem;
+      border-radius: 8px;
+      margin: 1rem 0;
+      border-inline-start: 4px solid var(--brand);
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      border-inline-end: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+    }
+    .callout.warn {
+      border-inline-start-color: var(--warn-border);
+      background: var(--warn-bg);
+    }
+    .callout strong { display: block; margin-bottom: 0.25rem; }
+
+    /* 響應式資料表（遵循 responsive-table 指南） */
+    .table-wrapper {
+      overflow: auto;
+      max-inline-size: 100%;
+      max-block-size: min(560px, 78vh);
+      container-type: inline-size;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--surface);
+      margin: 0.85rem 0 1.25rem;
+    }
+    .table-wrapper:focus-visible {
+      outline: 2px solid var(--brand);
+      outline-offset: 2px;
+    }
+    table {
+      width: 100%;
+      border-collapse: separate;
+      border-spacing: 0;
+      font-size: 0.9rem;
+    }
+    caption {
+      text-align: start;
+      font-weight: 600;
+      font-size: 0.92rem;
+      padding: 0.65rem 0.9rem;
+      background: var(--surface-alt);
+      border-bottom: 1px solid var(--border);
+      color: var(--muted);
+    }
+    thead {
+      position: sticky;
+      inset-block-start: 0;
+      z-index: 2;
+      background: var(--surface-alt);
+    }
+    th, td {
+      padding: 0.6rem 0.85rem;
+      border-bottom: 1px solid var(--border);
+      text-align: start;
+      vertical-align: top;
+    }
+    thead th {
+      font-weight: 700;
+      white-space: nowrap;
+      border-bottom: 2px solid var(--border);
+    }
+    tbody th {
+      position: sticky;
+      inset-inline-start: 0;
+      z-index: 1;
+      background: var(--surface);
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    tbody tr:hover td, tbody tr:hover th {
+      background: var(--surface-alt);
+    }
+
+    @container (width < 600px) {
+      table, thead, tbody, tr, th, td { display: block; }
+      thead { display: none; }
+      tr {
+        margin: 0.75rem;
+        border: 1px solid var(--border);
+        border-radius: 6px;
+        overflow: hidden;
+      }
+      tbody th {
+        position: sticky;
+        inset-block-start: 0;
+        z-index: 2;
+        background: var(--surface-alt);
+        white-space: normal;
+      }
+      td { border-bottom: 1px dashed var(--border); }
+      td:last-child { border-bottom: none; }
+      td::before {
+        font-weight: 700;
+        color: var(--muted);
+      }
+      table.cols-3 td:nth-child(2)::before { content: var(--label-2) "："; }
+      table.cols-3 td:nth-child(3)::before { content: var(--label-3) "："; }
+      table.cols-4 td:nth-child(2)::before { content: var(--label-2) "："; }
+      table.cols-4 td:nth-child(3)::before { content: var(--label-3) "："; }
+      table.cols-4 td:nth-child(4)::before { content: var(--label-4) "："; }
+    }
+
+    .sig {
+      font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+      font-size: 0.88rem;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-inline-start: 4px solid var(--brand);
+      padding: 0.65rem 0.9rem;
+      border-radius: 6px;
+      overflow-x: auto;
+      margin: 0.6rem 0;
+    }
+
+    @media (max-width: 900px) {
+      .layout { grid-template-columns: 1fr; }
+      aside.sidebar {
+        position: static;
+        height: auto;
+        border-inline-end: none;
+        border-bottom: 1px solid var(--border);
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="layout">
+    <aside class="sidebar" aria-label="手冊目錄">
+      <p class="brand">TadDataCenter 使用手冊</p>
+      <p class="brand-sub">XoopsModules\Tadtools\TadDataCenter</p>
+      <label for="tocFilter" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);">篩選章節</label>
+      <input id="tocFilter" class="toc-search" type="search" placeholder="快速篩選章節或方法…">
+      <nav class="toc">
+        <ul id="tocList">
+          <li><a href="#overview">1. 概述與三大應用模式</a></li>
+          <li><a href="#schema">2. 資料表結構</a></li>
+          <li><a href="#init-props">3. 初始化、設定方法與屬性</a></li>
+          <li><a href="#mode-kv">4. 模式 A：彈性擴充欄位（EAV）</a>
+            <ul class="toc-sub">
+              <li><a href="#m-getform">getForm() 與欄位類型</a></li>
+              <li><a href="#m-save-get-del">saveData / saveCustomData / getData / delData</a></li>
+              <li><a href="#m-form-group">表單排版輔助方法</a></li>
+            </ul>
+          </li>
+          <li><a href="#mode-dcq">5. 模式 B：動態自訂問卷（DCQ）</a>
+            <ul class="toc-sub">
+              <li><a href="#m-setup-form">後台題目設計與儲存</a></li>
+              <li><a href="#m-custom-form">前台填答表單與儲存</a></li>
+              <li><a href="#m-custom-ans">填答結果列表與陣列</a></li>
+            </ul>
+          </li>
+          <li><a href="#mode-str">6. 模式 C：純文字語法轉表單</a>
+            <ul class="toc-sub">
+              <li><a href="#str-syntax">文字定義語法規則</a></li>
+              <li><a href="#m-str-methods">strToForm / getAllCols / getColSetup</a></li>
+            </ul>
+          </li>
+          <li><a href="#security-tips">7. 安全性與實務注意事項</a></li>
+        </ul>
+      </nav>
+      <div class="related-doc">
+        <span>相關手冊：</span>
+        <a href="TadUpFiles.html">TadUpFiles 使用手冊</a><br>
+        <a href="Utility.html">Utility 使用手冊</a>
+      </div>
+    </aside>
+
+    <main class="content">
+      <header class="hero">
+        <h1>TadDataCenter 使用手冊</h1>
+        <p>TadTools 彈性欄位資料中心（EAV）、動態自訂問卷／報名表單，以及純文字快速表單產生器完整開發指南。</p>
+        <div class="badges">
+          <span class="badge">Namespace: XoopsModules\Tadtools</span>
+          <span class="badge">XOOPS 2.5.11+ / 2.7.x</span>
+          <span class="badge">PHP 8.3 ~ 8.5</span>
+          <span class="badge">TadTools 4.1.1+</span>
+        </div>
+      </header>
+
+      <!-- 1. 概述 -->
+      <section id="overview">
+        <h2>1. 概述與三大應用模式</h2>
+        <p><code>TadDataCenter</code> 讓 XOOPS 模組無須頻繁修改主資料表結構（<code>ALTER TABLE</code>），即可透過單一的 <code>&lt;模組&gt;_data_center</code> 資料表儲存任意數量的擴充欄位與多值資料，並內建三種常見開發模式：</p>
+        <div class="table-wrapper" tabindex="0" role="region" aria-labelledby="cap-modes">
+          <table class="cols-3" style="--label-2:'適用場景';--label-3:'核心方法';">
+            <caption id="cap-modes">TadDataCenter 三大應用模式</caption>
+            <thead>
+              <tr>
+                <th>應用模式</th>
+                <th>適用場景</th>
+                <th>核心方法</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th>模式 A：彈性擴充欄位</th>
+                <td>為既有資料（如文章、活動、使用者）掛載額外設定值、複選項目或動態多筆欄位。</td>
+                <td><code>getForm()</code>、<code>assignBatchForm()</code>、<code>saveData()</code>、<code>saveCustomData()</code>、<code>getData()</code>、<code>delData()</code></td>
+              </tr>
+              <tr>
+                <th>模式 B：動態自訂問卷（DCQ）</th>
+                <td>由後台管理者自由新增／排序題目（含單選、多選、日期、編輯器、檔案上傳），前台供使用者填寫與查詢統計。</td>
+                <td><code>getCustomSetupForm()</code>、<code>saveCustomSetupForm()</code>、<code>getCustomForm()</code>、<code>getCustomAns()</code>、<code>getCustomAnsArr()</code></td>
+              </tr>
+              <tr>
+                <th>模式 C：純文字轉表單</th>
+                <td>將多行逗號分隔的文字設定直接轉成 Bootstrap 表單與驗證規則（常用於報名表自訂欄位）。</td>
+                <td><code>strToForm()</code>、<code>getAllCols()</code>、<code>getAllColItems()</code>、<code>getColSetup()</code></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- 2. 資料表 -->
+      <section id="schema">
+        <h2>2. 資料表結構</h2>
+        <p>每個使用 <code>TadDataCenter</code> 的模組須於 <code>sql/mysql.sql</code> 建立 <code>&lt;模組目錄名&gt;_data_center</code> 資料表（主鍵為五欄複合鍵）：</p>
+        <div class="code-block">
+          <button type="button" class="copy-btn">複製</button>
+          <pre><code>CREATE TABLE `模組名稱_data_center` (
+  `mid` mediumint(9) unsigned NOT NULL AUTO_INCREMENT COMMENT '模組編號',
+  `col_name` varchar(100) NOT NULL DEFAULT '' COMMENT '欄位名稱',
+  `col_sn` mediumint(9) unsigned NOT NULL DEFAULT '0' COMMENT '欄位編號',
+  `data_name` varchar(100) NOT NULL DEFAULT '' COMMENT '資料名稱',
+  `data_value` text NOT NULL COMMENT '儲存值',
+  `data_sort` mediumint(9) unsigned NOT NULL DEFAULT '0' COMMENT '排序',
+  `col_id` varchar(100) NOT NULL COMMENT '辨識字串',
+  `sort` mediumint(9) unsigned COMMENT '顯示順序',
+  `update_time` datetime NOT NULL COMMENT '更新時間',
+  PRIMARY KEY (`mid`,`col_name`,`col_sn`,`data_name`,`data_sort`)
+) ENGINE=MyISAM DEFAULT CHARSET=utf8;</code></pre>
+        </div>
+        <div class="callout">
+          <strong>欄位對應概念</strong>
+          <code>col_name</code> + <code>col_sn</code> 指向主資料（例如 <code>'nsn'</code> + <code>15</code> 表示第 15 篇新聞）；<code>data_name</code> 是擴充欄位名稱；<code>data_sort</code> 則是同一欄位的第幾筆值（單值通常為 <code>0</code>，複選 checkbox 或多列資料依序為 <code>0, 1, 2...</code>）。
+        </div>
+      </section>
+
+      <!-- 3. 初始化與設定 -->
+      <section id="init-props">
+        <h2>3. 初始化、設定方法與公開屬性</h2>
+        <div class="table-wrapper" tabindex="0" role="region" aria-labelledby="cap-init">
+          <table class="cols-3" style="--label-2:'簽章';--label-3:'說明';">
+            <caption id="cap-init">初始化與基本設定方法</caption>
+            <thead>
+              <tr>
+                <th>方法</th>
+                <th>簽章</th>
+                <th>說明</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th>__construct</th>
+                <td><code>($module_dirname = '')</code></td>
+                <td>設定模組目錄名、自動查詢對應 <code>$mid</code>，並設定資料表名稱 <code>{prefix}_{module_dirname}_data_center</code>。</td>
+              </tr>
+              <tr>
+                <th>set_module_dirname</th>
+                <td><code>($module_dirname = '')</code></td>
+                <td>設定並過濾 <code>$module_dirname</code>，同時呼叫 <code>set_mid()</code>。</td>
+              </tr>
+              <tr>
+                <th>set_mid</th>
+                <td><code>()</code></td>
+                <td>依 <code>$module_dirname</code>（或全域 <code>$xoopsModule</code>）取得模組 <code>mid</code>。</td>
+              </tr>
+              <tr>
+                <th>set_col</th>
+                <td><code>($col_name = '', $col_sn = '')</code></td>
+                <td>指定資料所屬的主欄位與編號（在自訂問卷模式下代表「題目所屬活動／表單」）。</td>
+              </tr>
+              <tr>
+                <th>set_ans_col</th>
+                <td><code>($ans_col_name = '', $ans_col_sn = '')</code></td>
+                <td>自訂問卷模式下，指定「填答者」所屬的欄位與編號（例如 <code>set_ans_col('uid', $uid)</code> 或 <code>set_ans_col('apply_sn', $id)</code>）。</td>
+              </tr>
+              <tr>
+                <th>set_var</th>
+                <td><code>($name = '', $val = '')</code></td>
+                <td>泛用屬性設定器（例：<code>set_var('attr_merge', false)</code>、<code>set_var('col_id', 'custom_id')</code>）。</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p><strong>主要公開屬性</strong>：<code>$col_name</code>、<code>$col_sn</code>、<code>$ans_col_name</code>、<code>$ans_col_sn</code>、<code>$module_dirname</code>、<code>$mid</code>、<code>$TadDataCenterTblName</code>、<code>$col_id</code>、<code>$attr_merge</code>（預設 <code>true</code>，是否將外部 <code>$attr</code> 與內建預設 class 遞迴合併）、<code>$col_kind</code>（文字轉表單的欄位類型對照表）。</p>
+      </section>
+
+      <!-- 4. 模式 A：彈性擴充欄位 -->
+      <section id="mode-kv">
+        <h2>4. 模式 A：彈性擴充欄位（EAV）</h2>
+        <p>這是最輕量的用法：在表單中用 <code>getForm()</code> 產生 <code>name="TDC[欄位名]"</code> 的控制項，送出後由 <code>saveData()</code> 自動寫入資料庫，查詢時用 <code>getData()</code> 讀回陣列。</p>
+
+        <h3>完整範例：表單 → 儲存 → 讀取 → 刪除</h3>
+        <div class="code-block">
+          <button type="button" class="copy-btn">複製</button>
+          <pre><code>use XoopsModules\Tadtools\TadDataCenter;
+
+// 1. 表單頁：產生並指派欄位（會自動帶出資料庫既有值）
+$TadDataCenter = new TadDataCenter('my_module');
+$TadDataCenter->set_col('event_sn', $event_sn);
+
+// mode='return' 回傳 HTML；mode='assign' 直接 assign 給 $xoopsTpl
+$subtitle_input = $TadDataCenter->getForm('return', 'input', 'subtitle', 'text', '', [], ['placeholder' => '請輸入副標題']);
+$TadDataCenter->getForm('assign', 'input', 'meal', 'radio', '葷食', ['葷食' => '葷食', '素食' => '素食']);
+$TadDataCenter->getForm('assign', 'input', 'tags', 'checkbox', [], ['研習' => '研習', '競賽' => '競賽']);
+
+// 或一次批次 assign 多個文字框
+$TadDataCenter->assignBatchForm('input', ['contact_name', 'contact_tel'], 'text');
+
+// 2. 儲存頁：自動讀取 $_POST['TDC'] 並寫入（亦可手動傳入陣列）
+$TadDataCenter = new TadDataCenter('my_module');
+$TadDataCenter->set_col('event_sn', $event_sn);
+$TadDataCenter->saveData();
+
+// 3. 讀取頁：取得陣列並指派給 Smarty（樣板內用 &lt;{$TDC.subtitle.0}&gt;）
+$data = $TadDataCenter->getData();
+$xoopsTpl->assign('TDC', $data);
+
+// 只取單一欄位第 0 筆值（直接回傳字串）
+$subtitle = $TadDataCenter->getData('subtitle', 0);
+
+// 4. 刪除：刪除該 event_sn 的全部擴充欄位（或指定欄位名）
+$TadDataCenter->delData();</code></pre>
+        </div>
+
+        <h3 id="m-getform">4.1 <code>getForm()</code> 支援的欄位類型</h3>
+        <div class="sig">public function getForm($mode, $form_tag, $name, $type = '', $def_value = '', $options = [], $attr = [], $sort = null, $ans_col_name = '', $ans_col_sn = '')</div>
+        <div class="table-wrapper" tabindex="0" role="region" aria-labelledby="cap-formtags">
+          <table class="cols-4" style="--label-2:'$type';--label-3:'$options 格式';--label-4:'輸出元件說明';">
+            <caption id="cap-formtags">getForm() 支援的 $form_tag 與 $type 組合</caption>
+            <thead>
+              <tr>
+                <th>$form_tag</th>
+                <th>$type</th>
+                <th>$options 格式</th>
+                <th>輸出元件說明</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th><code>'input'</code></th>
+                <td><code>'text'</code> / <code>'number'</code> / <code>'email'</code> / <code>'hidden'</code> 等</td>
+                <td>無</td>
+                <td>標準 <code>&lt;input type="..." name="TDC[name]"&gt;</code>（<code>$type</code> 為空時預設 <code>text</code>）。</td>
+              </tr>
+              <tr>
+                <th><code>'input'</code></th>
+                <td><code>'radio'</code></td>
+                <td><code>['顯示文字' =&gt; '選項值']</code></td>
+                <td>行內單選鈕（<code>form-check-inline</code>）。</td>
+              </tr>
+              <tr>
+                <th><code>'input'</code></th>
+                <td><code>'checkbox'</code></td>
+                <td><code>['顯示文字' =&gt; '選項值']</code></td>
+                <td>行內複選框，name 為 <code>TDC[name][]</code>，資料庫依 <code>data_sort</code> 存多筆。</td>
+              </tr>
+              <tr>
+                <th><code>'input'</code></th>
+                <td><code>'checkbox-radio'</code></td>
+                <td><code>['顯示文字' =&gt; '選項值']</code></td>
+                <td>外觀為核取方塊但單值送出（<code>name="TDC[name]"</code>）。</td>
+              </tr>
+              <tr>
+                <th><code>'input'</code></th>
+                <td><code>'date'</code> / <code>'datetime'</code></td>
+                <td>無</td>
+                <td>整合 <code>My97DatePicker</code>，分別為 <code>yyyy-MM-dd</code> 與 <code>yyyy-MM-dd HH:mm:ss</code>。</td>
+              </tr>
+              <tr>
+                <th><code>'input'</code></th>
+                <td><code>'file'</code></td>
+                <td>允許副檔名陣列（如 <code>['.pdf','.jpg']</code>）</td>
+                <td>自動整合 <code>TadUpFiles</code>，子目錄為 <code>/{$name}</code>，並在 <code>saveData()</code> 時自動上傳與紀錄 <code>files=sn1,sn2</code>。</td>
+              </tr>
+              <tr>
+                <th><code>'select'</code></th>
+                <td>任意</td>
+                <td><code>['選項值' =&gt; '顯示文字']</code></td>
+                <td>下拉選單（注意：<code>select</code> 的鍵值順序與 <code>radio</code>／<code>checkbox</code> 相反）。</td>
+              </tr>
+              <tr>
+                <th><code>'textarea'</code></th>
+                <td>任意</td>
+                <td>無</td>
+                <td>多行文字輸入框。</td>
+              </tr>
+              <tr>
+                <th><code>'ckeditor'</code></th>
+                <td>任意</td>
+                <td>無</td>
+                <td>整合 <code>CkEditor</code>（高度 120px、工具列 <code>tadSimple</code>）。</td>
+              </tr>
+              <tr>
+                <th><code>'note'</code></th>
+                <td>任意</td>
+                <td>說明文字陣列</td>
+                <td>純靜態說明文字區塊（<code>form-control-static</code>），不寫入資料庫。</td>
+              </tr>
+              <tr>
+                <th><code>'user_name'</code> / <code>'user_email'</code></th>
+                <td>任意</td>
+                <td>無</td>
+                <td>自動帶入目前登入者姓名或 Email 的唯讀欄位。</td>
+              </tr>
+              <tr>
+                <th><code>'SchoolCode'</code></th>
+                <td>任意</td>
+                <td>無</td>
+                <td>學校代碼欄位（已設 <code>user_intrest</code> 則自動查詢校名並唯讀，否則啟用自動完成）。</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3 id="m-save-get-del">4.2 寫入、讀取與刪除方法</h3>
+        <ul>
+          <li><code>saveData($TDC = [])</code>：未傳 <code>$TDC</code> 時讀取 <code>$_POST['TDC']</code>；寫入前先刪除該欄位舊值，再用 <code>Utility::query()</code> 參數化 <code>REPLACE INTO</code> 寫入（不重複跳脫引號）。若表單含 <code>$_POST['uploads']</code> 會自動呼叫 <code>TadUpFiles::upload_file()</code> 並將 <code>files=sn1,sn2</code> 存入 <code>data_value</code>。</li>
+          <li><code>saveCustomData($data_arr = [], $mode = '')</code>：以程式直接寫入 <code>[$data_name =&gt; [0 =&gt; $val1, 1 =&gt; $val2]]</code>；傳入 <code>$mode = 'append'</code> 時會從現有 <code>MAX(data_sort) + 1</code> 往後接續新增而不覆蓋舊資料。</li>
+          <li><code>getData($name = '', $data_sort = null, $ans_col_name = '', $ans_col_sn = '', $data_value = '')</code>：
+            <ul>
+              <li>指定 <code>$data_sort</code>（例如 <code>0</code>）時：直接回傳該筆 <code>data_value</code> 字串（無資料時回傳 <code>null</code>）。</li>
+              <li>不指定 <code>$data_sort</code> 時：回傳 <code>[$data_name =&gt; [$data_sort =&gt; $data_value]]</code>；若值為 <code>files=...</code> 會自動透過 <code>TadUpFiles::get_file()</code> 展開為檔案資訊陣列。</li>
+              <li>若 <code>col_sn</code> 為空且指定 <code>$name</code>：回傳 <code>[$col_sn =&gt; [$data_sort =&gt; $data_value]]</code>，方便跨項目反查。</li>
+            </ul>
+          </li>
+          <li><code>delData($name = '', $data_sort = '', $col_name = null, $col_sn = null, $file = '', $line = '', $trash_can_table = '')</code>：刪除指定條件資料；若有傳 <code>$trash_can_table</code> 會先 <code>REPLACE INTO</code> 備份。</li>
+        </ul>
+
+        <h3 id="m-form-group">4.3 表單排版輔助方法</h3>
+        <ul>
+          <li><code>mk_form_group($left_width, $right_width, $label, $form, $input_group = false, $help = '', $require = '')</code>：產生 Bootstrap 水平表單列（<code>col-sm-{left}</code> + <code>col-sm-{right}</code>），<code>$require == 1</code> 時在標籤前顯示紅色 <code>*</code>。</li>
+          <li><code>mk_form_group_arr($form_arr, $id_content = '', $theme = '')</code>：依 <code>$theme = 'vtable'</code>（<code>&lt;ul&gt;/&lt;li&gt;</code>）或預設（<code>&lt;tr&gt;/&lt;td&gt;</code>）產生一列欄位群組。</li>
+        </ul>
+      </section>
+
+      <!-- 5. 模式 B：動態自訂問卷 -->
+      <section id="mode-dcq">
+        <h2>5. 模式 B：動態自訂問卷（DCQ）</h2>
+        <p>當模組需要讓管理者自行設計額外題目（如活動報名表、調查表）時，<code>TadDataCenter</code> 會把題目定義以 JSON 存在 <code>data_name = 'dcq'</code> 的紀錄中，而填答結果則存成 <code>data_name = "{col_name}_{col_sn}_dcq_{col_id}"</code>。</p>
+
+        <h3 id="m-setup-form">5.1 後台題目設計與儲存</h3>
+        <div class="sig">public function getCustomSetupForm($action = "", $use_form = true, $id = "dcq_sort", $theme = 'vtable')<br>public function saveCustomSetupForm($redirict = true, $new_col_sn = '')</div>
+        <div class="code-block">
+          <button type="button" class="copy-btn">複製</button>
+          <pre><code>// 後台設計頁：顯示可動態增刪與拖曳排序的題目編輯器
+$TadDataCenter = new TadDataCenter('my_module');
+$TadDataCenter->set_col('act_sn', $act_sn);
+$setupForm = $TadDataCenter->getCustomSetupForm('admin.php?op=save_dcq', true);
+$xoopsTpl->assign('CustomSetupForm', $setupForm);
+
+// 後台儲存端（對應 dc_op = 'saveCustomSetupForm'）
+case 'save_dcq':
+    $TadDataCenter = new TadDataCenter('my_module');
+    $TadDataCenter->set_col('act_sn', $act_sn);
+    $TadDataCenter->saveCustomSetupForm(true); // true 會自動導回 HTTP_REFERER
+    break;</code></pre>
+        </div>
+        <ul>
+          <li><code>getCustomSetupForm()</code> 會自動在 Session 登記 <code>$_SESSION['tdc_setup_acl'][$module_dirname]["{$col_name}:{$col_sn}"]</code> 並附帶 <code>XOOPS_TOKEN_REQUEST</code>，供拖曳排序 AJAX（<code>ajax_file.php?dcq_op=save_dcq_sort</code>）驗證。</li>
+          <li>若要將題目另存至新的 <code>col_sn</code>（例如複製活動），可將新編號傳入 <code>saveCustomSetupForm(false, $new_act_sn)</code>。</li>
+        </ul>
+
+        <h3 id="m-custom-form">5.2 前台填答表單與儲存</h3>
+        <div class="sig">public function getCustomForm($use_form = true, $use_submit = false, $action = '', $lw = 3, $rw = 9, $muti_sort = null)</div>
+        <div class="code-block">
+          <button type="button" class="copy-btn">複製</button>
+          <pre><code>// 前台填答頁
+$TadDataCenter = new TadDataCenter('my_module');
+$TadDataCenter->set_col('act_sn', $act_sn);         // 題目來源
+$TadDataCenter->set_ans_col('uid', $now_uid);       // 填答者識別（編輯時自動帶回既有答案）
+
+// $use_form=true 會包 &lt;form&gt;、套用 FormValidator 並附上 XOOPS Security Token
+// 若要嵌入既有表單內，傳 $use_form=false（外層表單需自行加 enctype="multipart/form-data" 與 token）
+$customForm = $TadDataCenter->getCustomForm(true, true, 'index.php?op=save_ans', 3, 9);
+$xoopsTpl->assign('CustomForm', $customForm);
+
+// 前台儲存答案端（注意：set_col 改設為填答者識別）
+case 'save_ans':
+    Utility::xoops_security_check();
+    $TadDataCenter = new TadDataCenter('my_module');
+    $TadDataCenter->set_col('uid', $now_uid);
+    $TadDataCenter->saveData();
+    break;</code></pre>
+        </div>
+
+        <h3 id="m-custom-ans">5.3 查詢題目設定與填答結果</h3>
+        <div class="table-wrapper" tabindex="0" role="region" aria-labelledby="cap-dcq-read">
+          <table class="cols-3" style="--label-2:'簽章';--label-3:'回傳內容與說明';">
+            <caption id="cap-dcq-read">DCQ 題目與填答查詢方法</caption>
+            <thead>
+              <tr>
+                <th>方法</th>
+                <th>簽章</th>
+                <th>回傳內容與說明</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th>getDcqData</th>
+                <td><code>($sort = '')</code></td>
+                <td>讀取原始題目設定列，附帶 <code>name</code> 與已解碼的 <code>data_json</code>。</td>
+              </tr>
+              <tr>
+                <th>getDcqSimpleData</th>
+                <td><code>($key = 'name', $val = 'title')</code></td>
+                <td>回傳 <code>[欄位名 =&gt; 題目標題]</code> 簡易對照表，適合匯出 Excel 標頭。</td>
+              </tr>
+              <tr>
+                <th>getCustomSetup</th>
+                <td><code>()</code></td>
+                <td>回傳整理後的題目陣列（含拆解好的 <code>form_tag</code>、<code>type</code>、<code>name</code>、<code>option_arr</code>）。</td>
+              </tr>
+              <tr>
+                <th>getCustomAns</th>
+                <td><code>($call_back_func = '', $del_col_name = false, $display_mode = '')</code></td>
+                <td>輸出完整填答結果表格 HTML；<code>$call_back_func</code> 可將 <code>$col_sn</code> 轉為姓名；<code>$del_col_name</code>（如 <code>'uid'</code>）會啟用帶 token 的 SweetAlert 刪除按鈕；<code>$display_mode = 'vertical'</code> 改為垂直呈現。</td>
+              </tr>
+              <tr>
+                <th>getCustomAnsArr</th>
+                <td><code>()</code></td>
+                <td>回傳全部填答原始陣列 <code>[$ans_col_sn =&gt; [$data_name =&gt; [$data_sort =&gt; $value]]]</code>（搭配 <code>set_ans_col()</code> 可篩選特定填答對象）。</td>
+              </tr>
+              <tr>
+                <th>getDcqDataArr</th>
+                <td><code>($data_name = '')</code></td>
+                <td>依單一或陣列 <code>$data_name</code> 以參數化查詢讀取填答陣列。</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="callout">
+          <strong>XSS 防護輸出</strong>
+          <code>getCustomAns()</code> 輸出一般欄位時會透過內部 <code>ansToHtml()</code> 自動執行 <code>htmlspecialchars()</code> 與 <code>nl2br()</code>；若題目類型為 <code>ckeditor</code> 則透過 <code>HTMLPurifier</code> 淨化（無 HTMLPurifier 時退回跳脫），附件題（<code>input=file</code>）則自動呼叫 <code>TadUpFiles::show_files()</code>。
+        </div>
+      </section>
+
+      <!-- 6. 模式 C：文字轉表單 -->
+      <section id="mode-str">
+        <h2>6. 模式 C：純文字語法快速轉表單</h2>
+        <p>適合讓管理者在單一 <code>&lt;textarea&gt;</code> 裡用純文字定義表單欄位，每行代表一個欄位、以半形逗號 <code>,</code> 分隔。</p>
+
+        <h3 id="str-syntax">6.1 文字定義語法規則</h3>
+        <div class="table-wrapper" tabindex="0" role="region" aria-labelledby="cap-str-syntax">
+          <table class="cols-3" style="--label-2:'意義';--label-3:'範例';">
+            <caption id="cap-str-syntax">strToForm() 符號與類型語法</caption>
+            <thead>
+              <tr>
+                <th>語法／符號</th>
+                <th>意義</th>
+                <th>範例</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th>欄 1（標籤）加 <code>*</code></th>
+                <td>標記為必填，自動加上 <code>validate[required]</code> 與紅色星號。</td>
+                <td><code>*姓名,text</code></td>
+              </tr>
+              <tr>
+                <th>欄 2（類型）</th>
+                <td>支援 <code>text</code>、<code>radio</code>、<code>checkbox</code>、<code>select</code>、<code>textarea</code>、<code>hidden</code>、<code>const</code>（省略時預設 <code>text</code>）。</td>
+                <td><code>備註,textarea</code></td>
+              </tr>
+              <tr>
+                <th>選項前加 <code>+</code></th>
+                <td>指定該選項為預設勾選／預設值（<code>checkbox</code> 可標記多個 <code>+</code>）。</td>
+                <td><code>餐點,radio,+葷食,素食</code></td>
+              </tr>
+              <tr>
+                <th>片段含 <code>#</code></th>
+                <td>設定該欄位的輔助說明文字（顯示於輸入框下方 <code>text-muted</code>）。</td>
+                <td><code>*手機,text,#請填10碼數字</code></td>
+              </tr>
+              <tr>
+                <th>片段含 <code>key=val</code></th>
+                <td>附加 HTML 屬性（如 <code>placeholder=...</code>、<code>rows=4</code>、<code>maxlength=20</code>）。</td>
+                <td><code>心得,textarea,rows=5,placeholder=請輸入</code></td>
+              </tr>
+              <tr>
+                <th><code>const</code> / <code>hidden</code></th>
+                <td><code>const</code> 顯示固定文字並同時帶隱藏值；<code>hidden</code> 僅輸出隱藏欄位。</td>
+                <td><code>梯次,const,第一梯次</code></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3 id="m-str-methods">6.2 範例與解析方法</h3>
+        <div class="code-block">
+          <button type="button" class="copy-btn">複製</button>
+          <pre><code>use XoopsModules\Tadtools\TadDataCenter;
+
+$setup = &lt;&lt;&lt;TXT
+*姓名,text,#請填寫真實姓名
+性別,radio,+男,女
+飲食習慣,select,+葷食,全素,蛋奶素
+參加時段,checkbox,+上午,+下午
+備註,textarea,rows=3,placeholder=其他需求
+梯次,const,2026秋季班
+TXT;
+
+$TadDataCenter = new TadDataCenter('my_module');
+$TadDataCenter->set_col('signup_sn', $signup_sn);
+
+// 直接轉成完整 Bootstrap 表單 HTML
+$formHtml = $TadDataCenter->strToForm($setup);
+
+// 取得所有欄位的結構化解析陣列（含 form_tag, label, type, value, options, attrs, help, require, kind）
+$cols = $TadDataCenter->getAllCols($setup);
+
+// 快速取得全部欄位的標題清單（預設 $item = 'label'）
+$labels = $TadDataCenter->getAllColItems($setup, 'label');
+
+// 解析單行設定
+$single = $TadDataCenter->getColSetup('*姓名,text,#請填真實姓名');</code></pre>
+        </div>
+      </section>
+
+      <!-- 7. 安全性與實務提醒 -->
+      <section id="security-tips">
+        <h2>7. 安全性與實務注意事項</h2>
+        <ul>
+          <li><strong>儲存端務必驗證權限與 Token</strong>：<code>saveData()</code> 與 <code>saveCustomSetupForm()</code> 本身只負責資料寫入；呼叫端入口在呼叫前必須檢查使用者權限與 <code>$GLOBALS['xoopsSecurity']->check()</code>（或 <code>Utility::xoops_security_check()</code>）。</li>
+          <li><strong>Session ACL 授權範圍</strong>：
+            <ul>
+              <li><code>getCustomSetupForm()</code> 會設定 <code>$_SESSION['tdc_setup_acl']</code>（允許排序欄位）。</li>
+              <li><code>getCustomForm()</code> 會設定 <code>$_SESSION['tdc_form_acl']</code>（允許透過共用端點提交該筆填答）。</li>
+              <li><code>getCustomAns(..., $del_col_name)</code> 會設定 <code>$_SESSION['tdc_ans_del_acl']</code>（允許刪除該欄位的填答）。</li>
+            </ul>
+          </li>
+          <li><strong>含檔案上傳題目時</strong>：外層 <code>&lt;form&gt;</code> 必須加上 <code>enctype="multipart/form-data"</code>，且對應模組須同步建立 <code>&lt;模組&gt;_files_center</code> 資料表（詳見 <a href="TadUpFiles.html">TadUpFiles 使用手冊</a>）。</li>
+          <li><strong>Smarty 模板取用</strong>：將 <code>getData()</code> 指派為 <code>$TDC</code> 後，模板中請加 <code>|default:''</code> 與 <code>|escape</code>（例：<code>&lt;{$TDC.subtitle.0|default:''|escape}&gt;</code>），以相容 Smarty 4／5 並防範 XSS。</li>
+          <li><strong>自訂屬性合併</strong>：若不希望 <code>getForm()</code> 自動把 <code>my-input my-100</code> 併入自訂 <code>$attr['class']</code>，呼叫前先執行 <code>$TadDataCenter-&gt;set_var('attr_merge', false);</code>。</li>
+        </ul>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    document.querySelectorAll('.copy-btn').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var code = btn.nextElementSibling ? btn.nextElementSibling.innerText : '';
+        if (!navigator.clipboard) return;
+        navigator.clipboard.writeText(code).then(function () {
+          var prev = btn.textContent;
+          btn.textContent = '已複製';
+          setTimeout(function () { btn.textContent = prev; }, 1500);
+        });
+      });
+    });
+
+    var filterInput = document.getElementById('tocFilter');
+    if (filterInput) {
+      filterInput.addEventListener('input', function () {
+        var q = filterInput.value.trim().toLowerCase();
+        document.querySelectorAll('#tocList > li').forEach(function (li) {
+          var text = (li.textContent || '').toLowerCase();
+          li.style.display = (!q || text.indexOf(q) !== -1) ? '' : 'none';
+        });
+      });
+    }
+  </script>
+</body>
+</html>

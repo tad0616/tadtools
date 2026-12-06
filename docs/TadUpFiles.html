@@ -1,0 +1,1075 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light dark">
+  <title>TadUpFiles 使用手冊 — TadTools</title>
+  <style>
+    :root {
+      --bg-light: #f8fafc;
+      --bg-dark: #0f172a;
+      --surface-light: #ffffff;
+      --surface-dark: #1e293b;
+      --surface-alt-light: #f1f5f9;
+      --surface-alt-dark: #273449;
+      --text-light: #0f172a;
+      --text-dark: #e2e8f0;
+      --muted-light: #475569;
+      --muted-dark: #94a3b8;
+      --border-light: #cbd5e1;
+      --border-dark: #334155;
+      --brand-light: #0369a1;
+      --brand-dark: #38bdf8;
+      --brand-soft-light: #e0f2fe;
+      --brand-soft-dark: #0c4a6e;
+      --warn-bg-light: #fef3c7;
+      --warn-bg-dark: #451a03;
+      --warn-border-light: #d97706;
+      --warn-border-dark: #f59e0b;
+      --code-bg-light: #1e293b;
+      --code-bg-dark: #020617;
+      --code-text-light: #f8fafc;
+      --code-text-dark: #e2e8f0;
+      --inline-code-bg-light: #e2e8f0;
+      --inline-code-bg-dark: #334155;
+
+      --bg: var(--bg-light);
+      --surface: var(--surface-light);
+      --surface-alt: var(--surface-alt-light);
+      --text: var(--text-light);
+      --muted: var(--muted-light);
+      --border: var(--border-light);
+      --brand: var(--brand-light);
+      --brand-soft: var(--brand-soft-light);
+      --warn-bg: var(--warn-bg-light);
+      --warn-border: var(--warn-border-light);
+      --code-bg: var(--code-bg-light);
+      --code-text: var(--code-text-light);
+      --inline-code-bg: var(--inline-code-bg-light);
+
+      color-scheme: light dark;
+      accent-color: var(--brand);
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: var(--bg-dark);
+        --surface: var(--surface-dark);
+        --surface-alt: var(--surface-alt-dark);
+        --text: var(--text-dark);
+        --muted: var(--muted-dark);
+        --border: var(--border-dark);
+        --brand: var(--brand-dark);
+        --brand-soft: var(--brand-soft-dark);
+        --warn-bg: var(--warn-bg-dark);
+        --warn-border: var(--warn-border-dark);
+        --code-bg: var(--code-bg-dark);
+        --code-text: var(--code-text-dark);
+        --inline-code-bg: var(--inline-code-bg-dark);
+      }
+    }
+
+    @supports (color: light-dark(white, black)) {
+      :root {
+        --bg: light-dark(var(--bg-light), var(--bg-dark));
+        --surface: light-dark(var(--surface-light), var(--surface-dark));
+        --surface-alt: light-dark(var(--surface-alt-light), var(--surface-alt-dark));
+        --text: light-dark(var(--text-light), var(--text-dark));
+        --muted: light-dark(var(--muted-light), var(--muted-dark));
+        --border: light-dark(var(--border-light), var(--border-dark));
+        --brand: light-dark(var(--brand-light), var(--brand-dark));
+        --brand-soft: light-dark(var(--brand-soft-light), var(--brand-soft-dark));
+        --warn-bg: light-dark(var(--warn-bg-light), var(--warn-bg-dark));
+        --warn-border: light-dark(var(--warn-border-light), var(--warn-border-dark));
+        --code-bg: light-dark(var(--code-bg-light), var(--code-bg-dark));
+        --code-text: light-dark(var(--code-text-light), var(--code-text-dark));
+        --inline-code-bg: light-dark(var(--inline-code-bg-light), var(--inline-code-bg-dark));
+      }
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans TC", "Microsoft JhengHei", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.7;
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: 270px minmax(0, 1fr);
+      min-height: 100vh;
+    }
+
+    /* 側邊目錄 */
+    aside.sidebar {
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      overflow-y: auto;
+      padding: 1.5rem 1.25rem;
+      background: var(--surface);
+      border-inline-end: 1px solid var(--border);
+    }
+    .brand {
+      font-size: 1.2rem;
+      font-weight: 700;
+      color: var(--brand);
+      margin: 0 0 0.25rem;
+    }
+    .brand-sub {
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin: 0 0 1rem;
+    }
+    .toc-search {
+      width: 100%;
+      padding: 0.5rem 0.7rem;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      background: var(--bg);
+      color: var(--text);
+      font-size: 0.9rem;
+      margin-bottom: 1rem;
+    }
+    nav.toc ul {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+    }
+    nav.toc li { margin: 0.15rem 0; }
+    nav.toc a {
+      display: block;
+      padding: 0.35rem 0.6rem;
+      border-radius: 6px;
+      color: var(--text);
+      text-decoration: none;
+      font-size: 0.92rem;
+    }
+    nav.toc a:hover, nav.toc a:focus-visible {
+      background: var(--brand-soft);
+      color: var(--brand);
+    }
+    nav.toc .toc-sub {
+      padding-inline-start: 0.9rem;
+      font-size: 0.85rem;
+    }
+    nav.toc .toc-sub a { color: var(--muted); }
+
+    /* 主內容 */
+    main.content {
+      padding: 2rem clamp(1.25rem, 4vw, 3.5rem) 4rem;
+      max-width: 1080px;
+      width: 100%;
+    }
+    header.hero {
+      border-bottom: 2px solid var(--border);
+      padding-bottom: 1.25rem;
+      margin-bottom: 2rem;
+    }
+    header.hero h1 {
+      margin: 0 0 0.5rem;
+      font-size: clamp(1.7rem, 3vw, 2.3rem);
+      color: var(--brand);
+    }
+    .badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-top: 0.75rem;
+    }
+    .badge {
+      display: inline-block;
+      padding: 0.2rem 0.65rem;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      background: var(--brand-soft);
+      color: var(--brand);
+    }
+
+    section {
+      margin-bottom: 2.75rem;
+      scroll-margin-top: 1.25rem;
+    }
+    h2 {
+      font-size: 1.45rem;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 0.4rem;
+      margin: 0 0 1rem;
+      color: var(--brand);
+    }
+    h3 {
+      font-size: 1.12rem;
+      margin: 1.5rem 0 0.6rem;
+    }
+    p { margin: 0.5rem 0 0.9rem; }
+
+    code {
+      font-family: ui-monospace, SFMono-Regular, Consolas, "Liberation Mono", Menlo, monospace;
+      font-size: 0.88em;
+      background: var(--inline-code-bg);
+      padding: 0.12rem 0.38rem;
+      border-radius: 4px;
+    }
+    .code-block {
+      position: relative;
+      margin: 0.85rem 0 1.2rem;
+    }
+    pre {
+      margin: 0;
+      padding: 1rem 1.15rem;
+      border-radius: 8px;
+      background: var(--code-bg);
+      color: var(--code-text);
+      overflow-x: auto;
+      font-size: 0.87rem;
+      line-height: 1.55;
+      color-scheme: dark;
+      accent-color: var(--brand);
+    }
+    pre code {
+      background: transparent;
+      padding: 0;
+      color: inherit;
+      font-size: inherit;
+    }
+    .copy-btn {
+      position: absolute;
+      top: 0.5rem;
+      inset-inline-end: 0.5rem;
+      padding: 0.25rem 0.6rem;
+      font-size: 0.78rem;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      border-radius: 5px;
+      background: rgba(15, 23, 42, 0.75);
+      color: #f8fafc;
+      cursor: pointer;
+    }
+    .copy-btn:hover { background: rgba(56, 189, 248, 0.35); }
+
+    .callout {
+      padding: 0.9rem 1.1rem;
+      border-radius: 8px;
+      margin: 1rem 0;
+      border-inline-start: 4px solid var(--brand);
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      border-inline-end: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+    }
+    .callout.warn {
+      border-inline-start-color: var(--warn-border);
+      background: var(--warn-bg);
+    }
+    .callout strong { display: block; margin-bottom: 0.25rem; }
+
+    /* 響應式資料表（遵循 responsive-table 指南） */
+    .table-wrapper {
+      overflow: auto;
+      max-inline-size: 100%;
+      max-block-size: min(560px, 78vh);
+      container-type: inline-size;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--surface);
+      margin: 0.85rem 0 1.25rem;
+    }
+    .table-wrapper:focus-visible {
+      outline: 2px solid var(--brand);
+      outline-offset: 2px;
+    }
+    table {
+      width: 100%;
+      border-collapse: separate;
+      border-spacing: 0;
+      font-size: 0.9rem;
+    }
+    caption {
+      text-align: start;
+      font-weight: 600;
+      font-size: 0.92rem;
+      padding: 0.65rem 0.9rem;
+      background: var(--surface-alt);
+      border-bottom: 1px solid var(--border);
+      color: var(--muted);
+    }
+    thead {
+      position: sticky;
+      inset-block-start: 0;
+      z-index: 2;
+      background: var(--surface-alt);
+    }
+    th, td {
+      padding: 0.6rem 0.85rem;
+      border-bottom: 1px solid var(--border);
+      text-align: start;
+      vertical-align: top;
+    }
+    thead th {
+      font-weight: 700;
+      white-space: nowrap;
+      border-bottom: 2px solid var(--border);
+    }
+    tbody th {
+      position: sticky;
+      inset-inline-start: 0;
+      z-index: 1;
+      background: var(--surface);
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    tbody tr:hover td, tbody tr:hover th {
+      background: var(--surface-alt);
+    }
+
+    @container (width < 600px) {
+      table, thead, tbody, tr, th, td { display: block; }
+      thead { display: none; }
+      tr {
+        margin: 0.75rem;
+        border: 1px solid var(--border);
+        border-radius: 6px;
+        overflow: hidden;
+      }
+      tbody th {
+        position: sticky;
+        inset-block-start: 0;
+        z-index: 2;
+        background: var(--surface-alt);
+        white-space: normal;
+      }
+      td { border-bottom: 1px dashed var(--border); }
+      td:last-child { border-bottom: none; }
+      td::before {
+        font-weight: 700;
+        color: var(--muted);
+      }
+      table.cols-3 td:nth-child(2)::before { content: var(--label-2) "："; }
+      table.cols-3 td:nth-child(3)::before { content: var(--label-3) "："; }
+      table.cols-4 td:nth-child(2)::before { content: var(--label-2) "："; }
+      table.cols-4 td:nth-child(3)::before { content: var(--label-3) "："; }
+      table.cols-4 td:nth-child(4)::before { content: var(--label-4) "："; }
+    }
+
+    .sig {
+      font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+      font-size: 0.88rem;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-inline-start: 4px solid var(--brand);
+      padding: 0.65rem 0.9rem;
+      border-radius: 6px;
+      overflow-x: auto;
+      margin: 0.6rem 0;
+    }
+
+    @media (max-width: 900px) {
+      .layout { grid-template-columns: 1fr; }
+      aside.sidebar {
+        position: static;
+        height: auto;
+        border-inline-end: none;
+        border-bottom: 1px solid var(--border);
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="layout">
+    <aside class="sidebar" aria-label="手冊目錄">
+      <p class="brand">TadUpFiles 使用手冊</p>
+      <p class="brand-sub">XoopsModules\Tadtools\TadUpFiles</p>
+      <label for="tocFilter" class="sr-only" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);">篩選章節</label>
+      <input id="tocFilter" class="toc-search" type="search" placeholder="快速篩選章節或方法…">
+      <nav class="toc">
+        <ul id="tocList">
+          <li><a href="#overview">1. 概述與檔案結構</a></li>
+          <li><a href="#schema">2. 資料表與目錄規劃</a></li>
+          <li><a href="#quickstart">3. 快速上手（完整流程）</a></li>
+          <li><a href="#setters">4. 初始化與設定方法</a></li>
+          <li><a href="#properties">5. 常用公開屬性與 set_var()</a></li>
+          <li><a href="#form-manage">6. 上傳表單與附件管理</a>
+            <ul class="toc-sub">
+              <li><a href="#m-upform">upform()</a></li>
+              <li><a href="#m-list-del-file">list_del_file()</a></li>
+            </ul>
+          </li>
+          <li><a href="#upload-import">7. 上傳、匯入與檔案維護</a>
+            <ul class="toc-sub">
+              <li><a href="#m-upload-file">upload_file()</a></li>
+              <li><a href="#m-upload-one-file">upload_one_file()</a></li>
+              <li><a href="#m-import-one-file">import_one_file()</a></li>
+              <li><a href="#m-del-rename">del_files() / rename_file()</a></li>
+              <li><a href="#mime-rules">預設白名單／黑名單與安全檢查</a></li>
+            </ul>
+          </li>
+          <li><a href="#query-display">8. 查詢與前台顯示</a>
+            <ul class="toc-sub">
+              <li><a href="#m-get-file">get_file() 與回傳鍵名</a></li>
+              <li><a href="#m-get-smarty">get_file_for_smarty()</a></li>
+              <li><a href="#m-get-pic">get_pic_file() / get_one_file()</a></li>
+              <li><a href="#m-show-files">show_files() 與顯示模式</a></li>
+            </ul>
+          </li>
+          <li><a href="#download">9. 下載計數與權限控管</a></li>
+          <li><a href="#tips">10. 常見情境與注意事項</a></li>
+        </ul>
+      </nav>
+      <div style="margin-top:1.25rem;padding-top:1rem;border-top:1px solid var(--border);font-size:0.85rem;color:var(--muted);display:flex;flex-direction:column;gap:0.35rem;">
+        <span>相關手冊：</span>
+        <a href="TadDataCenter.html" style="color:var(--brand);text-decoration:none;">TadDataCenter 使用手冊</a>
+        <a href="Utility.html" style="color:var(--brand);text-decoration:none;">Utility 使用手冊</a>
+      </div>
+    </aside>
+
+    <main class="content">
+      <header class="hero">
+        <h1>TadUpFiles 使用手冊</h1>
+        <p>TadTools 共用檔案與圖片上傳、縮圖管理、前台顯示（GLightbox 燈箱）與權限控管下載元件完整開發參考。</p>
+        <div class="badges">
+          <span class="badge">Namespace: XoopsModules\Tadtools</span>
+          <span class="badge">XOOPS 2.5.11+ / 2.7.x</span>
+          <span class="badge">PHP 8.3 ~ 8.5</span>
+          <span class="badge">TadTools 4.1.1+</span>
+        </div>
+      </header>
+
+      <!-- 1. 概述 -->
+      <section id="overview">
+        <h2>1. 概述與檔案結構</h2>
+        <p><code>TadUpFiles</code> 提供 XOOPS 模組統一的附件與圖片處理流程，涵蓋多檔上傳、副檔名與 MIME 雙重安全檢查、主圖／縮圖自動產生、拖曳排序、圖片旋轉、群組下載權限、前台多種呈現模式與安全下載計數。</p>
+        <ul>
+          <li><code>class/TadUpFiles.php</code>：對外主要類別，負責路徑狀態、資料庫操作、上傳／匯入、列表渲染、查詢與下載。</li>
+          <li><code>class/TadUpFilesMime.php</code>：內部輔助類別，集中管理 1,223 筆副檔名對應 MIME 表、<code>DEFAULT_ALLOW_EXTS</code>／<code>DEFAULT_DENY_EXTS</code> 預設清單與上傳檔名安全檢查（由 autoloader 自動載入）。</li>
+          <li>搭配端點：<code>ajax_file.php</code>（AJAX 刪除）、<code>save_sort.php</code>（AJAX 拖曳排序）、<code>imagerotate.php</code>（AJAX 圖片旋轉）、<code>video.php</code>（影音播放）、<code>360.php</code>（360 環景）。</li>
+        </ul>
+      </section>
+
+      <!-- 2. 資料表與目錄規劃 -->
+      <section id="schema">
+        <h2>2. 資料表與目錄規劃</h2>
+        <h3>2.1 資料表結構（<code>sql/mysql.sql</code>）</h3>
+        <p>每個使用 <code>TadUpFiles</code> 的模組須建立 <code>&lt;模組目錄名&gt;_files_center</code> 資料表（表名透過建構子第一參數 <code>$dir</code> 或 <code>set_db_prefix()</code> 決定）：</p>
+        <div class="code-block">
+          <button type="button" class="copy-btn">複製</button>
+          <pre><code>CREATE TABLE `模組名稱_files_center` (
+  `files_sn` smallint(5) unsigned NOT NULL AUTO_INCREMENT COMMENT '檔案流水號',
+  `col_name` varchar(255) NOT NULL default '' COMMENT '欄位名稱',
+  `col_sn` smallint(5) unsigned NOT NULL default 0 COMMENT '欄位編號',
+  `sort` smallint(5) unsigned NOT NULL default 0 COMMENT '排序',
+  `kind` enum('img','file') NOT NULL default 'img' COMMENT '檔案種類',
+  `file_name` varchar(255) NOT NULL default '' COMMENT '檔案名稱',
+  `file_type` varchar(255) NOT NULL default '' COMMENT '檔案類型',
+  `file_size` int(10) unsigned NOT NULL default 0 COMMENT '檔案大小',
+  `description` text NOT NULL COMMENT '檔案說明',
+  `counter` mediumint(8) unsigned NOT NULL default 0 COMMENT '下載人次',
+  `original_filename` varchar(255) NOT NULL default '' COMMENT '原始檔案名稱',
+  `hash_filename` varchar(255) NOT NULL default '' COMMENT '加密檔案名稱',
+  `sub_dir` varchar(255) NOT NULL default '' COMMENT '檔案子路徑',
+  `upload_date` datetime NOT NULL COMMENT '上傳時間',
+  `uid` mediumint(8) unsigned NOT NULL default 0 COMMENT '上傳者',
+  `tag` varchar(255) NOT NULL default '' COMMENT '註記',
+  PRIMARY KEY (`files_sn`)
+) ENGINE=MyISAM;</code></pre>
+        </div>
+
+        <h3>2.2 實體儲存目錄</h3>
+        <p>預設於 <code>XOOPS_ROOT_PATH . '/uploads/'</code> 下建立以下目錄（可透過建構子或 <code>set_dir()</code> 調整）：</p>
+        <div class="table-wrapper" tabindex="0" role="region" aria-labelledby="cap-dirs">
+          <table class="cols-3" style="--label-2:'預設路徑';--label-3:'對應公開屬性';">
+            <caption id="cap-dirs">實體目錄與網址對應</caption>
+            <thead>
+              <tr>
+                <th>種類</th>
+                <th>預設路徑</th>
+                <th>對應公開屬性</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th>一般檔案</th>
+                <td><code>/uploads/{dir}{subdir}/file</code></td>
+                <td><code>$TadUpFilesDir</code> / <code>$TadUpFilesUrl</code></td>
+              </tr>
+              <tr>
+                <th>圖片主圖</th>
+                <td><code>/uploads/{dir}{subdir}/image</code></td>
+                <td><code>$TadUpFilesImgDir</code> / <code>$TadUpFilesImgUrl</code></td>
+              </tr>
+              <tr>
+                <th>圖片縮圖</th>
+                <td><code>/uploads/{dir}{subdir}/image/.thumbs</code></td>
+                <td><code>$TadUpFilesThumbDir</code> / <code>$TadUpFilesThumbUrl</code></td>
+              </tr>
+              <tr>
+                <th>下載暫存</th>
+                <td><code>/uploads/{dir}/tmp/{files_sn}</code></td>
+                <td>非強制下載模式自動建立，刪檔時一併清理</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- 3. 快速上手 -->
+      <section id="quickstart">
+        <h2>3. 快速上手（完整生命週期）</h2>
+        <p>以下示範一個模組從「表單上傳 → 儲存 → 前台顯示 → 安全下載 → 連動刪除」的最標準寫法。</p>
+
+        <h3>步驟 1：表單頁產生上傳元件</h3>
+        <p>HTML <code>&lt;form&gt;</code> 務必加上 <code>enctype="multipart/form-data"</code>：</p>
+        <div class="code-block">
+          <button type="button" class="copy-btn">複製</button>
+          <pre><code>use XoopsModules\Tadtools\TadUpFiles;
+
+$TadUpFiles = new TadUpFiles('my_module');
+$TadUpFiles->set_col('news_sn', $nsn); // 編輯既有資料時必設，才能列出既有附件
+$TadUpFiles->set_var('require', false);
+$TadUpFiles->set_var('max_size', 10); // 10 MB
+
+// $show_edit=true 會顯示說明編輯框、刪除鈕、圖片旋轉與拖曳排序
+$upform = $TadUpFiles->upform(true, 'upfile', '', true);
+$xoopsTpl->assign('upform', $upform);</code></pre>
+        </div>
+
+        <h3>步驟 2：儲存頁接收並處理上傳</h3>
+        <div class="code-block">
+          <button type="button" class="copy-btn">複製</button>
+          <pre><code>use XoopsModules\Tadtools\TadUpFiles;
+
+$TadUpFiles = new TadUpFiles('my_module');
+$TadUpFiles->set_col('news_sn', $nsn);
+// 主圖最大寬度 1920px、縮圖 240px、$safe_name=true 自動產生安全檔名
+$TadUpFiles->upload_file('upfile', 1920, 240, '', null, true, false);</code></pre>
+        </div>
+
+        <h3>步驟 3：前台顯示附件清單</h3>
+        <div class="code-block">
+          <button type="button" class="copy-btn">複製</button>
+          <pre><code>use XoopsModules\Tadtools\TadUpFiles;
+
+$TadUpFiles = new TadUpFiles('my_module');
+$TadUpFiles->set_col('news_sn', $nsn);
+// 預設縮圖卡片模式（圖片／PDF 自動整合 GLightbox 燈箱）
+$show_files = $TadUpFiles->show_files('upfile', true, '', true, true);
+$xoopsTpl->assign('show_files', $show_files);</code></pre>
+        </div>
+
+        <h3>步驟 4：下載入口（<code>op=tufdl</code>）</h3>
+        <div class="code-block">
+          <button type="button" class="copy-btn">複製</button>
+          <pre><code>use Xmf\Request;
+use XoopsModules\Tadtools\TadUpFiles;
+
+case 'tufdl':
+    $files_sn   = Request::getInt('files_sn');
+    $TadUpFiles = new TadUpFiles('my_module');
+    $TadUpFiles->add_file_counter($files_sn, false, false);
+    exit;</code></pre>
+        </div>
+
+        <h3>步驟 5：刪除主資料時連動刪除全部附件</h3>
+        <div class="code-block">
+          <button type="button" class="copy-btn">複製</button>
+          <pre><code>$TadUpFiles = new TadUpFiles('my_module');
+$TadUpFiles->set_col('news_sn', $nsn);
+$TadUpFiles->del_files(); // 不傳 $files_sn 即刪除該 col_name + col_sn 下全部檔案</code></pre>
+        </div>
+      </section>
+
+      <!-- 4. 初始化與設定方法 -->
+      <section id="setters">
+        <h2>4. 初始化與設定方法</h2>
+        <div class="table-wrapper" tabindex="0" role="region" aria-labelledby="cap-setters">
+          <table class="cols-3" style="--label-2:'簽章';--label-3:'說明';">
+            <caption id="cap-setters">初始化與組態設定方法</caption>
+            <thead>
+              <tr>
+                <th>方法</th>
+                <th>簽章</th>
+                <th>說明</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th>__construct</th>
+                <td><code>($dir = '', $subdir = '', $file = '/file', $image = '/image', $thumbs = '/image/.thumbs')</code></td>
+                <td>初始化模組目錄、子目錄、實體路徑與資料庫表名，並載入 TadTools 偏好設定（<code>auto_charset</code>、<code>pdf_force_dl</code>）。</td>
+              </tr>
+              <tr>
+                <th>set_col</th>
+                <td><code>($col_name = '', $col_sn = '', $sort = '')</code></td>
+                <td>設定附件所屬欄位名稱、主鍵編號與（選用）排序編號；多數查詢、上傳與刪除動作前皆須呼叫。</td>
+              </tr>
+              <tr>
+                <th>set_dir</th>
+                <td><code>($type, $dir = '')</code></td>
+                <td>動態調整子路徑，<code>$type</code> 可為 <code>'subdir'</code>、<code>'file'</code>、<code>'image'</code>、<code>'thumbs'</code>，並自動重算路徑。</td>
+              </tr>
+              <tr>
+                <th>set_path</th>
+                <td><code>()</code></td>
+                <td>依目前 <code>$dir</code>、<code>$subdir</code>、<code>$file_dir</code>、<code>$image_dir</code>、<code>$thumbs_dir</code> 重新計算 6 個路徑與網址屬性。</td>
+              </tr>
+              <tr>
+                <th>get_path</th>
+                <td><code>($type = '', $kind = '')</code></td>
+                <td>取得路徑；<code>$type</code> 為 <code>'file'</code> / <code>'image'</code> / <code>'thumb'</code>（空值回傳全部），<code>$kind</code> 為 <code>'dir'</code> / <code>'url'</code>（空值回傳陣列）。</td>
+              </tr>
+              <tr>
+                <th>set_prefix</th>
+                <td><code>($dir = '')</code></td>
+                <td>設定 <code>$this-&gt;dir</code> 並重算路徑。</td>
+              </tr>
+              <tr>
+                <th>set_db_prefix</th>
+                <td><code>($db_prefix = '')</code></td>
+                <td>指定資料表前綴（經安全字元過濾），組合為 <code>{prefix}_{db_prefix}_files_center</code>。</td>
+              </tr>
+              <tr>
+                <th>set_thumb</th>
+                <td><code>($width = '', $height = '', $bg_color = '', $position = '', $repeat = '', $size = '')</code></td>
+                <td>設定編輯列表縮圖的 CSS 尺寸與背景屬性（例：<code>'120px'</code>、<code>'70px'</code>、<code>'#000'</code>）。</td>
+              </tr>
+              <tr>
+                <th>set_filename</th>
+                <td><code>($filename = '', $force = false)</code></td>
+                <td>自訂儲存檔名；<code>$force = false</code> 會自動附加 <code>-{sort}</code>，<code>$force = true</code> 則完全使用指定主檔名。</td>
+              </tr>
+              <tr>
+                <th>set_files_sn</th>
+                <td><code>($files_sn = '')</code></td>
+                <td>預先指定 <code>$files_sn</code>（可供後續 <code>get_file()</code> / <code>get_file_for_smarty()</code> 使用）。</td>
+              </tr>
+              <tr>
+                <th>set_fancybox</th>
+                <td><code>($show = true)</code></td>
+                <td>是否啟用 GLightbox 燈箱效果（方法名保留向下相容）。</td>
+              </tr>
+              <tr>
+                <th>set_download_url</th>
+                <td><code>($url = '')</code></td>
+                <td>自訂下載網址前綴，取代預設的 <code>$_SERVER['PHP_SELF']?op=tufdl</code>。</td>
+              </tr>
+              <tr>
+                <th>set_hash</th>
+                <td><code>($hash = false)</code></td>
+                <td>是否啟用實體檔案 MD5 雜湊命名（同時會寫出 <code>{hash}_info.txt</code> 紀錄原始檔名）。</td>
+              </tr>
+              <tr>
+                <th>set_var</th>
+                <td><code>($name = '', $val = '')</code></td>
+                <td>泛用屬性設定器，等同於 <code>$this-&gt;$name = $val</code>。</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- 5. 公開屬性 -->
+      <section id="properties">
+        <h2>5. 常用公開屬性與 <code>set_var()</code></h2>
+        <div class="table-wrapper" tabindex="0" role="region" aria-labelledby="cap-props">
+          <table class="cols-4" style="--label-2:'預設值';--label-3:'用途分類';--label-4:'說明';">
+            <caption id="cap-props">常用可設定公開屬性</caption>
+            <thead>
+              <tr>
+                <th>屬性名稱</th>
+                <th>預設值</th>
+                <th>用途分類</th>
+                <th>說明</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th><code>require</code></th>
+                <td><code>''</code></td>
+                <td>表單驗證</td>
+                <td>設為 <code>true</code> 時，若尚無已上傳檔案則為 <code>&lt;input type="file"&gt;</code> 加上 <code>validate[required]</code>。</td>
+              </tr>
+              <tr>
+                <th><code>max_size</code></th>
+                <td><code>''</code></td>
+                <td>表單驗證</td>
+                <td>單檔上限（單位 MB），會加入 <code>validate[custom[checkSize[N]]]</code>。</td>
+              </tr>
+              <tr>
+                <th><code>permission</code></th>
+                <td><code>false</code></td>
+                <td>權限控管</td>
+                <td>設為 <code>true</code> 時，在表單與編輯列表顯示群組下載權限勾選框，並於下載時檢查 <code>dl_group</code> 權限。</td>
+              </tr>
+              <tr>
+                <th><code>allow_guest</code></th>
+                <td><code>false</code></td>
+                <td>權限控管</td>
+                <td>預設未登入訪客無法上傳或刪除檔案；僅在確定開放匿名上傳（如表單投稿）時設為 <code>true</code>。</td>
+              </tr>
+              <tr>
+                <th><code>show_tip</code></th>
+                <td><code>true</code></td>
+                <td>編輯列表</td>
+                <td>附件超過 1 筆時是否顯示「可拖曳排序」提示列。</td>
+              </tr>
+              <tr>
+                <th><code>reload</code></th>
+                <td><code>false</code></td>
+                <td>編輯列表</td>
+                <td>AJAX 刪除檔案成功後是否執行 <code>location.reload()</code>。</td>
+              </tr>
+              <tr>
+                <th><code>show_width</code> / <code>show_height</code></th>
+                <td><code>120</code> / <code>120</code></td>
+                <td>前台顯示</td>
+                <td><code>show_files()</code> 預設縮圖卡片寬高（px）。</td>
+              </tr>
+              <tr>
+                <th><code>desc_height</code></th>
+                <td><code>140</code></td>
+                <td>前台顯示</td>
+                <td>開啟 <code>$show_description</code> 時額外增加的卡片高度（px）。</td>
+              </tr>
+              <tr>
+                <th><code>background_size</code></th>
+                <td><code>'contain'</code></td>
+                <td>前台顯示</td>
+                <td>縮圖 <code>object-fit</code> 模式（如 <code>'contain'</code> 或 <code>'cover'</code>）。</td>
+              </tr>
+              <tr>
+                <th><code>show_number</code> / <code>album_title</code></th>
+                <td><code>false</code> / <code>null</code></td>
+                <td>無障礙顯示</td>
+                <td>相簿模式顯示「圖1/N」與無障礙圖片總數描述。</td>
+              </tr>
+              <tr>
+                <th><code>pdf_force_dl</code></th>
+                <td>依 TadTools 設定</td>
+                <td>下載行為</td>
+                <td>設為 <code>true</code> 時，PDF／音訊／影片強制改為檔案下載而非燈箱預覽。</td>
+              </tr>
+              <tr>
+                <th><code>tag</code></th>
+                <td><code>''</code></td>
+                <td>分類篩選</td>
+                <td>篩選或標記特定標籤（如 360 相機會自動標為 <code>'360'</code>）。</td>
+              </tr>
+              <tr>
+                <th><code>dl_function_name</code></th>
+                <td><code>'downloadFile'</code></td>
+                <td>前端下載</td>
+                <td>同頁有多個下載路徑時可改名避免 JS 函式衝突；<code>showDownloadFileJs</code> 可控制是否輸出 <code>&lt;script&gt;</code>。</td>
+              </tr>
+              <tr>
+                <th><code>mysqli</code> / <code>mysqli_prefix</code></th>
+                <td><code>null</code> / <code>'xx'</code></td>
+                <td>進階資料庫</td>
+                <td>脫離 <code>$xoopsDB</code> 改用外部 <code>mysqli</code> 連線時設定。</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- 6. 表單與管理介面 -->
+      <section id="form-manage">
+        <h2>6. 上傳表單與附件管理</h2>
+
+        <h3 id="m-upform">6.1 <code>upform()</code></h3>
+        <div class="sig">public function upform($show_edit = false, $upname = 'upfile', $maxlength = '', $show_list_del_file = true, $only_type = '', $thumb = true, $id = '', $show_filename = true)</div>
+        <ul>
+          <li><code>$show_edit</code>：傳遞給 <code>list_del_file()</code> 控制既有附件呈現模式（見下方 6.2）。</li>
+          <li><code>$upname</code>：<code>&lt;input type="file" name="{$upname}[]"&gt;</code> 的欄位名稱。</li>
+          <li><code>$maxlength</code>：設為 <code>1</code> 時為單檔上傳；其餘值會自動加上 <code>multiple="multiple"</code>。</li>
+          <li><code>$show_list_del_file</code>：是否在欄位下方一併列出既有附件管理列表。</li>
+          <li><code>$only_type</code>：設定 HTML <code>accept</code> 屬性（例：<code>'image/*'</code>、<code>'.pdf,.docx'</code>）。</li>
+          <li><code>$thumb</code> / <code>$id</code> / <code>$show_filename</code>：控制是否顯示縮圖、自訂欄位 <code>id</code>、是否顯示檔名標籤。</li>
+        </ul>
+
+        <h3 id="m-list-del-file">6.2 <code>list_del_file()</code></h3>
+        <div class="sig">public function list_del_file($show_edit = false, $thumb = true, $files_sn_arr = [], $show_filename = true, $show_tip = null, $filename_col = 'original_filename')</div>
+        <div class="table-wrapper" tabindex="0" role="region" aria-labelledby="cap-list-mode">
+          <table class="cols-3" style="--label-2:'呈現樣式';--label-3:'功能特性';">
+            <caption id="cap-list-mode">list_del_file() 的 $show_edit 模式對照</caption>
+            <thead>
+              <tr>
+                <th>$show_edit 值</th>
+                <th>呈現樣式</th>
+                <th>功能特性</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th><code>true</code> 或 <code>'full'</code></th>
+                <td>表格列（<code>&lt;table&gt;</code>）</td>
+                <td>含縮圖、圖片尺寸 badge、說明 <code>&lt;textarea&gt;</code>、左／右旋轉鈕、刪除鈕、群組權限框與拖曳排序。</td>
+              </tr>
+              <tr>
+                <th><code>'list'</code></th>
+                <td>編號清單（<code>&lt;ol class="rectangle-list"&gt;</code>）</td>
+                <td>精簡檔名清單，每列附右側紅色刪除圖示與拖曳排序。</td>
+              </tr>
+              <tr>
+                <th><code>false</code>（預設）</th>
+                <td>水平縮圖列（<code>&lt;ul class="thumbnails"&gt;</code>）</td>
+                <td>無說明編輯框，以水平縮圖搭配刪除／旋轉鈕呈現。</td>
+              </tr>
+              <tr>
+                <th><code>'none'</code></th>
+                <td>不輸出</td>
+                <td>直接回傳 <code>null</code>。</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="callout">
+          <strong>內建安全授權（Session ACL &amp; Token）</strong>
+          呼叫 <code>list_del_file()</code> 時會自動在 Session 中登記允許操作的檔案清單（<code>tadupfiles_acl</code>、<code>tadupfiles_rotate_acl</code>、<code>tadupfiles_sort_acl</code>）並附上 <code>XOOPS_TOKEN_REQUEST</code>，防止未授權使用者透過 <code>ajax_file.php</code>、<code>imagerotate.php</code> 或 <code>save_sort.php</code> 任意操作其他資料的附件。
+        </div>
+      </section>
+
+      <!-- 7. 上傳、匯入與維護 -->
+      <section id="upload-import">
+        <h2>7. 上傳、匯入與檔案維護</h2>
+
+        <h3 id="m-upload-file">7.1 <code>upload_file()</code>（多檔表單上傳）</h3>
+        <div class="sig">public function upload_file($upname = 'upfile', $main_width = '1920', $thumb_width = '240', $files_sn = '', $desc = null, $safe_name = false, $hash = false, $return_col = 'file_name', $allow = TadUpFilesMime::DEFAULT_ALLOW_EXTS, $deny = TadUpFilesMime::DEFAULT_DENY_EXTS)</div>
+        <ul>
+          <li>同時會處理表單送出的「既有檔案說明更新（<code>{$upname}_save_description</code>）」、「群組權限更新（<code>dl_group</code>）」與「勾選刪除（<code>del_file</code>）」。</li>
+          <li><code>$safe_name = true</code>：以 <code>{col_name}_{col_sn}_{sort}_{rand3}.{ext}</code> 命名實體檔案，避免中文或特殊字元衝突（建議開啟）。</li>
+          <li><code>$return_col</code>：可選 <code>'file_name'</code>（預設，最後一筆檔名）、<code>'files_sn'</code>（陣列）、<code>'original_filename'</code>（<code>[files_sn =&gt; 原始檔名]</code>）。</li>
+          <li>圖片支援 <code>jpg</code> / <code>jpeg</code> / <code>png</code> / <code>gif</code> / <code>webp</code>，自動依 <code>$main_width</code> 縮放主圖並產生 <code>$thumb_width</code> 縮圖；若偵測到 360 相機 EXIF 會自動標記 <code>tag='360'</code>。</li>
+        </ul>
+
+        <h3 id="m-upload-one-file">7.2 <code>upload_one_file()</code>（單檔陣列上傳）</h3>
+        <div class="sig">public function upload_one_file($name = '', $tmp_name = '', $type = '', $size = '', $main_width = '1280', $thumb_width = '120', $files_sn = '', $desc = '', $safe_name = false, $hash = false, $allow = TadUpFilesMime::DEFAULT_ALLOW_EXTS, $deny = TadUpFilesMime::DEFAULT_DENY_EXTS)</div>
+        <p>適合呼叫端已自行拆解 <code>$_FILES</code>（或使用 Dropzone／AJAX 單檔上傳）的情境，成功後回傳 <code>$files_sn</code>。</p>
+
+        <h3 id="m-import-one-file">7.3 <code>import_one_file()</code>（從伺服器本機路徑匯入）</h3>
+        <div class="sig">public function import_one_file($from = '', $filename_new = '', $main_width = '1920', $thumb_width = '240', $files_sn = '', $desc = '', $safe_name = false, $hash = false, $link = false, $only_import2db = false)</div>
+        <p>可將伺服器既有實體檔案（或類似 <code>$_FILES</code> 單檔陣列）複製（<code>$link=false</code>）或建立軟連結（<code>$link=true</code>）匯入至附件中心；設 <code>$only_import2db=true</code> 則只寫入資料庫不複製實體檔。回傳 <code>$files_sn</code>。</p>
+
+        <h3 id="m-del-rename">7.4 刪除、改名與欄位維護</h3>
+        <ul>
+          <li><code>del_files($files_sn = '', $trash_can_table = '', $force = false, $thumb_dir = '')</code>：刪除單筆（有傳 <code>$files_sn</code>）或整組（依 <code>col_name</code> + <code>col_sn</code> [+ <code>sort</code>]）的資料庫紀錄、實體檔案、縮圖、加密檔、<code>_info.txt</code> 與 <code>tmp/{files_sn}</code>。僅模組管理員、原上傳者或 <code>$force = true</code> 可刪除；若有指定 <code>$trash_can_table</code> 會先備份紀錄。回傳實際刪除筆數。</li>
+          <li><code>rename_file($files_sn = '', $new_name = '')</code>：同步更改實體檔案（含圖片縮圖）與資料庫 <code>file_name</code>。</li>
+          <li><code>update_col_val($files_sn = '', $col = '', $val = '')</code>：更新指定檔案的單一欄位值（如 <code>description</code>）。</li>
+          <li><code>auto_sort()</code>：取得目前 <code>col_name</code> + <code>col_sn</code> 的下一個排序編號（<code>MAX(sort) + 1</code>）。</li>
+        </ul>
+
+        <h3 id="mime-rules">7.5 預設白名單／黑名單與安全檢查</h3>
+        <div class="callout warn">
+          <strong>副檔名與 MIME 雙重把關（TadUpFilesMime）</strong>
+          上傳時會先以 <code>is_allowed_upload_name()</code> 檢查檔名，再由 Verot Upload 檢查 MIME。無論呼叫端傳入何種 <code>$allow</code>，所有伺服器可執行副檔名（如 <code>php</code>、<code>phtml</code>、<code>phar</code>、<code>cgi</code>、<code>asp</code>、<code>jsp</code>、<code>.htaccess</code>）、Windows 結尾空白／點號（如 <code>shell.php.</code>），以及複合副檔名（如 <code>shell.php.jpg</code>）一律強制拒絕。
+        </div>
+        <ul>
+          <li><strong>預設允許（<code>TadUpFilesMime::DEFAULT_ALLOW_EXTS</code>）</strong>：<code>pdf;jpg;jpeg;png;gif;bmp;webp;doc;docx;xls;xlsx;ppt;pptx;odt;ods;odp;txt;csv;zip;rar;7z;mp3;wav;mp4;m4v;mov;avi;webm</code></li>
+          <li><strong>預設禁止（<code>TadUpFilesMime::DEFAULT_DENY_EXTS</code>）</strong>：<code>php;php3;...;phtml;phar;sh;exe;js;html;svg;swf;...</code>（若呼叫端明確允許某副檔名，與拒絕清單重疊的通用 MIME 如 <code>text/plain</code> 會自動扣除，避免誤擋 <code>txt</code>）。</li>
+        </ul>
+      </section>
+
+      <!-- 8. 查詢與前台顯示 -->
+      <section id="query-display">
+        <h2>8. 查詢與前台顯示</h2>
+
+        <h3 id="m-get-file">8.1 <code>get_file()</code> 與回傳陣列鍵名</h3>
+        <div class="sig">public function get_file($files_sn = '', $limit = null, $path = null, $hash = false, $desc_as_name = false, $keyword = '', $only_keyword = false, $target = '_self', $my_where = '', $file_sn_key = true)</div>
+        <p>回傳以 <code>files_sn</code>（或 <code>$file_sn_key = false</code> 時以 0 起算索引）為鍵的二維陣列，每筆包含：</p>
+        <div class="table-wrapper" tabindex="0" role="region" aria-labelledby="cap-getfile">
+          <table class="cols-3" style="--label-2:'適用種類';--label-3:'內容說明';">
+            <caption id="cap-getfile">get_file() 單筆回傳鍵名說明</caption>
+            <thead>
+              <tr>
+                <th>鍵名</th>
+                <th>適用種類</th>
+                <th>內容說明</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th><code>files_sn</code> / <code>kind</code> / <code>sort</code> / <code>counter</code> / <code>uid</code> / <code>uid_name</code> / <code>tag</code> / <code>upload_date</code></th>
+                <td>全部</td>
+                <td>資料表基本欄位與上傳者名稱。</td>
+              </tr>
+              <tr>
+                <th><code>file_name</code> / <code>original_filename</code> / <code>hash_filename</code> / <code>file_type</code> / <code>file_size</code> / <code>ext</code> / <code>description</code> / <code>show_file_name</code></th>
+                <td>全部</td>
+                <td>檔案原始中繼資料（陣列內維持原值，拼進 HTML 的連結屬性皆已自動 <code>htmlspecialchars</code> 跳脫）。</td>
+              </tr>
+              <tr>
+                <th><code>path</code> / <code>tb_path</code> / <code>thumb_pic</code></th>
+                <td>圖片／檔案</td>
+                <td>圖片為原圖／縮圖 URL；一般檔案 <code>path</code> 為下載 URL、<code>thumb_pic</code> 為副檔名圖示 URL。</td>
+              </tr>
+              <tr>
+                <th><code>link</code> / <code>url</code> / <code>tb_link</code> / <code>tb_url</code></th>
+                <td>圖片／檔案</td>
+                <td>已組好的 HTML <code>&lt;a&gt;</code>（含燈箱 class、<code>rel</code> 與下載 <code>onclick</code>）。</td>
+              </tr>
+              <tr>
+                <th><code>original_file_path</code> / <code>physical_file_path</code></th>
+                <td>全部</td>
+                <td>實體檔案的直接網址與伺服器磁碟完整路徑。</td>
+              </tr>
+              <tr>
+                <th><code>full_dl_url</code> / <code>text_link</code> / <code>html_link</code></th>
+                <td>全部</td>
+                <td>完整下載連結、純文字「檔名 : 網址」與 HTML 連結字串。</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3 id="m-get-smarty">8.2 <code>get_file_for_smarty()</code></h3>
+        <div class="sig">public function get_file_for_smarty($files_sn = '', $limit = null, $path = null, $remove_blank = false)</div>
+        <p>回傳以 0 起算的陣列，方便直接指派給 Smarty <code>&lt;{foreach}&gt;</code>；設 <code>$remove_blank = true</code> 時會自動清理實體檔案已不存在的殘留資料表紀錄。</p>
+
+        <h3 id="m-get-pic">8.3 其他查詢方法</h3>
+        <ul>
+          <li><code>get_pic_file($showkind = 'images', $show_kind = 'url', $files_sn = '', $hash = false)</code>：快速取得第一筆圖片（<code>'images'</code> / <code>'thumb'</code>）或檔案（<code>'file'</code>）的 <code>'url'</code> 或 <code>'dir'</code>；實體檔不存在時回傳空字串。</li>
+          <li><code>get_files_url(...)</code>：依 <code>get_file()</code> 條件回傳 <code>['image' =&gt; [...], 'thumb' =&gt; [...], 'files_sn' =&gt; [...]]</code>。</li>
+          <li><code>get_one_file($files_sn = '')</code>：以參數化查詢取得單筆原始資料表紀錄陣列。</li>
+          <li><code>get_file_amount()</code> / <code>files_count($where = '')</code>：取得目前項目（或自訂條件）的附件總數。</li>
+        </ul>
+
+        <h3 id="m-show-files">8.4 <code>show_files()</code> 與顯示模式</h3>
+        <div class="sig">public function show_files($upname = '', $thumb = true, $show_mode = '', $show_description = false, $show_dl = false, $limit = null, $path = null, $hash = false, $playSpeed = 0, $desc_as_name = false, $keyword = '', $only_keyword = false, $target = '_self')</div>
+        <div class="table-wrapper" tabindex="0" role="region" aria-labelledby="cap-showmode">
+          <table class="cols-3" style="--label-2:'輸出類型';--label-3:'說明';">
+            <caption id="cap-showmode">show_files() 的 $show_mode 模式對照</caption>
+            <thead>
+              <tr>
+                <th>$show_mode</th>
+                <th>輸出類型</th>
+                <th>說明</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th><code>''</code>（預設）</th>
+                <td>HTML <code>&lt;ul class="tuf-icon"&gt;</code></td>
+                <td>縮圖卡片清單；圖片／PDF／影音自動套用 GLightbox 燈箱，其餘檔案透過 <code>downloadFileJs()</code> 觸發下載。</td>
+              </tr>
+              <tr>
+                <th><code>'small'</code></th>
+                <td>HTML 行內圖示連結</td>
+                <td>自動載入 <code>iconize.css</code>，以小圖示緊湊排列，適合列表頁欄位。</td>
+              </tr>
+              <tr>
+                <th><code>'filename'</code></th>
+                <td>HTML <code>&lt;ol class="rectangle-list"&gt;</code></td>
+                <td>自動載入 <code>rounded-list.css</code>，以編號條列方式顯示檔名連結。</td>
+              </tr>
+              <tr>
+                <th><code>'file_url'</code></th>
+                <td>HTML <code>&lt;ul class="tuf-icon"&gt;</code></td>
+                <td>每筆輸出「檔名 : 可點擊下載網址」。</td>
+              </tr>
+              <tr>
+                <th><code>'file_text_url'</code></th>
+                <td>純文字（逗號分隔）</td>
+                <td>輸出「檔名 : 下載網址,」字串（已跳脫）。</td>
+              </tr>
+              <tr>
+                <th><code>'app'</code></th>
+                <td>PHP 陣列</td>
+                <td>回傳 <code>[['url' =&gt; ..., 'file_name' =&gt; ..., 'dl_url' =&gt; ...], ...]</code>，供 API / App 使用。</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- 9. 下載計數與權限控管 -->
+      <section id="download">
+        <h2>9. 下載計數與權限控管</h2>
+        <div class="sig">public function add_file_counter($files_sn = '', $hash = false, $force = false, $path = '', $can_groupid = [], $can_uid = [], $prefix = '', $fn = '')</div>
+        <p>處理下載請求、權限檢查、檔名比對、累加 <code>counter</code> 並輸出或重導檔案：</p>
+        <ol>
+          <li><strong>檔名驗證</strong>：比對請求參數 <code>fn</code> 與資料庫 <code>original_filename</code>，不符時拒絕下載並導回。</li>
+          <li><strong>三層權限檢查</strong>：
+            <ul>
+              <li>若 <code>$this-&gt;permission = true</code>：查詢 <code>group_permission</code>（<code>dl_group</code>）確認目前使用者所屬群組是否在可讀名單中。</li>
+              <li>否則若有傳入 <code>$can_groupid</code>：檢查目前使用者群組是否與 <code>$can_groupid</code> 有交集。</li>
+              <li>否則若有傳入 <code>$can_uid</code>：檢查目前使用者 <code>uid</code> 是否在名單中。</li>
+            </ul>
+          </li>
+          <li><strong>輸出模式</strong>：
+            <ul>
+              <li><strong>強制串流下載（<code>$force = true</code>、圖片，或 <code>pdf_force_dl = true</code> 時的 PDF／影音）</strong>：直接輸出 HTTP Header 與二進位串流，可選擇以 <code>$prefix</code> 在下載檔名前加上前綴。</li>
+              <li><strong>暫存檔重導（<code>$force = false</code>）</strong>：將檔案複製至 <code>uploads/{dir}/tmp/{files_sn}/{真實檔名}</code> 並以 <code>rawurlencode()</code> 編碼檔名後 <code>Location:</code> 重導，讓瀏覽器（或 GLightbox iframe）可直接預覽 PDF 或下載原始檔名。若傳入 <code>$path</code> 則將暫存檔移至指定目錄。</li>
+            </ul>
+          </li>
+        </ol>
+        <div class="callout">
+          <strong>Windows 與中文檔名支援</strong>
+          在 PHP 7.1 以上（含 Windows PHP 8.3 ~ 8.5），<code>TadUpFiles</code> 全程使用原生 UTF-8 檔名 API，不會再將檔名誤轉為 Big5，可正確處理含中文與「許功蓋／會」等字元的預覽與下載。
+        </div>
+      </section>
+
+      <!-- 10. 常見情境與注意事項 -->
+      <section id="tips">
+        <h2>10. 常見情境與注意事項</h2>
+        <h3>10.1 同一頁有多組上傳欄位或不同下載入口</h3>
+        <div class="code-block">
+          <button type="button" class="copy-btn">複製</button>
+          <pre><code>// 為第二個元件指定不同的 upname 與 downloadFile JS 函式名，避免衝突
+$TadUpFiles2 = new TadUpFiles('my_module', '/extra');
+$TadUpFiles2->set_col('extra_sn', $sn);
+$TadUpFiles2->set_var('dl_function_name', 'downloadExtraFile');
+$TadUpFiles2->set_download_url(XOOPS_URL . '/modules/my_module/extra.php?op=tufdl');</code></pre>
+        </div>
+
+        <h3>10.2 啟用檔案層級群組下載權限</h3>
+        <div class="code-block">
+          <button type="button" class="copy-btn">複製</button>
+          <pre><code>// 表單頁、儲存頁、下載頁三處皆需開啟 permission
+$TadUpFiles = new TadUpFiles('my_module');
+$TadUpFiles->set_var('permission', true);
+$TadUpFiles->set_col('doc_sn', $doc_sn);</code></pre>
+        </div>
+
+        <h3>10.3 自訂允許的副檔名清單</h3>
+        <div class="code-block">
+          <button type="button" class="copy-btn">複製</button>
+          <pre><code>// 以分號分隔副檔名（例：僅允許圖片與 PDF）
+$TadUpFiles->upload_file('upfile', 1920, 240, '', null, true, false, 'file_name', 'jpg;jpeg;png;webp;pdf');</code></pre>
+        </div>
+
+        <h3>10.4 子類別擴充</h3>
+        <p>若模組繼承 <code>TadUpFiles</code>，既有 <code>protected</code> 方法（<code>ext2mime()</code>、<code>mime_content_type()</code>、<code>is_allowed_upload_name()</code>、<code>filesize2bytes()</code>）皆完整保留簽章並可正常覆寫。</p>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    // 一鍵複製程式碼
+    document.querySelectorAll('.copy-btn').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var code = btn.nextElementSibling ? btn.nextElementSibling.innerText : '';
+        if (!navigator.clipboard) return;
+        navigator.clipboard.writeText(code).then(function () {
+          var prev = btn.textContent;
+          btn.textContent = '已複製';
+          setTimeout(function () { btn.textContent = prev; }, 1500);
+        });
+      });
+    });
+
+    // 左側目錄即時篩選
+    var filterInput = document.getElementById('tocFilter');
+    if (filterInput) {
+      filterInput.addEventListener('input', function () {
+        var q = filterInput.value.trim().toLowerCase();
+        document.querySelectorAll('#tocList > li').forEach(function (li) {
+          var text = (li.textContent || '').toLowerCase();
+          li.style.display = (!q || text.indexOf(q) !== -1) ? '' : 'none';
+        });
+      });
+    }
+  </script>
+</body>
+</html>
