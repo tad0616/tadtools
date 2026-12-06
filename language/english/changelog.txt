@@ -1,4 +1,4 @@
-TadTools 4.1.1 (Released 2026-12-07)
+TadTools 4.1.1 (Released 2026-12-06)
 ====================================
 1. Fixed plain text files such as .txt being mistakenly rejected as disallowed file types during upload
 2. Fixed undefined variable warnings when checking category permissions for guests and now fetches categories according to actual group permissions
