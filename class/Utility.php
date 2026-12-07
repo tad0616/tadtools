@@ -881,6 +881,7 @@ class Utility
     //刪除目錄
     public static function delete_directory($dirname)
     {
+        $dir_handle = false;
         if (is_dir($dirname)) {
             $dir_handle = opendir($dirname);
         }
@@ -889,7 +890,7 @@ class Utility
             return false;
         }
 
-        while ($file = readdir($dir_handle)) {
+        while (false !== ($file = readdir($dir_handle))) {
             if ('.' !== $file && '..' !== $file) {
                 if (!is_dir($dirname . '/' . $file)) {
                     unlink($dirname . '/' . $file);
