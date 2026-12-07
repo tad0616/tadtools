@@ -73,6 +73,8 @@ class Jeditable
     {
         global $xoTheme;
 
+        //沒有設定任何欄位時給空字串，避免未定義變數警告
+        $all_col = '';
         if (is_array($this->cols)) {
             $all_col = implode("\n", $this->cols);
         }
