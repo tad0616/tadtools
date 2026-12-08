@@ -34,7 +34,9 @@ class ResponsiveSlides
         global $xoTheme;
 
         $randStr = Utility::randStr(6, 'CHAR');
-        $id = "{$id}{$randStr}";
+        // id 只允許英數、底線與連字號
+        $id = preg_replace('/[^A-Za-z0-9_\-]/', '', (string) $id) . $randStr;
+        $margin_top = (int) $margin_top;
 
         $utf8_word_num = $this->word_num * 3;
         if (empty($utf8_word_num)) {
@@ -46,11 +48,16 @@ class ResponsiveSlides
         $all = $nav = '';
         $i = 1;
         foreach ($this->item as $sn => $item_content) {
-            $title = xoops_substr(strip_tags($item_content['title']), 0, 180);
-            $content = xoops_substr(strip_tags($item_content['content']), 0, $utf8_word_num);
+            $title = $this->text_html($item_content['title'], 180);
+            $content = $this->text_html($item_content['content'], $utf8_word_num);
 
             $pi = ($i % 2) ? '1' : '2';
-            $image = empty($item_content['image']) ? XOOPS_URL . "/modules/tadtools/ResponsiveSlides/images/demo{$pi}.jpg" : $item_content['image'];
+            $image = $this->url_html($item_content['image']);
+            if ('' === $image) {
+                $image = XOOPS_URL . "/modules/tadtools/ResponsiveSlides/images/demo{$pi}.jpg";
+            }
+            $item_content['url'] = $this->url_html($item_content['url']);
+            $item_content['target'] = $this->target_html($item_content['target']);
 
             $content_div = $content ? "<div style='font-size:1em;'>{$content}</div>" : '';
             $caption = ($content or $title) ? "
@@ -63,7 +70,7 @@ class ResponsiveSlides
                 {$content_div}
             </div>" : '';
 
-            $alt = empty($title) ? 'slider image ' . $sn : $title;
+            $alt = empty($title) ? 'slider image ' . htmlspecialchars((string) $sn, ENT_QUOTES, 'UTF-8') : $title;
             $caption_link = $caption ? "<a href='{$item_content['url']}' {$item_content['target']}>$caption</a>" : '';
             $all .= "
                 <li>
@@ -96,12 +103,14 @@ class ResponsiveSlides
         //     ");
 
         // } else {
+        $timeout = (int) $timeout;
         if (empty($timeout)) {
             $timeout = 5000;
         }
         if ($show_nav == '' or is_null($show_nav)) {
             $show_nav = 1;
         }
+        $show_nav = (int) $show_nav;
 
         $main = "
             <link rel='stylesheet' type='text/css' href='" . XOOPS_URL . "/modules/tadtools/ResponsiveSlides/reset.css' >
@@ -134,6 +143,40 @@ class ResponsiveSlides
         ";
 
         return $main;
+    }
+
+    // 文字：去除標籤後截字並跳脫（已跳脫過的文字先還原，避免重複跳脫）
+    private function text_html($text, $length)
+    {
+        $text = html_entity_decode(strip_tags((string) $text), ENT_QUOTES | ENT_HTML5, 'UTF-8');
+        $text = xoops_substr($text, 0, $length);
+
+        return htmlspecialchars($text, ENT_QUOTES, 'UTF-8');
+    }
+
+    // 網址：擋掉 javascript:、vbscript:、data: 等協定並跳脫，不合格回傳空字串
+    private function url_html($url)
+    {
+        $url = trim(html_entity_decode((string) $url, ENT_QUOTES | ENT_HTML5, 'UTF-8'));
+        if ('' === $url) {
+            return '';
+        }
+        $scheme_check = preg_replace('/[\x00-\x20]+/', '', $url);
+        if (preg_match('/^(javascript|vbscript|data):/i', $scheme_check)) {
+            return '';
+        }
+
+        return htmlspecialchars($url, ENT_QUOTES, 'UTF-8');
+    }
+
+    // 開啟方式：相容傳入 "target='_blank'" 或 "_blank"，只接受標準值
+    private function target_html($target)
+    {
+        if (preg_match('/(?<![A-Za-z0-9])(_blank|_self|_parent|_top)(?![A-Za-z0-9])/', (string) $target, $m)) {
+            return "target='{$m[1]}'";
+        }
+
+        return '';
     }
 }
 /*
