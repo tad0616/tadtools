@@ -749,12 +749,35 @@ class TadUpFiles
      */
     private function renderListDelFileScript($thumb)
     {
+        global $xoTheme;
+
+        xoops_loadLanguage('main', 'tadtools');
+
         $reload         = $this->reload ? "location.reload();" : '';
         $allow_guest_js = $this->allow_guest ? ', allow_guest: 1' : '';
         // 刪除與排序都是 AJAX，token 驗證時不作廢，同一頁可連續操作
         $token = $GLOBALS['xoopsSecurity']->createToken();
 
-        $files = "
+        $swal2_assets = '';
+        if ($xoTheme) {
+            $xoTheme->addStylesheet('modules/tadtools/sweet-alert/sweetalert2.min.css');
+            $xoTheme->addScript('modules/tadtools/sweet-alert/sweetalert2.all.min.js');
+        } else {
+            static $swal2_loaded = false;
+            if (!$swal2_loaded) {
+                $swal2_loaded = true;
+                $swal2_assets = "
+                <link rel='stylesheet' type='text/css' href='" . XOOPS_URL . "/modules/tadtools/sweet-alert/sweetalert2.min.css' />
+                <script type='text/javascript' src='" . XOOPS_URL . "/modules/tadtools/sweet-alert/sweetalert2.all.min.js'></script>";
+            }
+        }
+
+        $del_confirm_title = json_encode(_TAD_DEL_CONFIRM_TITLE, JSON_UNESCAPED_UNICODE);
+        $del_confirm_text  = json_encode(_TAD_DEL_CONFIRM_TEXT, JSON_UNESCAPED_UNICODE);
+        $del_confirm_btn   = json_encode(_TAD_DEL_CONFIRM_BTN, JSON_UNESCAPED_UNICODE);
+        $del_cancel_btn    = json_encode(_TAD_CANCEL, JSON_UNESCAPED_UNICODE);
+
+        $files = "{$swal2_assets}
         <script type='text/javascript'>
             $(document).ready(function(){
                 $('#list_del_file_sort_{$this->col_name}').sortable({ opacity: 0.6, cursor: 'move', update: function() {
@@ -766,20 +789,37 @@ class TadUpFiles
                 });
             });
             function remove_file(files_sn, thumbs_dir){
-                var sure = window.confirm('" . _TAD_DEL_CONFIRM . "');
-                if (!sure){
-                    return;
-                } else{
-                    $.post('" . XOOPS_URL . "/modules/tadtools/ajax_file.php', {op: 'remove_file', mod_name: '{$this->dir}', db_prefix: '{$this->db_prefix}', files_sn: files_sn, thumbs_dir: thumbs_dir, XOOPS_TOKEN_REQUEST: '{$token}'{$allow_guest_js}}, function(data){
-                        if(data=='1'){
-                            $('#fdtr_' + files_sn).html('<li>已刪除</li>');
-                            $('#fdtr_' + files_sn).remove();
-                            {$reload}
-                        }else{
-                            $('#fdtr_' + files_sn).html('<li>刪除失敗：'+data+'</li>');
-                        }
-                    });
-                }
+                Swal.fire({
+                    title: {$del_confirm_title},
+                    text: {$del_confirm_text},
+                    icon: 'warning',
+                    showCancelButton: true,
+                    confirmButtonColor: '#DD6B55',
+                    cancelButtonColor: '#8c8c8c',
+                    confirmButtonText: {$del_confirm_btn},
+                    cancelButtonText: {$del_cancel_btn},
+                    allowOutsideClick: true
+                }).then(function(result){
+                    if (result.isConfirmed) {
+                        $.post('" . XOOPS_URL . "/modules/tadtools/ajax_file.php', {op: 'remove_file', mod_name: '{$this->dir}', db_prefix: '{$this->db_prefix}', files_sn: files_sn, thumbs_dir: thumbs_dir, XOOPS_TOKEN_REQUEST: '{$token}'{$allow_guest_js}}, function(data){
+                            if(data=='1'){
+                                $('#fdtr_' + files_sn).html('<li>已刪除</li>');
+                                $('#fdtr_' + files_sn).remove();
+                                {$reload}
+                            }else{
+                                Swal.fire({
+                                    icon: 'error',
+                                    title: data
+                                });
+                            }
+                        }).fail(function(xhr){
+                            Swal.fire({
+                                icon: 'error',
+                                title: xhr.responseText || '刪除失敗'
+                            });
+                        });
+                    }
+                });
             }";
         if ($thumb) {
             $files .= "
@@ -1534,7 +1574,7 @@ class TadUpFiles
         while ($all = $this->fetchArray($result)) {
             $row_files_sn  = $all['files_sn'];
             $uid           = $all['uid'];
-            $can_delete    = $isAdmin or ($my_uid > 0 && (int) $uid === (int) $my_uid) or ($this->allow_guest && empty($uid)) or $force;
+            $can_delete    = $isAdmin || ($my_uid > 0 && (int) $uid === (int) $my_uid) || ($this->allow_guest && empty($uid)) || $force;
             if (!$can_delete) {
                 continue;
             }

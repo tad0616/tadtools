@@ -93,10 +93,12 @@ switch ($op) {
         }
         $force_del = $has_session_acl;
         $result    = $TadUpFiles->del_files($files_sn, '', $force_del, $thumbs_dir);
-        if (is_int($result)) {
+        if (is_int($result) && $result > 0) {
             echo '1';
+        } elseif (is_int($result)) {
+            die(_TAD_PERMISSION_DENIED);
         } else {
-            die($result);
+            die((string) $result);
         }
         exit;
 
