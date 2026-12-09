@@ -15,9 +15,10 @@ class LofSliderNews
     //建構函數
     public function __construct($width = '725', $height = '300', $word_num = 60, $show_jquery = true)
     {
-        $this->width = $width;
-        $this->height = $height;
-        $this->word_num = $word_num;
+        // 寬高會輸出到 style 與 JavaScript，一律轉成整數
+        $this->width = (int) $width > 0 ? (int) $width : 725;
+        $this->height = (int) $height > 0 ? (int) $height : 300;
+        $this->word_num = (int) $word_num;
         $this->show_jquery = $show_jquery;
     }
 
@@ -102,22 +103,28 @@ class LofSliderNews
 
         foreach ($this->item as $sn => $item_content) {
             //避免截掉半個中文字
-            $title = xoops_substr(strip_tags($item_content['title']), 0, 45);
-            $content = xoops_substr(strip_tags($item_content['content']), 0, $utf8_word_num);
+            // 避免截掉半個中文字，並跳脫輸出
+            $title = $this->text_html($item_content['title'], 45);
+            $full_title = $this->text_html($item_content['title'], 255);
+            $content = $this->text_html($item_content['content'], $utf8_word_num);
+            $url = $this->url_html($item_content['url']);
 
             $pi = ($i % 2) ? '1' : '2';
-            $image = empty($item_content['image']) ? XOOPS_URL . "/modules/tadtools/lofslidernews/images/demo{$pi}.jpg" : $item_content['image'];
+            $image = $this->url_html($item_content['image'], true);
+            if ('' === $image) {
+                $image = XOOPS_URL . "/modules/tadtools/lofslidernews/images/demo{$pi}.jpg";
+            }
 
             $all .= "
             <li>
-                <div style='background:#000000 url($image) no-repeat scroll center top; width:{$this->width}px; height:{$this->height}px;'>
-                <a href='{$item_content['url']}'><img src='" . XOOPS_URL . "/modules/tadtools/lofslidernews/images/blank.gif' title='{$item_content['title']}' alt='{$item_content['title']}' style='width:{$this->width}px; height:{$this->height}px;'></a>
+                <div style='background:#000000 url(&quot;{$image}&quot;) no-repeat scroll center top; width:{$this->width}px; height:{$this->height}px;'>
+                <a href='{$url}'><img src='" . XOOPS_URL . "/modules/tadtools/lofslidernews/images/blank.gif' title='{$full_title}' alt='{$full_title}' style='width:{$this->width}px; height:{$this->height}px;'></a>
                 </div>
                 <div class='slider-description'>
-                    <div class='slider-meta'><a target='_parent' title='{$item_content['title']}' href='{$item_content['url']}'>{$title}</a></div>
+                    <div class='slider-meta'><a target='_parent' title='{$full_title}' href='{$url}'>{$title}</a></div>
                     <div class='slider-content'>
                     $content
-                    <a class='readmore' href='{$item_content['url']}'>more...</a>
+                    <a class='readmore' href='{$url}'>more...</a>
                     </div>
                 </div>
             </li>
@@ -149,6 +156,34 @@ class LofSliderNews
         ";
 
         return $main;
+    }
+
+    // 文字：去除標籤後截字並跳脫（已跳脫過的文字先還原，避免重複跳脫）
+    private function text_html($text, $length)
+    {
+        $text = html_entity_decode(strip_tags((string) $text), ENT_QUOTES | ENT_HTML5, 'UTF-8');
+        $text = xoops_substr($text, 0, $length);
+
+        return htmlspecialchars($text, ENT_QUOTES, 'UTF-8');
+    }
+
+    // 網址：擋掉 javascript:、vbscript:、data: 等協定並跳脫，不合格回傳空字串
+    // $for_css 為 true 時，另將會跳出 CSS url("...") 的字元編碼
+    private function url_html($url, $for_css = false)
+    {
+        $url = trim(html_entity_decode((string) $url, ENT_QUOTES | ENT_HTML5, 'UTF-8'));
+        if ('' === $url) {
+            return '';
+        }
+        $scheme_check = preg_replace('/[\x00-\x20]+/', '', $url);
+        if (preg_match('/^(javascript|vbscript|data):/i', $scheme_check)) {
+            return '';
+        }
+        if ($for_css) {
+            $url = strtr($url, ['"' => '%22', "'" => '%27', '\\' => '%5C', '(' => '%28', ')' => '%29', "\r" => '', "\n" => '', "\t" => '']);
+        }
+
+        return htmlspecialchars($url, ENT_QUOTES, 'UTF-8');
     }
 }
 /*
