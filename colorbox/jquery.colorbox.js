@@ -228,7 +228,7 @@
 
 		this.get = function(key) {
 			var value = this.value(key);
-			return $.isFunction(value) ? value.call(this.el, this) : value;
+			return (typeof value === 'function') ? value.call(this.el, this) : value;
 		};
 	}
 
@@ -566,7 +566,7 @@
 					}
 				});
 
-				if ($.isFunction($.fn.on)) {
+				if (typeof $.fn.on === 'function') {
 					// For jQuery 1.7+
 					$(document).on('click.'+prefix, '.'+boxElement, clickHandler);
 				} else {
@@ -602,7 +602,7 @@
 
 		options = options || {};
 
-		if ($.isFunction($obj)) { // assume a call to $.colorbox
+		if (typeof $obj === 'function') { // assume a call to $.colorbox
 			$obj = $('<a/>');
 			options.open = true;
 		}
@@ -727,7 +727,7 @@
 					}, 1);
 				}
 
-				if ($.isFunction(loadedCallback)) {
+				if (typeof loadedCallback === 'function') {
 					loadedCallback();
 				}
 			},
