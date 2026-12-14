@@ -81,7 +81,7 @@ class Jeditable
         $jquery = ($this->show_jquery) ? Utility::get_jquery() : '';
 
         if ($xoTheme and 'force' !== $mode) {
-            $xoTheme->addScript('modules/tadtools/jeditable/jquery.jeditable.mini.js');
+            $xoTheme->addScript('modules/tadtools/jeditable/jquery.jeditable.mini.js?t=20261214');
 
             $xoTheme->addScript('', null, "
                 (function(\$){
@@ -93,7 +93,7 @@ class Jeditable
         } else {
             $main = "
             $jquery
-            <script src='" . XOOPS_URL . "/modules/tadtools/jeditable/jquery.jeditable.mini.js' type='text/javascript' language='JavaScript'></script>
+            <script src='" . XOOPS_URL . "/modules/tadtools/jeditable/jquery.jeditable.mini.js?t=20261214' type='text/javascript' language='JavaScript'></script>
             <script type='text/javascript'>
                 $(document).ready(function()
                 {
