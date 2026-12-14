@@ -544,7 +544,9 @@ class TadDataCenter
         $def_col_sn   = !empty($ans_col_name) ? $ans_col_sn : $this->col_sn;
 
         $and_col_name = "and `col_name`='{$def_col_name}'";
-        $and_col_sn   = "and `col_sn`='{$def_col_sn}'";
+        // 有指定資料名稱但未指定 col_sn（空字串）時，取回該 col_name 下所有 col_sn 的資料（回傳以 col_sn 為鍵）；
+        // col_sn 為數值欄位，若仍加上 col_sn='' 會被 MySQL 當成 0 而查不到資料
+        $and_col_sn   = ('' === (string) $def_col_sn && '' != $name) ? '' : "and `col_sn`='{$def_col_sn}'";
 
         $sql     = "desc `{$this->TadDataCenterTblName}` `sort`";
         $result  = $xoopsDB->queryF($sql);
