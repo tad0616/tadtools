@@ -58,7 +58,7 @@
 
             <li><a rel="tooltip" href="<{$xoops_url}>/modules/tad_themes/admin/dropdown.php" title="<{$smarty.const._TAD_MENU_CONFIG}>"><i class="fa fa-plus-circle"></i><span class="sr-only visually-hidden"><{$smarty.const._TAD_MENU_CONFIG}></span></a></li>
 
-                <{if $xoops_dirname=="" || $xoops_dirname=="system" || $xoops_dirname|substr:0:3=="kw_"}>
+                <{if $xoops_dirname=="" || $xoops_dirname=="system" || $xoops_dirname|substr:0:3=="kw_" || !$tad_module_hasadmin|default:true}>
                 <li><a rel="tooltip" href="<{$xoops_url}>/admin.php" title="<{$smarty.const.TF_MODULE_CONFIG}>"><span class="fa fa-wrench"></span></a></li>
                 <{else}>
                 <li><a rel="tooltip" href="<{$xoops_url}>/modules/<{$xoops_dirname|default:''}>/admin/index.php" title="<{$smarty.const.TF_MODULE_CONFIG}>"><span class="fa fa-wrench"></span></a></li>

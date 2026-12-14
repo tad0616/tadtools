@@ -118,6 +118,13 @@ class TadtoolsCorePreload extends XoopsPreloadItem
         $url = $http . $_SERVER['HTTP_HOST'] . $_SERVER['REQUEST_URI'];
         $xoopsTpl->assign('now_url', $url);
 
+        // 導覽列的模組管理圖示會用到：目前模組沒有後台時改連到系統後台
+        $module_hasadmin = true;
+        if (isset($GLOBALS['xoopsModule']) && is_object($GLOBALS['xoopsModule'])) {
+            $module_hasadmin = (bool) $GLOBALS['xoopsModule']->getVar('hasadmin');
+        }
+        $xoopsTpl->assign('tad_module_hasadmin', $module_hasadmin);
+
         $theme_name      = isset($_SESSION['xoopsUserTheme']) ? $_SESSION['xoopsUserTheme'] : $xoopsConfig['theme_set'];
         $theme_json_file = XOOPS_VAR_PATH . "/data/{$theme_name}_setup.json";
         if (file_exists($theme_json_file)) {
