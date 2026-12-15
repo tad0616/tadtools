@@ -753,8 +753,10 @@ class TadUpFiles
 
         xoops_loadLanguage('main', 'tadtools');
 
-        $reload         = $this->reload ? "location.reload();" : '';
-        $allow_guest_js = $this->allow_guest ? ', allow_guest: 1' : '';
+        $reload            = $this->reload ? "location.reload();" : '';
+        $allow_guest_js    = $this->allow_guest ? ', allow_guest: 1' : '';
+        // 改用同源路徑，避免網址與 XOOPS_URL 的 http/https 或 www 差異導致 301 轉址或未帶 Session Cookie 而出現 Invalid token
+        $tadtools_url_path = rtrim((string) parse_url(XOOPS_URL, PHP_URL_PATH), '/') . '/modules/tadtools';
         // 刪除與排序都是 AJAX，token 驗證時不作廢，同一頁可連續操作
         $token = $GLOBALS['xoopsSecurity']->createToken();
 
@@ -782,7 +784,7 @@ class TadUpFiles
             $(document).ready(function(){
                 $('#list_del_file_sort_{$this->col_name}').sortable({ opacity: 0.6, cursor: 'move', update: function() {
                     var order = $(this).sortable('serialize');
-                    $.post('" . XOOPS_URL . "/modules/tadtools/save_sort.php',order+'&col_name={$this->col_name}&col_sn={$this->col_sn}&db_prefix=" . $this->db_prefix . "&XOOPS_TOKEN_REQUEST={$token}', function(theResponse){
+                    $.post('{$tadtools_url_path}/save_sort.php',order+'&col_name={$this->col_name}&col_sn={$this->col_sn}&db_prefix=" . $this->db_prefix . "&XOOPS_TOKEN_REQUEST={$token}', function(theResponse){
                         $('#df_save_msg').html(theResponse);
                     });
                     }
@@ -801,7 +803,7 @@ class TadUpFiles
                     allowOutsideClick: true
                 }).then(function(result){
                     if (result.isConfirmed) {
-                        $.post('" . XOOPS_URL . "/modules/tadtools/ajax_file.php', {op: 'remove_file', mod_name: '{$this->dir}', db_prefix: '{$this->db_prefix}', files_sn: files_sn, thumbs_dir: thumbs_dir, XOOPS_TOKEN_REQUEST: '{$token}'{$allow_guest_js}}, function(data){
+                        $.post('{$tadtools_url_path}/ajax_file.php', {op: 'remove_file', mod_name: '{$this->dir}', db_prefix: '{$this->db_prefix}', files_sn: files_sn, thumbs_dir: thumbs_dir, XOOPS_TOKEN_REQUEST: '{$token}'{$allow_guest_js}}, function(data){
                             if(data=='1'){
                                 $('#fdtr_' + files_sn).html('<li>已刪除</li>');
                                 $('#fdtr_' + files_sn).remove();
@@ -824,7 +826,7 @@ class TadUpFiles
         if ($thumb) {
             $files .= "
             function rotate_img(op, files_sn, subdir, image_dir, thumbs_dir, filename, type){
-                $.post('" . XOOPS_URL . "/modules/tadtools/imagerotate.php', {op: op, files_sn:files_sn , subdir: subdir , image_dir: image_dir , thumbs_dir: thumbs_dir , filename:filename ,type:type}, function(data){
+                $.post('{$tadtools_url_path}/imagerotate.php', {op: op, files_sn:files_sn , subdir: subdir , image_dir: image_dir , thumbs_dir: thumbs_dir , filename:filename ,type:type}, function(data){
                     $('#thumb' + files_sn).css('background-image', 'url(\''+data+'?timestamp=' + new Date().getTime()+'\')' ).css('border', '1px solid red' );
                     console.log(data+'?timestamp=' + new Date().getTime());
                 });
@@ -1554,7 +1556,8 @@ class TadUpFiles
             $del_what = '`col_name`=? AND `col_sn`=?';
             $params[] = $this->col_name;
             $params[] = $this->col_sn;
-            $types .= 'si';
+            // col_sn 可能是 "5-16-4" 這類字串，不可用整數綁定（會變成 5 而誤刪）
+            $types .= 'ss';
 
             if (!empty($this->sort)) {
                 $del_what .= ' AND `sort`=?';
@@ -1600,20 +1603,28 @@ class TadUpFiles
      */
     private function unlinkPhysicalFiles($kind, $sub_dir, $thumb_dir, $file_name, $hash_filename, $files_sn)
     {
+        // sub_dir 是上傳時的子目錄（與 add_file_counter() 的 set_dir('subdir') 相同），
+        // 實體檔位於「子目錄＋file／image 目錄」之下
+        $sub_dir = (string) $sub_dir;
+        $unlink  = function ($path) {
+            if (is_file($path)) {
+                unlink($path);
+            }
+        };
         if ($kind === 'img') {
-            $image_dir = empty($sub_dir) ? $this->image_dir : $sub_dir;
-            unlink(XOOPS_ROOT_PATH . "/uploads/{$this->dir}{$image_dir}/{$file_name}");
-            $thumbs_dir = empty($thumb_dir) ? $this->thumbs_dir : $image_dir . '/' . $thumb_dir;
-            unlink(XOOPS_ROOT_PATH . "/uploads/{$this->dir}{$thumbs_dir}/{$file_name}");
+            $image_dir  = $sub_dir . $this->image_dir;
+            $thumbs_dir = empty($thumb_dir) ? $sub_dir . $this->thumbs_dir : $image_dir . '/' . $thumb_dir;
+            $unlink(XOOPS_ROOT_PATH . "/uploads/{$this->dir}{$image_dir}/{$file_name}");
+            $unlink(XOOPS_ROOT_PATH . "/uploads/{$this->dir}{$thumbs_dir}/{$file_name}");
             if (!empty($hash_filename)) {
-                unlink(XOOPS_ROOT_PATH . "/uploads/{$this->dir}{$image_dir}/{$hash_filename}");
-                unlink(XOOPS_ROOT_PATH . "/uploads/{$this->dir}{$thumbs_dir}/{$hash_filename}");
+                $unlink(XOOPS_ROOT_PATH . "/uploads/{$this->dir}{$image_dir}/{$hash_filename}");
+                $unlink(XOOPS_ROOT_PATH . "/uploads/{$this->dir}{$thumbs_dir}/{$hash_filename}");
             }
         } else {
-            $file_dir = empty($sub_dir) ? $this->file_dir : $sub_dir;
-            unlink(XOOPS_ROOT_PATH . "/uploads/{$this->dir}{$file_dir}/{$file_name}");
+            $file_dir = $sub_dir . $this->file_dir;
+            $unlink(XOOPS_ROOT_PATH . "/uploads/{$this->dir}{$file_dir}/{$file_name}");
             if (!empty($hash_filename)) {
-                unlink(XOOPS_ROOT_PATH . "/uploads/{$this->dir}{$file_dir}/{$hash_filename}");
+                $unlink(XOOPS_ROOT_PATH . "/uploads/{$this->dir}{$file_dir}/{$hash_filename}");
             }
         }
 
