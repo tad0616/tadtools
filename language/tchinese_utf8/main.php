@@ -129,6 +129,12 @@ define('_TUF_PERMISSION_NOTE', '不選即全部開放下載：');
 define('_TUF_FILE_DOES_NOT_EXIST', '原始檔案不存在，無法下載。');
 define('_TUF_DOWNLOAD', '下載：');
 define('_TUF_SELECT_FILE', '選擇要上傳的檔案');
+define('_TUF_DEL_FAIL', '刪除失敗');
+define('_TUF_DEL_NEED_LOGIN', '未登入或登入已逾時，請重新登入後再試。');
+define('_TUF_DEL_INVALID_TOKEN', '頁面安全權杖已過期或無效，請重新整理頁面後再試。');
+define('_TUF_DEL_INVALID_PARAM', '刪除請求參數不完整或格式錯誤，請重新整理頁面後再試。');
+define('_TUF_DEL_NOT_FOUND', '找不到此檔案紀錄（可能已被刪除）。');
+define('_TUF_DEL_UNKNOWN_ERROR', '伺服器未回傳刪除結果，請重新整理頁面後再試。');
 
 //TadModData.php
 define('_TM_FILE_UPLOAD', '檔案上傳');

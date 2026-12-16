@@ -71,23 +71,36 @@ switch ($op) {
     case 'remove_file':
         if ('POST' !== ($_SERVER['REQUEST_METHOD'] ?? '') || !$GLOBALS['xoopsSecurity']->check(false)) {
             http_response_code(403);
-            die('Invalid token');
+            die(_TUF_DEL_INVALID_TOKEN);
         }
         if (!preg_match('/^[a-zA-Z0-9_-]+$/', $mod_name) || ($db_prefix !== '' && !preg_match('/^[a-zA-Z0-9_-]+$/', $db_prefix))) {
             http_response_code(400);
-            die('Invalid module');
+            die(_TUF_DEL_INVALID_PARAM . ' (module)');
         }
         // thumbs_dir 會組進刪除路徑，不允許路徑穿越
         if ($thumbs_dir !== '' && (strpos($thumbs_dir, '..') !== false || strpos($thumbs_dir, "\0") !== false || !preg_match('#^[a-zA-Z0-9_./-]+$#', $thumbs_dir))) {
             http_response_code(400);
-            die('Invalid thumbs_dir');
+            die(_TUF_DEL_INVALID_PARAM . ' (thumbs_dir)');
+        }
+        if ($files_sn <= 0) {
+            http_response_code(400);
+            die(_TUF_DEL_INVALID_PARAM . ' (files_sn)');
         }
         $TadUpFiles = new TadUpFiles($mod_name);
         if ($db_prefix !== '') {
             $TadUpFiles->set_db_prefix($db_prefix);
         }
-        $has_session_acl = !empty($_SESSION['tadupfiles_acl'][$TadUpFiles->TadUpFilesTblName][$files_sn]);
-        $has_guest_acl   = !empty($_SESSION['tadupfiles_guest_acl'][$TadUpFiles->TadUpFilesTblName][$files_sn]);
+        $session_acl     = $_SESSION['tadupfiles_acl'][$TadUpFiles->TadUpFilesTblName][$files_sn] ?? null;
+        $has_session_acl = !empty($session_acl);
+        if (is_array($session_acl)) {
+            if (array_key_exists('file_dir', $session_acl)) {
+                $TadUpFiles->set_dir('file', $session_acl['file_dir']);
+            }
+            if (array_key_exists('image_dir', $session_acl)) {
+                $TadUpFiles->set_dir('image', $session_acl['image_dir']);
+            }
+        }
+        $has_guest_acl = !empty($_SESSION['tadupfiles_guest_acl'][$TadUpFiles->TadUpFilesTblName][$files_sn]);
         if ($allow_guest && $has_guest_acl) {
             $TadUpFiles->set_var('allow_guest', 1);
         }
@@ -96,9 +109,11 @@ switch ($op) {
         if (is_int($result) && $result > 0) {
             echo '1';
         } elseif (is_int($result)) {
-            die(_TAD_PERMISSION_DENIED);
+            $err = $TadUpFiles->get_del_error();
+            die($err !== '' ? $err : _TAD_PERMISSION_DENIED);
         } else {
-            die((string) $result);
+            $err = trim((string) $result);
+            die($err !== '' ? $err : ($TadUpFiles->get_del_error() ?: _TUF_DEL_UNKNOWN_ERROR));
         }
         exit;
 
@@ -218,4 +233,8 @@ switch ($dcq_op) {
         $TadDataCenter = new TadDataCenter($dirname);
         $TadDataCenter->set_col($col_name, $col_sn);
         $TadDataCenter->saveData();
+        exit;
 }
+
+http_response_code(400);
+die(_TUF_DEL_INVALID_PARAM);

@@ -209,6 +209,7 @@ class TadUpFiles
     public $dl_function_name   = 'downloadFile';
     public $showDownloadFileJs = true;
     public $allow_guest        = false;
+    public $del_error          = '';
 
     public function __construct($dir = '', $subdir = '', $file = '/file', $image = '/image', $thumbs = '/image/.thumbs')
     {
@@ -510,7 +511,10 @@ class TadUpFiles
                 $hash_filename     = $all['hash_filename'];
                 $uid               = $all['uid'];
 
-                $_SESSION['tadupfiles_acl'][$this->TadUpFilesTblName][(int) $files_sn] = true;
+                $_SESSION['tadupfiles_acl'][$this->TadUpFilesTblName][(int) $files_sn] = [
+                    'file_dir'  => $this->file_dir,
+                    'image_dir' => $this->image_dir,
+                ];
                 if ($this->allow_guest) {
                     $_SESSION['tadupfiles_guest_acl'][$this->TadUpFilesTblName][(int) $files_sn] = true;
                 }
@@ -778,6 +782,8 @@ class TadUpFiles
         $del_confirm_text  = json_encode(_TAD_DEL_CONFIRM_TEXT, JSON_UNESCAPED_UNICODE);
         $del_confirm_btn   = json_encode(_TAD_DEL_CONFIRM_BTN, JSON_UNESCAPED_UNICODE);
         $del_cancel_btn    = json_encode(_TAD_CANCEL, JSON_UNESCAPED_UNICODE);
+        $del_fail_title    = json_encode(_TUF_DEL_FAIL, JSON_UNESCAPED_UNICODE);
+        $del_unknown_error = json_encode(_TUF_DEL_UNKNOWN_ERROR, JSON_UNESCAPED_UNICODE);
 
         $files = "{$swal2_assets}
         <script type='text/javascript'>
@@ -804,20 +810,30 @@ class TadUpFiles
                 }).then(function(result){
                     if (result.isConfirmed) {
                         $.post('{$tadtools_url_path}/ajax_file.php', {op: 'remove_file', mod_name: '{$this->dir}', db_prefix: '{$this->db_prefix}', files_sn: files_sn, thumbs_dir: thumbs_dir, XOOPS_TOKEN_REQUEST: '{$token}'{$allow_guest_js}}, function(data){
-                            if(data=='1'){
+                            var msg = (typeof data === 'string') ? data.trim() : '';
+                            if(msg === '1'){
                                 $('#fdtr_' + files_sn).html('<li>已刪除</li>');
                                 $('#fdtr_' + files_sn).remove();
                                 {$reload}
                             }else{
                                 Swal.fire({
                                     icon: 'error',
-                                    title: data
+                                    title: {$del_fail_title},
+                                    text: msg || {$del_unknown_error}
                                 });
                             }
-                        }).fail(function(xhr){
+                        }).fail(function(xhr, textStatus, errorThrown){
+                            var errMsg = (xhr.responseText || '').trim();
+                            if (!errMsg) {
+                                errMsg = errorThrown || textStatus || {$del_unknown_error};
+                                if (xhr.status) {
+                                    errMsg = 'HTTP ' + xhr.status + '：' + errMsg;
+                                }
+                            }
                             Swal.fire({
                                 icon: 'error',
-                                title: xhr.responseText || '刪除失敗'
+                                title: {$del_fail_title},
+                                text: errMsg
                             });
                         });
                     }
@@ -1045,7 +1061,7 @@ class TadUpFiles
         $modhandler = xoops_getHandler('module');
         $theModule  = $modhandler->getByDirname($this->dir);
 
-        return $theModule->mid();
+        return is_object($theModule) ? (int) $theModule->mid() : 0;
     }
 
     /**
@@ -1532,16 +1548,27 @@ class TadUpFiles
         return true;
     }
 
+    //取得最後一次刪除失敗原因
+    public function get_del_error()
+    {
+        return $this->del_error;
+    }
+
     //刪除實體檔案
     public function del_files($files_sn = '', $trash_can_table = '', $force = false, $thumb_dir = '')
     {
         global $xoopsUser;
 
+        xoops_loadLanguage('main', 'tadtools');
+        $this->del_error = '';
+
         if (!$xoopsUser && !$this->allow_guest) {
-            exit;
+            $this->del_error = _TUF_DEL_NEED_LOGIN;
+
+            return 0;
         }
         $mod_id  = $this->getCurrentModuleId();
-        $isAdmin = $xoopsUser ? $xoopsUser->isAdmin($mod_id) : false;
+        $isAdmin = ($xoopsUser && $mod_id > 0) ? $xoopsUser->isAdmin($mod_id) : ($xoopsUser ? $xoopsUser->isAdmin() : false);
         $my_uid  = $xoopsUser ? $xoopsUser->uid() : 0;
 
         $del_what = '';
@@ -1567,18 +1594,24 @@ class TadUpFiles
         }
 
         if (empty($del_what)) {
-            return;
+            $this->del_error = _TUF_DEL_INVALID_PARAM;
+
+            return 0;
         }
 
         $sql    = "SELECT * FROM `{$this->TadUpFilesTblName}` WHERE {$del_what}";
         $result = Utility::query($sql, $types, $params, null, null, $this->mysqli) or die($sql);
 
-        $del_amount = 0;
+        $del_amount    = 0;
+        $matched_rows  = 0;
+        $denied_uid    = 0;
         while ($all = $this->fetchArray($result)) {
+            $matched_rows++;
             $row_files_sn  = $all['files_sn'];
             $uid           = $all['uid'];
             $can_delete    = $isAdmin || ($my_uid > 0 && (int) $uid === (int) $my_uid) || ($this->allow_guest && empty($uid)) || $force;
             if (!$can_delete) {
+                $denied_uid = (int) $uid;
                 continue;
             }
 
@@ -1593,6 +1626,17 @@ class TadUpFiles
 
             $this->unlinkPhysicalFiles($all['kind'], $all['sub_dir'], $thumb_dir, $all['file_name'], $all['hash_filename'], $row_files_sn);
             $del_amount++;
+        }
+
+        if ($del_amount === 0) {
+            if ($matched_rows === 0) {
+                $this->del_error = _TUF_DEL_NOT_FOUND;
+            } elseif ($denied_uid > 0) {
+                $uploader_name   = $this->resolveUserName($denied_uid);
+                $this->del_error = !empty($uploader_name) ? sprintf(_TM_FILE_DEL_BY, $uploader_name, $uploader_name) : _TAD_PERMISSION_DENIED;
+            } else {
+                $this->del_error = _TAD_PERMISSION_DENIED;
+            }
         }
 
         return $del_amount;

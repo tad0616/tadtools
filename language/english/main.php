@@ -123,6 +123,12 @@ define('_TUF_PERMISSION_NOTE', 'If not checked, all open downloads');
 define('_TUF_FILE_DOES_NOT_EXIST', 'The original file does not exist and cannot be downloaded.');
 define('_TUF_DOWNLOAD', 'download: ');
 define('_TUF_SELECT_FILE', 'Choose files to upload');
+define('_TUF_DEL_FAIL', 'Delete failed');
+define('_TUF_DEL_NEED_LOGIN', 'You are not logged in or your session has expired. Please log in and try again.');
+define('_TUF_DEL_INVALID_TOKEN', 'Security token is invalid or expired. Please refresh the page and try again.');
+define('_TUF_DEL_INVALID_PARAM', 'Invalid or missing delete parameters. Please refresh the page and try again.');
+define('_TUF_DEL_NOT_FOUND', 'File record not found (it may have already been deleted).');
+define('_TUF_DEL_UNKNOWN_ERROR', 'No response from server. Please refresh the page and try again.');
 
 //TadModData.php
 define('_TM_FILE_UPLOAD', 'File Upload');
