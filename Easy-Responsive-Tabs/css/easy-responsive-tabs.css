@@ -71,6 +71,7 @@ h2.resp-tab-title:last-child {
 .resp-vtabs ul.resp-tabs-list {
     float: left;
     width: 20%;
+    flex-direction: column;
 }
 
 .resp-vtabs .resp-tabs-list li {

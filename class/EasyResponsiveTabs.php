@@ -36,7 +36,7 @@ class EasyResponsiveTabs
         if ($xoTheme) {
             $xoTheme->addScript('modules/tadtools/Easy-Responsive-Tabs/js/easyResponsiveTabs.js?v=20261204');
             $xoTheme->addScript('modules/tadtools/jqueryCookie/js.cookie.min.js');
-            $xoTheme->addStylesheet('modules/tadtools/Easy-Responsive-Tabs/css/easy-responsive-tabs.css');
+            $xoTheme->addStylesheet('modules/tadtools/Easy-Responsive-Tabs/css/easy-responsive-tabs.css?v=20261217');
             $cookie_name = mb_substr($this->name, 1) . '_baseURI';
             $xoTheme->addScript('', null, "
                 $(document).ready(function(){
@@ -71,7 +71,7 @@ class EasyResponsiveTabs
             $responsive_tabs = "
                 {$jquery}
                 <script type='text/javascript' src='" . XOOPS_URL . "/modules/tadtools/Easy-Responsive-Tabs/js/easyResponsiveTabs.js?v=20261204'></script>
-                <link rel='stylesheet' type='text/css' media='all' title='Style sheet' href='" . XOOPS_URL . "/modules/tadtools/Easy-Responsive-Tabs/css/easy-responsive-tabs.css' >
+                <link rel='stylesheet' type='text/css' media='all' title='Style sheet' href='" . XOOPS_URL . "/modules/tadtools/Easy-Responsive-Tabs/css/easy-responsive-tabs.css?v=20261217' >
                 ";
 
             $cookie_name = mb_substr($this->name, 1) . '_baseURI';
@@ -118,7 +118,7 @@ class EasyResponsiveTabs
         if ($xoTheme && $mode != 'return') {
             $xoTheme->addScript('modules/tadtools/Easy-Responsive-Tabs/js/easyResponsiveTabs.js?v=20261204');
             $xoTheme->addScript('modules/tadtools/jqueryCookie/js.cookie.min.js');
-            $xoTheme->addStylesheet('modules/tadtools/Easy-Responsive-Tabs/css/easy-responsive-tabs.css?v=20260924');
+            $xoTheme->addStylesheet('modules/tadtools/Easy-Responsive-Tabs/css/easy-responsive-tabs.css?v=20261217');
             $cookie_name = mb_substr($this->name, 1) . '_baseURI';
             $xoTheme->addScript('', null, "
                 $(document).ready(function(){
@@ -152,7 +152,7 @@ class EasyResponsiveTabs
             $responsive_tabs = "
                 {$jquery}
                 <script type='text/javascript' src='" . XOOPS_URL . "/modules/tadtools/Easy-Responsive-Tabs/js/easyResponsiveTabs.js?v=20261204'></script>
-                <link rel='stylesheet' type='text/css' media='all' title='Style sheet' href='" . XOOPS_URL . "/modules/tadtools/Easy-Responsive-Tabs/css/easy-responsive-tabs.css?v=20260924' >
+                <link rel='stylesheet' type='text/css' media='all' title='Style sheet' href='" . XOOPS_URL . "/modules/tadtools/Easy-Responsive-Tabs/css/easy-responsive-tabs.css?v=20261217' >
                 ";
 
             $cookie_name = mb_substr($this->name, 1) . '_baseURI';
