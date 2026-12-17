@@ -38,7 +38,7 @@ class Countdown
     /**
      * 產生倒數計時器語法
      *
-     * @param string $datetime 目標時間，接受 Y-m-d、Y-m-d H:i、Y-m-d\TH:i、Y-m-d H:i:s
+     * @param string $datetime 目標時間，接受 Y-m-d、Y-m-d H:i、Y-m-d\TH:i、Y-m-d H:i:s、Y/m/d、m/d/Y H:i:s 等
      * @param array  $options  見 $defaults
      * @return string 目標時間格式錯誤時傳回空字串
      */
@@ -146,7 +146,12 @@ class Countdown
         if ('' === $datetime) {
             return null;
         }
-        foreach (['!Y-m-d', 'Y-m-d H:i', 'Y-m-d\TH:i', 'Y-m-d H:i:s', 'Y-m-d\TH:i:s'] as $format) {
+        $formats = [
+            '!Y-m-d', 'Y-m-d H:i', 'Y-m-d\TH:i', 'Y-m-d H:i:s', 'Y-m-d\TH:i:s',
+            '!Y/m/d', 'Y/m/d H:i', 'Y/m/d H:i:s',
+            '!m/d/Y', 'm/d/Y H:i', 'm/d/Y H:i:s', // My97DatePicker 的 MM/dd/yyyy HH:mm:ss
+        ];
+        foreach ($formats as $format) {
             $dt     = \DateTime::createFromFormat($format, $datetime);
             $errors = \DateTime::getLastErrors();
             if ($dt && (false === $errors || (0 === $errors['warning_count'] && 0 === $errors['error_count']))) {
