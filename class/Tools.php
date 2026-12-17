@@ -534,7 +534,7 @@ class Tools
                 // echo "2=>{$json_theme_config_arr['bg_color']}<br>";
 
                 // 額外設定部份，若有儲存風格檔，則以風格檔的設定值為主，否則以主題檔的設定值為主
-                $config2_files = ['config2_base', 'config2_bg', 'config2_top', 'config2_logo', 'config2_nav', 'config2_slide', 'config2_middle', 'config2_content', 'config2_block', 'config2_footer', 'config2_bottom', 'config2'];
+                $config2_files = ['config2_base', 'config2_bg', 'config2_top', 'config2_logo', 'config2_nav', 'config2_slide', 'config2_hero', 'config2_middle', 'config2_content', 'config2_block', 'config2_footer', 'config2_bottom', 'config2'];
                 foreach ($config2_files as $config2_file) {
 
                     if (file_exists(XOOPS_ROOT_PATH . "/themes/{$theme_name}/{$config2_file}.php")) {
@@ -543,11 +543,14 @@ class Tools
 
                         foreach ($theme_config as $k => $config) {
                             $config2_name = $config['name'];
-                            $value        = $$config2_name;
+                            // 定義檔只給 default、同名變數不一定存在，未定義時以預設值為準，避免 null 與未定義變數警告
+                            $value = $$config2_name ?? ($config['default'] ?? '');
 
                             if ($config['type'] == "array") {
-                                $value = str_replace("{XOOPS_URL}", XOOPS_URL, $value);
-                                $value = json_decode($value, true);
+                                if (is_string($value)) {
+                                    $value = str_replace("{XOOPS_URL}", XOOPS_URL, $value);
+                                    $value = json_decode($value, true);
+                                }
                             } elseif ($config['type'] == "checkbox") {
                                 if (!empty($value) && !is_array($value)) {
                                     $value = json_decode($value, true);
@@ -561,9 +564,13 @@ class Tools
                             $json_theme_config_arr[$k]['value'] = $json_theme_config_arr[$k]['default'] = $value;
 
                             if ($config['type'] == "bg_file") {
-                                $json_theme_config_arr[$k]['repeat']   = ${$config2_name . '_repeat'};
-                                $json_theme_config_arr[$k]['position'] = ${$config2_name . '_position'};
-                                $json_theme_config_arr[$k]['size']     = ${$config2_name . '_size'};
+                                $json_theme_config_arr[$k]['repeat']   = ${$config2_name . '_repeat'} ?? ($config['repeat'] ?? '');
+                                $json_theme_config_arr[$k]['position'] = ${$config2_name . '_position'} ?? ($config['position'] ?? '');
+                                $json_theme_config_arr[$k]['size']     = ${$config2_name . '_size'} ?? ($config['size'] ?? '');
+                                // 與資料庫分支一致，樣板直接讀取的頂層子鍵也要有預設值
+                                $json_theme_config_arr[$config2_name . '_repeat']   = $json_theme_config_arr[$k]['repeat'];
+                                $json_theme_config_arr[$config2_name . '_position'] = $json_theme_config_arr[$k]['position'];
+                                $json_theme_config_arr[$config2_name . '_size']     = $json_theme_config_arr[$k]['size'];
                             } elseif ($config['type'] == 'custom_zone') {
                                 $json_theme_config_arr[$k]['deault']            = isset(${$config2_name}) ? ${$config2_name} : '';
                                 $json_theme_config_arr[$k]['block']             = isset(${$config2_name . '_block'}) ? ['hi' => 'tad'] : [];
@@ -575,8 +582,11 @@ class Tools
                                 $json_theme_config_arr[$k]['menu_content']      = isset(${$config2_name . '_menu_content'}) ? ${$config2_name . '_menu_content'} : '';
                                 $json_theme_config_arr[$k]['menu_content_desc'] = isset($config['menu_content_desc']) ? $config['menu_content_desc'] : '';
                             } elseif ($config['type'] == "padding_margin") {
-                                $json_theme_config_arr[$k]['mt'] = ${$config2_name . '_mt'};
-                                $json_theme_config_arr[$k]['mb'] = ${$config2_name . '_mb'};
+                                $json_theme_config_arr[$k]['mt'] = ${$config2_name . '_mt'} ?? ($config['mt'] ?? '');
+                                $json_theme_config_arr[$k]['mb'] = ${$config2_name . '_mb'} ?? ($config['mb'] ?? '');
+                                // 與資料庫分支一致，樣板直接讀取的頂層子鍵也要有預設值
+                                $json_theme_config_arr[$config2_name . '_mt'] = $json_theme_config_arr[$k]['mt'];
+                                $json_theme_config_arr[$config2_name . '_mb'] = $json_theme_config_arr[$k]['mb'];
                             }
                         }
                         $json_theme_config_arr['config2'] = $config2;

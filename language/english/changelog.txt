@@ -17,6 +17,8 @@ TadTools 4.1.2 (Released 2026-12-17)
 15. Fixed AJAX attachment deletion not physically deleting files for modules with custom upload subdirectories (without file/image sublevels)
 16. Fixed the Bootstrap 5 navigation bar ignoring the "click to show submenu" setting, which caused submenus to open on hover and close on click
 17. Added a shared Countdown component for use by modules and blocks
+18. Fixed vertical tabs (EasyResponsiveTabs vertical mode) not stacking vertically inside a flex layout
+19. Fixed theme settings rebuilt from file defaults not loading the Hero section (config2_hero) settings, and extra setting values now fall back to the definition file defaults instead of becoming empty with undefined variable warnings
 
 TadTools 4.1.1 (Released 2026-12-06)
 ====================================
