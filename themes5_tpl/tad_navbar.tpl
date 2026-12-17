@@ -91,7 +91,7 @@
 <script type="text/javascript">
     document.addEventListener('DOMContentLoaded', function () {
         // 或指定 click 模式
-        var nav = new TadNav('#main-menu', { trigger: 'hover', hoverClose: true, mobileNavTheme:  '<{$mobile_theme|default:dark}>', theme: {
+        var nav = new TadNav('#main-menu', { trigger: '<{if $no_mouse_over|default:false}>click<{else}>hover<{/if}>', hoverClose: true, mobileNavTheme:  '<{$mobile_theme|default:dark}>', theme: {
         navBg:           'transparent',
         fontFamily:      '<{$font_family|default:''}>',
         navShadow:       'none',

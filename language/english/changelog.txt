@@ -1,3 +1,22 @@
+TadTools 4.1.2 (Not yet released)
+====================================
+1. Fixed undefined variable warnings in the editable field component when no fields are configured
+2. Fixed undefined variable warnings when deleting a non-existent directory
+3. Fixed non-admin users deleting uploaded files only removing them from the screen but not actually deleting them
+4. Changed the delete uploaded file confirmation dialog to SweetAlert2
+5. Fixed malicious markup injection via carousel titles, content, images, and link URLs
+6. Fixed malicious markup injection via scrolling news titles, content, images, and link URLs
+7. Fixed Colorbox popups not opening under jQuery 4
+8. Fixed TadDataCenter returning no data when only the data name was given without an ID (affected e-book video time and viewing progress)
+9. Fixed inline editing (Jeditable) not working under jQuery 4
+10. The module admin icon in the navigation bar now links to the system admin for modules without their own admin area
+11. Fixed uploaded files in subdirectories not being physically deleted when removed
+12. Fixed deleting uploaded files by field ID possibly deleting the wrong file
+13. Fixed Invalid token errors when deleting, sorting, or rotating uploaded files while the URL does not match XOOPS_URL
+14. Fixed the blank error dialog shown when deleting an uploaded file fails; the actual failure reason is now displayed
+15. Fixed AJAX attachment deletion not physically deleting files for modules with custom upload subdirectories (without file/image sublevels)
+16. Fixed the Bootstrap 5 navigation bar ignoring the "click to show submenu" setting, which caused submenus to open on hover and close on click
+
 TadTools 4.1.1 (Released 2026-12-06)
 ====================================
 1. Fixed plain text files such as .txt being mistakenly rejected as disallowed file types during upload
