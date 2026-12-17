@@ -19,21 +19,21 @@
                 },
                 "checkSize":  {
                     "func": function(field, rules, i, options){
-                        console.log('rules',rules[2]);
-                        const max_size = rules[2] ;
-                        const max_size_byte = max_size * 1024 *1024;
+                        const max_size = Number(rules[i + 2]);
+                        if (!Number.isFinite(max_size) || max_size <= 0) {
+                            return true;
+                        }
+                        const max_size_byte = max_size * 1024 * 1024;
 
-                        var have_file=field.val();
-                        if(have_file){
-                            const fileList=field[0].files;
+                        var have_file = field.val();
+                        if (have_file) {
+                            const fileList = field[0].files;
                             const file_size = Array.from(fileList).reduce((total, file) => {
                                 return total + file.size;
                             }, 0);
-                            console.log('file_size',file_size);
-                            console.log('max_size',max_size_byte);
 
-                            return (file_size < max_size_byte) ? true : false;
-                        }else{
+                            return file_size <= max_size_byte;
+                        } else {
                             return true;
                         }
                     },
