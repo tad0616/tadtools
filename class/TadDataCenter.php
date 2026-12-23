@@ -481,13 +481,13 @@ class TadDataCenter
         $myts = \MyTextSanitizer::getInstance();
         $sort = $old_data_sort = 0;
         foreach ($data_arr as $name => $value) {
-            $name = $xoopsDB->escape($name);
+            $raw_name = (string) $name;
 
             // 若為接續模式，取出目前最大 data_sort
             if ($mode == 'append') {
                 $sql = 'SELECT MAX(`data_sort`) FROM `' . $this->TadDataCenterTblName . '` WHERE `mid` = ? AND `col_name` = ? AND `col_sn` = ? AND `data_name` = ?';
 
-                $result = Utility::query($sql, 'isis', [$this->mid, $this->col_name, $this->col_sn, $name]) or Utility::web_error($sql, __FILE__, __LINE__);
+                $result = Utility::query($sql, 'isis', [(int) $this->mid, (string) $this->col_name, (int) $this->col_sn, $raw_name]) or Utility::web_error($sql, __FILE__, __LINE__);
 
                 $old_data_sort = $xoopsDB->fetchRow($result)[0] ?? null;
                 $old_data_sort++;
@@ -503,29 +503,21 @@ class TadDataCenter
                 if ($mode == 'append') {
                     $data_sort += $old_data_sort;
                 }
-                $v   = json_decode($val, true);
-                $val = $xoopsDB->escape($val);
+                $data_sort = (int) $data_sort;
+                $raw_val   = \is_null($val) ? '' : (string) $val;
+                $v         = json_decode($raw_val, true);
 
-                $this->delData($name, $data_sort, $this->col_name, $this->col_sn, __FILE__, __LINE__);
+                $this->delData($raw_name, $data_sort, $this->col_name, $this->col_sn, __FILE__, __LINE__);
 
-                $col_id = isset($v['col_id']) ? $v['col_id'] : '';
+                $col_id = (is_array($v) && isset($v['col_id']) && is_scalar($v['col_id'])) ? (string) $v['col_id'] : '';
                 if (!empty($this->col_id)) {
-                    $col_id = $this->col_id;
+                    $col_id = (string) $this->col_id;
                 }
 
-                if (\is_null($val)) {
-                    $val = '';
-                }
-
-                // $sql = 'REPLACE INTO `' . $this->TadDataCenterTblName . '`
-                // (`mid`, `col_name`, `col_sn`, `data_name`, `data_value`, `data_sort`, `col_id`, `sort`, `update_time`)
-                // VALUES (?, ?, ?, ?, ?, ?, ?, ?, NOW())';
-                // Utility::query($sql, 'isissisi', [$this->mid, $this->col_name, $this->col_sn, $name, $val, $data_sort, $col_id, $sort]) or Utility::web_error($sql, __FILE__, __LINE__);
-
-                $sql = "REPLACE INTO `{$this->TadDataCenterTblName}`
-                (`mid` , `col_name` , `col_sn` , `data_name` , `data_value` , `data_sort`, `col_id`, `sort`, `update_time`)
-                values('{$this->mid}' , '{$this->col_name}' , '{$this->col_sn}' , '{$name}' , '{$val}' , '{$data_sort}', '{$col_id}' , '{$sort}', now())";
-                $xoopsDB->queryF($sql) or Utility::web_error($sql);
+                $sql = 'REPLACE INTO `' . $this->TadDataCenterTblName . '`
+                (`mid`, `col_name`, `col_sn`, `data_name`, `data_value`, `data_sort`, `col_id`, `sort`, `update_time`)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, NOW())';
+                Utility::query($sql, 'isissisi', [(int) $this->mid, (string) $this->col_name, (int) $this->col_sn, $raw_name, $raw_val, $data_sort, $col_id, (int) $sort]) or Utility::web_error($sql, __FILE__, __LINE__);
 
             }
             $sort++;
@@ -566,11 +558,13 @@ class TadDataCenter
 
             if (empty($def_col_sn) and ('' != $name)) {
                 $values[$col_sn][$data_sort] = $data_value;
-            } elseif (strpos($data_value, 'files=') !== false) {
-                $files_sn   = str_replace('files=', '', $data_value);
+            } elseif (preg_match('/^files=(\d+(?:,\d+)*)$/', (string) $data_value, $fm)) {
+                $sn_arr     = array_values(array_filter(array_map('intval', explode(',', $fm[1])), static function ($sn) {
+                    return $sn > 0;
+                }));
                 $TadUpFiles = new TadUpFiles($this->module_dirname, '/' . $data_name);
                 $TadUpFiles->set_col($this->col_name, $this->col_sn);
-                $values[$data_name][$data_sort] = $TadUpFiles->get_file($files_sn);
+                $values[$data_name][$data_sort] = empty($sn_arr) ? [] : $TadUpFiles->get_file(count($sn_arr) === 1 ? $sn_arr[0] : $sn_arr);
             } else {
                 $values[$data_name][$data_sort] = $data_value;
             }

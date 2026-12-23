@@ -1739,10 +1739,24 @@ class TadUpFiles
         if ($my_where) {
             $where = "where $my_where";
         } elseif (is_array($files_sn)) {
-            $where = "where `files_sn` in('" . implode("','", $files_sn) . "')";
+            $sn_ids = array_values(array_filter(array_map('intval', $files_sn), static function ($sn) {
+                return $sn > 0;
+            }));
+            if (empty($sn_ids)) {
+                return [];
+            }
+            $where = "where `files_sn` in(" . implode(',', $sn_ids) . ")";
+        } elseif (!empty($files_sn)) {
+            $sn_ids = array_values(array_filter(array_map('intval', explode(',', (string) $files_sn)), static function ($sn) {
+                return $sn > 0;
+            }));
+            if (empty($sn_ids)) {
+                return [];
+            }
+            $where = (count($sn_ids) === 1) ? "where `files_sn`='{$sn_ids[0]}'" : "where `files_sn` in(" . implode(',', $sn_ids) . ")";
         } else {
-            $and_tag = $this->tag ? "and `tag`='{$this->tag}'" : '';
-            $where   = ($files_sn) ? "where `files_sn`='{$files_sn}'" : "where `col_name`='{$this->col_name}' and `col_sn`='{$this->col_sn}' $and_sort $and_tag order by sort $andLimit";
+            $and_tag = $this->tag ? "and `tag`='" . $this->db->escape((string) $this->tag) . "'" : '';
+            $where   = "where `col_name`='" . $this->db->escape((string) $this->col_name) . "' and `col_sn`='" . $this->db->escape((string) $this->col_sn) . "' $and_sort $and_tag order by sort $andLimit";
         }
 
         $sql    = "SELECT * FROM `{$this->TadUpFilesTblName}` $where";
