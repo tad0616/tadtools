@@ -1724,6 +1724,8 @@ class TadUpFiles
     public function get_file($files_sn = '', $limit = null, $path = null, $hash = false, $desc_as_name = false, $keyword = '', $only_keyword = false, $target = '_self', $my_where = '', $file_sn_key = true)
     {
         $files     = [];
+        $types     = '';
+        $params    = [];
         $and_sort  = (!empty($this->sort)) ? " and `sort`='{$this->sort}'" : '';
         $andLimit  = (!empty($limit)) ? "limit 0 , {$limit}" : '';
         $link_path = $path === null ? htmlspecialchars($_SERVER['PHP_SELF'], ENT_QUOTES, 'UTF-8') : $path; // PHP_SELF 可被 path info 夾帶引號
@@ -1755,12 +1757,24 @@ class TadUpFiles
             }
             $where = (count($sn_ids) === 1) ? "where `files_sn`='{$sn_ids[0]}'" : "where `files_sn` in(" . implode(',', $sn_ids) . ")";
         } else {
-            $and_tag = $this->tag ? "and `tag`='" . $this->db->escape((string) $this->tag) . "'" : '';
-            $where   = "where `col_name`='" . $this->db->escape((string) $this->col_name) . "' and `col_sn`='" . $this->db->escape((string) $this->col_sn) . "' $and_sort $and_tag order by sort $andLimit";
+            $types   = 'ss';
+            $params  = [(string) $this->col_name, (string) $this->col_sn];
+            $and_tag = '';
+            if ($this->tag) {
+                $and_tag  = 'and `tag`=?';
+                $types   .= 's';
+                $params[] = (string) $this->tag;
+            }
+            $where = "where `col_name`=? and `col_sn`=? $and_sort $and_tag order by sort $andLimit";
         }
 
-        $sql    = "SELECT * FROM `{$this->TadUpFilesTblName}` $where";
-        $result = $this->query($sql) or Utility::web_error($sql, __FILE__, __LINE__);
+        $sql = "SELECT * FROM `{$this->TadUpFilesTblName}` $where";
+        if (empty($params)) {
+            // 自訂條件（$my_where）可能含有問號，不走參數綁定
+            $result = $this->query($sql) or Utility::web_error($sql, __FILE__, __LINE__);
+        } else {
+            $result = Utility::query($sql, $types, $params, null, null, $this->mysqli) or Utility::web_error($sql, __FILE__, __LINE__);
+        }
 
         $i = 0;
         while ($all = $this->fetchArray($result)) {
