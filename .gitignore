@@ -7,7 +7,7 @@ $RECYCLE.BIN/
 *.msi
 *.msm
 *.msp
-*.md
+MODULE-CHECK.md
 *.lnk
 .DS_Store
 .AppleDouble
