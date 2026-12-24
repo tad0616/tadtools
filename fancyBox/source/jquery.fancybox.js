@@ -29,6 +29,17 @@
 		isString = function(str) {
 			return str && typeof str === "string";
 		},
+		// 放進標籤屬性前先轉換，否則網址或圖片說明裡的引號會變成新的屬性（例如 onload）
+		escAttr = function(str) {
+			return String(str).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
+		},
+		// 只有本站的網頁能放進燈箱；其他網站的內容、文字檔與附件不可當成 HTML
+		isOwnPage = function(xhr) {
+			return !!xhr.responseURL
+				&& new URL(xhr.responseURL).origin === window.location.origin
+				&& /^text\/html\b/i.test(xhr.getResponseHeader('Content-Type') || '')
+				&& !/^\s*attachment/i.test(xhr.getResponseHeader('Content-Disposition') || '');
+		},
 		isPercentage = function(str) {
 			return isString(str) && str.indexOf('%') > 0;
 		},
@@ -321,7 +332,8 @@
 				if (!content) {
 					if (type === 'inline') {
 						if (href) {
-							content = $( isString(href) ? href.replace(/.*(?=#[^\s]+$)/, '') : href ); //strip for ie7
+							// 網址只能當成選擇器，不可當成 HTML
+							content = isString(href) ? $(document).find( href.replace(/.*(?=#[^\s]+$)/, '') ) : $( href ); //strip for ie7
 
 						} else if (obj.isDom) {
 							content = element;
@@ -344,7 +356,7 @@
 					var $imgAlt = element.is('img') ? element : element.find('img').first();
 
 					if ($imgAlt.length && $imgAlt.attr('alt')) {
-						title = $imgAlt.attr('alt').trim();
+						title = $('<div/>').text( $imgAlt.attr('alt').trim() ).html();
 					}
 				}
 
@@ -1007,12 +1019,15 @@
 		},
 
 		_loadAjax: function () {
-			var coming = F.coming;
+			var coming = F.coming, xhr;
 
 			F.showLoading();
 
 			F.ajaxLoad = $.ajax($.extend({}, coming.ajax, {
 				url: coming.href,
+				xhr: function () {
+					return (xhr = new window.XMLHttpRequest());
+				},
 				error: function (jqXHR, textStatus) {
 					if (F.coming && textStatus !== 'abort') {
 						F._error( 'ajax', jqXHR );
@@ -1023,6 +1038,11 @@
 				},
 				success: function (data, textStatus) {
 					if (textStatus === 'success') {
+						if (!isOwnPage(xhr)) {
+							F._error( 'ajax', xhr );
+							return;
+						}
+
 						coming.content = data;
 
 						F._afterLoad();
@@ -1170,11 +1190,15 @@
 				break;
 
 				case 'image':
-					content = current.tpl.image.replace(/\{href\}/g, href).replace(/\{alt\}/g, (current.title || '').replace(/<[^>]*>/g, ''));
+					content = current.tpl.image.replace(/\{href\}/g, function () {
+						return escAttr(href);
+					}).replace(/\{alt\}/g, function () {
+						return (current.title || '').replace(/<[^>]*>/g, '').replace(/"/g, '&quot;');
+					});
 				break;
 
 				case 'swf':
-					content = '<object id="fancybox-swf" classid="clsid:D27CDB6E-AE6D-11cf-96B8-444553540000" width="100%" height="100%"><param name="movie" value="' + href + '"></param>';
+					content = '<object id="fancybox-swf" classid="clsid:D27CDB6E-AE6D-11cf-96B8-444553540000" width="100%" height="100%"><param name="movie" value="' + escAttr(href) + '"></param>';
 					embed   = '';
 
 					$.each(current.swf, function(name, val) {
@@ -1182,7 +1206,7 @@
 						embed   += ' ' + name + '="' + val + '"';
 					});
 
-					content += '<embed src="' + href + '" type="application/x-shockwave-flash" width="100%" height="100%"' + embed + '></embed></object>';
+					content += '<embed src="' + escAttr(href) + '" type="application/x-shockwave-flash" width="100%" height="100%"' + embed + '></embed></object>';
 				break;
 			}
 

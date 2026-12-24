@@ -47,6 +47,22 @@
         return type;
     }
 
+    // GLightbox 會把 data-title 當成 HTML；title 與 alt 是純文字，要先轉換，
+    // 否則圖片說明裡的標籤會變成網頁內容
+    function escapeHtml(text) {
+        return text.replace(/&/g, '&amp;').replace(/</g, '&lt;');
+    }
+
+    // 只有本站的網頁能放進燈箱；其他網站的內容、文字檔與附件不可當成 HTML
+    function fetchOwnPage(url) {
+        return window.fetch(url, { credentials: 'same-origin', mode: 'same-origin' }).then(function (res) {
+            var isPage =
+                /^text\/html\b/i.test(res.headers.get('Content-Type') || '') &&
+                !/^\s*attachment/i.test(res.headers.get('Content-Disposition') || '');
+            return isPage ? res.text() : Promise.reject(new Error('Not a web page'));
+        });
+    }
+
     function extractSpeakText(triggerEl, index, total) {
         var speakText = '';
         if (triggerEl) {
@@ -596,9 +612,13 @@
 
             // Preserve FancyBox 2 title attribute for caption display
             if (!el.getAttribute('data-title') && !el.getAttribute('data-glightbox')) {
-                var titleText = el.getAttribute('title') || el.getAttribute('data-alt') || '';
+                var titleText =
+                    el.getAttribute('title') ||
+                    el.getAttribute('data-alt') ||
+                    (el.nodeName === 'IMG' ? el.getAttribute('alt') : '') ||
+                    '';
                 if (titleText) {
-                    el.setAttribute('data-title', titleText);
+                    el.setAttribute('data-title', escapeHtml(titleText));
                 }
             }
         }
@@ -617,13 +637,15 @@
                     if (!href) {
                         return;
                     }
-                    window.fetch(href, { credentials: 'same-origin' })
-                        .then(function (res) {
-                            return res.text();
-                        })
-                        .then(function (html) {
+                    fetchOwnPage(href).then(
+                        function (html) {
                             openHtml(html, config);
-                        });
+                        },
+                        function () {
+                            // 不能放進燈箱的連結照一般連結開啟
+                            window.location.href = href;
+                        }
+                    );
                 });
             })(ajaxNodes[j]);
         }

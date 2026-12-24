@@ -109,7 +109,7 @@ class FancyBox
 
         if ($xoTheme and !$return) {
             $xoTheme->addScript('modules/tadtools/fancyBox/lib/jquery.mousewheel.pack.js');
-            $xoTheme->addScript('modules/tadtools/fancyBox/source/jquery.fancybox.js?t=2026091708');
+            $xoTheme->addScript('modules/tadtools/fancyBox/source/jquery.fancybox.js?t=20261224');
             $xoTheme->addStylesheet('modules/tadtools/fancyBox/source/jquery.fancybox.css?t=2026091708');
 
             $xoTheme->addScript('', null, "
@@ -133,7 +133,7 @@ class FancyBox
             ");
         } else {
             $js = $this->show_js ? "<script type='text/javascript' src='" . XOOPS_URL . "/modules/tadtools/fancyBox/lib/jquery.mousewheel.pack.js'></script>
-            <script type='text/javascript' language='javascript' src='" . XOOPS_URL . "/modules/tadtools/fancyBox/source/jquery.fancybox.js?t=2026091708'></script>
+            <script type='text/javascript' language='javascript' src='" . XOOPS_URL . "/modules/tadtools/fancyBox/source/jquery.fancybox.js?t=20261224'></script>
             <link rel='stylesheet' href='" . XOOPS_URL . "/modules/tadtools/fancyBox/source/jquery.fancybox.css?t=2026091708' type='text/css' media='screen' />" : '';
 
             $fancybox = "
@@ -184,7 +184,7 @@ class FancyBox
 
         if ($xoTheme) {
             $xoTheme->addScript('modules/tadtools/fancyBox/lib/jquery.mousewheel-3.0.6.pack.js');
-            $xoTheme->addScript('modules/tadtools/fancyBox/source/jquery.fancybox.js?t=20260320');
+            $xoTheme->addScript('modules/tadtools/fancyBox/source/jquery.fancybox.js?t=20261224');
             $xoTheme->addStylesheet('modules/tadtools/fancyBox/source/jquery.fancybox.css?t=20260317');
             $xoTheme->addStylesheet('modules/tadtools/fancyBox/source/helpers/jquery.fancybox-buttons.css?v=1.0.5');
             $xoTheme->addScript('modules/tadtools/fancyBox/source/helpers/jquery.fancybox-buttons.js?v=1.0.5');
@@ -226,7 +226,7 @@ class FancyBox
             ");
         } else {
             $js = $this->show_js ? "<script type='text/javascript' src='" . XOOPS_URL . "/modules/tadtools/fancyBox/lib/jquery.mousewheel-3.0.6.pack.js'></script>
-            <script type='text/javascript' language='javascript' src='" . XOOPS_URL . "/modules/tadtools/fancyBox/source/jquery.fancybox.js?t=2026091708'></script>
+            <script type='text/javascript' language='javascript' src='" . XOOPS_URL . "/modules/tadtools/fancyBox/source/jquery.fancybox.js?t=20261224'></script>
             <link rel='stylesheet' href='" . XOOPS_URL . "/modules/tadtools/fancyBox/source/jquery.fancybox.css?t=2026091708' type='text/css' media='screen' />
             <link rel='stylesheet' type='text/css' href='" . XOOPS_URL . "/modules/tadtools/fancyBox/source/helpers/jquery.fancybox-buttons.css?v=1.0.5' />
             <script type='text/javascript' src='" . XOOPS_URL . "/modules/tadtools/fancyBox/source/helpers/jquery.fancybox-buttons.js?v=1.0.5'></script>

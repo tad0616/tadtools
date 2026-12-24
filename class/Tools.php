@@ -804,7 +804,7 @@ class Tools
                 while ($fetch_row = $xoopsDB->fetchRow($result)) {
                     list($nsn, $news_title) = $fetch_row;
                     $sub_menu[$link_cate_name . $i]['id']      = $i;
-                    $sub_menu[$link_cate_name . $i]['title']   = $news_title;
+                    $sub_menu[$link_cate_name . $i]['title']   = \MyTextSanitizer::getInstance()->htmlSpecialChars($news_title);
                     $sub_menu[$link_cate_name . $i]['url']     = XOOPS_URL . "/modules/tadnews/page.php?ncsn={$link_cate_sn}&nsn={$nsn}";
                     $sub_menu[$link_cate_name . $i]['target']  = "_self";
                     $sub_menu[$link_cate_name . $i]['icon']    = '';

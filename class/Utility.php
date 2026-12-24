@@ -1840,6 +1840,42 @@ class Utility
         $xoopsTpl->assign('xoops_pagetitle', $title);
     }
 
+    // Prism 只負責上色：關閉會載入別處 JS 的外掛，並過濾上色結果，避免別人貼的程式碼變成網頁內容
+    private const PRISM_SETUP = <<<'JS'
+(function (P) {
+    if (!P) { return; }
+
+    // autolinker 會把網址解碼後當成 HTML，所以程式碼裡的網址只顯示文字
+    if (P.plugins.autolinker) { P.plugins.autolinker.processGrammar = function () {}; }
+
+    // 這些屬性會讓外掛載入別處的 JS，或加上連結
+    P.hooks.add('before-highlightall', function (env) {
+        env.container.querySelectorAll('pre, code').forEach(function (el) {
+            ['data-jsonp', 'data-dependencies', 'data-url'].forEach(function (name) { el.removeAttribute(name); });
+        });
+    });
+
+    // 有些外掛會把程式碼內容放進 class，裡面的引號會變成新的屬性
+    P.hooks.add('wrap', function (env) {
+        env.classes = env.classes.map(function (name) { return String(name).replace(/["<>]/g, ''); });
+    });
+
+    // 放進頁面前只留下顯示用的標籤與屬性；template 裡的內容不會執行
+    P.hooks.add('before-insert', function (env) {
+        var box = document.createElement('template');
+        box.innerHTML = env.highlightedCode;
+        box.content.querySelectorAll('*').forEach(function (el) {
+            if (!/^(SPAN|A)$/.test(el.nodeName)) { el.remove(); return; }
+            Array.from(el.attributes).forEach(function (attr) {
+                var safe = /^(class|title|style|target)$/.test(attr.name) || ('href' === attr.name && /^https?:/i.test(attr.value));
+                if (!safe) { el.removeAttribute(attr.name); }
+            });
+        });
+        env.highlightedCode = box.innerHTML;
+    });
+})(window.Prism);
+JS;
+
     // 高亮度語法
     public static function prism($mode = '', $line_numbers = false)
     {
@@ -1848,10 +1884,12 @@ class Utility
             return "
             <link type='text/css' rel='stylesheet' href='" . XOOPS_URL . "/modules/tadtools/prism/prism.css'>
             <script type='text/javascript' src='" . XOOPS_URL . "/modules/tadtools/prism/prism.js'></script>
+            <script type='text/javascript'>" . self::PRISM_SETUP . "</script>
             ";
         } else {
             $xoTheme->addStylesheet('modules/tadtools/prism/prism.css');
             $xoTheme->addScript('modules/tadtools/prism/prism.js');
+            $xoTheme->addScript('', null, self::PRISM_SETUP);
         }
 
         $prism_setup = ($line_numbers) ? 'class="line-numbers"' : '';
@@ -1996,8 +2034,9 @@ class Utility
         if (strpos($value, 'fa-arrow-up-right-from-square') !== false) {
             return $value;
         }
+        $text = (string) $value;
         if ($TadToolsXoopsModuleConfig['insert_spacing']) {
-            $value = self::insert_spacing($value);
+            $text = self::insert_spacing($text) ?? $text;
         }
 
         $attr = '';
@@ -2005,60 +2044,73 @@ class Utility
             $attr .= ' ' . $key . '="' . htmlentities($val) . '"';
         }
 
-        // 避免處理已存在 HTML tag
+        //先保護已經存在的 HTML 標籤；屬性值裡可能有換行或「>」，要整個標籤一起保護
         $links = [];
-        $value = preg_replace_callback(
-            '~(<a .*?>.*?</a>|<.*?>)~i',
-            function ($match) use (&$links) {
-                return '<' . array_push($links, $match[1]) . '>';
-            },
-            $value
+        $keep  = static function ($match) use (&$links) {
+            return '<' . array_push($links, $match[0]) . '>';
+        };
+        $attrs = '(?:[^>"\']++|"[^"]*+"|\'[^\']*+\')*+';
+        $text  = preg_replace_callback(
+            "~<a\\s{$attrs}>(?:[^<]++|<(?!/?a\\b))*+</a>|</?[a-z]{$attrs}>|<!--(?:[^-]++|-(?!->))*+-->|</?[a-z][^<>]*+>|<[^>\\n]*+>~i",
+            $keep,
+            $text
         );
+        if (null === $text) {
+            return $value; //比對失敗（例如內容不是有效的 UTF-8）時照原樣顯示，不要變成空白
+        }
 
-        // ✅ 改良：只匹配合法的 URL ASCII 字元，排除中文與全形符號
-        $value = preg_replace_callback(
-            '~(?:(https?)://([^\s<（）【】「」『』、。，！？；：…\p{Han}]+)|(www\.[^\s<（）【】「」『』、。，！？；：…\p{Han}]+?\.[^\s<（）【】「」『』、。，！？；：…\p{Han}]+))~iu',
-            function ($match) use (&$links, $attr) {
+        //網址遇到中文、全形符號、引號，以及已轉成實體的引號、角括號與空白就結束
+        $stop = '(?:quot|lt|gt|nbsp|\#0*(?:34|60|62|160)|\#x0*(?:22|3c|3e|a0));';
+        $char = "(?:[^&\\s<>\"（）【】「」『』、。，！？；：…\\p{Han}]++|&(?!{$stop}))++";
+        $text = preg_replace_callback(
+            "~(https?)://({$char})|(www\\.{$char})~iu",
+            static function ($match) use ($keep, $attr) {
                 $protocol = $match[1] ?: 'http';
                 $link     = $match[2] ?: $match[3];
-
-                // 移除結尾常見 ASCII 標點
-                $link = rtrim($link, '.,;:!?\'"`');
-
-                // 處理括號平衡（右括號多於左括號時逐一移除）
-                while (
-                    substr($link, -1) === ')' &&
-                    substr_count($link, '(') < substr_count($link, ')')
-                ) {
-                    $link = substr($link, 0, -1);
-                }
-                while (
-                    substr($link, -1) === ']' &&
-                    substr_count($link, '[') < substr_count($link, ']')
-                ) {
-                    $link = substr($link, 0, -1);
+                if (empty($match[1]) && !preg_match('~^www\..+?\..~i', $link)) {
+                    return $match[0];
                 }
 
-                $url  = $protocol . '://' . $link;
+                //結尾的標點與不成對的右括號不是網址的一部分，要放回連結後面
+                $end   = strlen($link);
+                $extra = [')' => substr_count($link, ')') - substr_count($link, '('), ']' => substr_count($link, ']') - substr_count($link, '[')];
+                while ($end > 0 && preg_match('~(?:&\#?\w+;|[.,;:!?\'`)\]])\z~', substr($link, max(0, $end - 10), min($end, 10)), $last)) {
+                    $mark = $last[0];
+                    if (isset($extra[$mark]) && $extra[$mark]-- <= 0) {
+                        break;
+                    }
+                    if (strlen($mark) > 1 && !in_array($mark, ['&amp;', '&#039;', '&#39;', '&apos;'], true)) {
+                        break;
+                    }
+                    $end -= strlen($mark);
+                }
+                if (0 === $end) {
+                    return $match[0];
+                }
+
+                $url  = htmlspecialchars($protocol . '://' . substr($link, 0, $end), ENT_QUOTES, 'UTF-8', false);
                 $html = $url .
                     ' <a' . $attr . ' href="' . $url . '" target="_blank" rel="noopener noreferrer" ' .
                     'title="另開新視窗" ' .
                     'aria-label="外部連結（另開新視窗）">' .
                     '<i class="fa-solid fa-arrow-up-right-from-square linkify-external"></i>' .
                     '</a>';
-                return '<' . array_push($links, $html) . '>';
+                return $keep([$html]) . substr($link, $end);
             },
-            $value
+            $text
         );
+        if (null === $text) {
+            return $value;
+        }
 
         // 還原 HTML
         return preg_replace_callback(
             '/<(\d+)>/',
-            function ($match) use (&$links) {
+            static function ($match) use (&$links) {
                 return $links[$match[1] - 1];
             },
-            $value
-        );
+            $text
+        ) ?? $value;
     }
 
     public static function auto_link($text)

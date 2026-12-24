@@ -1,3 +1,12 @@
+TadTools 4.1.4 (Unreleased)
+====================================
+1. Fixed ordinary members being able to inject malicious code into private messages, comments, signatures and profile bios through automatic link conversion
+2. Fixed malicious code injection through the content of code blocks; URLs inside code blocks are now shown as plain text instead of links
+3. Fixed malicious code injection through image captions and link URLs in lightboxes; content opened via ajax is now limited to pages on the same site
+4. Fixed malicious code injection through custom page titles in the theme navigation bar
+5. Fixed punctuation or brackets directly after a URL disappearing when the URL is converted to a link
+6. Fixed the whole text turning blank when it contains a large inline image
+
 TadTools 4.1.3 (Released 2026-12-24)
 ====================================
 1. Hardened TadDataCenter and TadUpFiles database queries against SQL injection
