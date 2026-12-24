@@ -551,34 +551,41 @@ class Utility
         }
     }
 
+    /**
+     * 網址帶有指定參數時，輸出變數內容供除錯
+     *
+     * 內容可能含個資，預設只有管理員看得到；TadTools 的「開發測試模式是否僅開放給管理者」選「否」才對所有人開放。
+     * 有些模組也有 test_mode 設定，但關閉是指「正式運作」，所以模組的設定只能限制為管理員，不能用來開放。
+     */
     public static function test($var, $v = 1, $mode = 'dd', $key = 'test', $force = false)
     {
         global $xoopsUser, $xoopsModuleConfig;
-        if (!isset($xoopsModuleConfig['test_mode'])) {
-            $xoopsTadtoolsConfig = self::TadToolsXoopsModuleConfig();
-            $testMode            = $xoopsTadtoolsConfig['test_mode'];
-        } else {
-            $testMode = $xoopsModuleConfig['test_mode'];
+
+        if (!isset($_GET[$key]) || $_GET[$key] != $v) {
+            return;
         }
 
-        if (!$testMode || ($testMode && ($xoopsUser && $xoopsUser->isAdmin()))) {
-            if (isset($_GET[$key]) && $_GET[$key] == $v) {
-                if ($mode == 'die') {
-                    die($var);
-                } elseif ($mode == 'echo') {
-                    echo "<div>$var</div>";
-                } elseif ($mode == 'var_dump') {
-                    echo '<pre>';
-                    var_dump($var);
-                    echo '</pre>';
-                } elseif ($mode == 'var_export') {
-                    echo '<pre>' . var_export($var, true) . '</pre>';
-                } else {
-                    self::dd($var);
-                }
+        if (!$xoopsUser || !$xoopsUser->isAdmin()) {
+            $xoopsTadtoolsConfig = self::TadToolsXoopsModuleConfig();
+            $adminOnly           = $xoopsTadtoolsConfig['test_mode'] ?? 1;
+            if ($adminOnly || !empty($xoopsModuleConfig['test_mode'])) {
+                return;
             }
         }
 
+        if ($mode == 'die') {
+            die($var);
+        } elseif ($mode == 'echo') {
+            echo "<div>$var</div>";
+        } elseif ($mode == 'var_dump') {
+            echo '<pre>';
+            var_dump($var);
+            echo '</pre>';
+        } elseif ($mode == 'var_export') {
+            echo '<pre>' . var_export($var, true) . '</pre>';
+        } else {
+            self::dd($var);
+        }
     }
 
     // =========================================================================
