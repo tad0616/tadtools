@@ -772,6 +772,20 @@ class Tools
         return $menu;
     }
 
+    //自訂頁面選單的權限條件：規則由 tadnews 提供（5.6 起），較舊的 tadnews 沒有提供時不加條件
+    private static function get_tadnews_page_power()
+    {
+        $autoloader = XOOPS_ROOT_PATH . '/modules/tadnews/preloads/autoloader.php';
+        if (!class_exists('XoopsModules\Tadnews\Tools') && is_file($autoloader)) {
+            require $autoloader;
+        }
+        if (!method_exists('XoopsModules\Tadnews\Tools', 'get_menu_power')) {
+            return '';
+        }
+
+        return 'AND ' . \XoopsModules\Tadnews\Tools::get_menu_power()['read'];
+    }
+
     //取得其他模組單元的選單
     public static function get_tad_custom_menu_items($link_cate_name, $link_cate_sn)
     {
@@ -783,7 +797,8 @@ class Tools
 
             case "tadnews_page_cate":
                 $link_cate_sn = (int) $link_cate_sn;
-                $sql          = 'SELECT `nsn`, `news_title` FROM `' . $xoopsDB->prefix('tad_news') . "` WHERE `ncsn` = '$link_cate_sn' ORDER BY `page_sort`";
+                $and_power    = self::get_tadnews_page_power();
+                $sql          = 'SELECT `nsn`, `news_title` FROM `' . $xoopsDB->prefix('tad_news') . "` WHERE `ncsn` = '$link_cate_sn' {$and_power} ORDER BY `page_sort`";
                 $result       = $xoopsDB->query($sql) or Utility::web_error($sql, __FILE__, __LINE__);
 
                 while ($fetch_row = $xoopsDB->fetchRow($result)) {
