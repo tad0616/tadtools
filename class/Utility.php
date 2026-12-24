@@ -2024,10 +2024,8 @@ JS;
         return $content;
     }
 
-    //內容不會再解析成標籤的元素
-    private const RAW_TAGS = 'script|style|textarea|title|xmp|iframe|noembed|noframes|noscript';
-
-    //找出 linkify() 不能轉換的部分。標籤在哪裡結束要和瀏覽器的判斷（HTML5 規則）完全一致，否則屬性裡的網址會被當成文字，轉換後就能多出事件屬性
+    //找出 linkify() 不能轉換的部分：現有的連結、程式碼區塊、標籤、註解，以及 script、style 等元素
+    //標籤在哪裡結束要和瀏覽器的判斷（HTML5 規則）完全一致，否則屬性裡的網址會被當成文字，轉換後就能多出事件屬性
     private const MARKUP = '~
         (?(DEFINE)
             (?<attrs>  #屬性到標籤結尾；引號沒有結尾時，後面全部都是屬性值
@@ -2036,17 +2034,15 @@ JS;
                 )*+ (?: > | \z )
             )
             (?<markup>
-                < (' . self::RAW_TAGS . ') (?=[\t\n\f\r />]) (?&attrs) (?: [^<]++ | <(?!/\g{-1}[\t\n\f\r />]) )*+ (?: </\g{-1} (?&attrs) | \z )
-              | <plaintext (?=[\t\n\f\r />]) [\s\S]*+
+                < (script|style|textarea|title|xmp|iframe|noembed|noframes|noscript) (?=[\t\n\f\r />]) (?&attrs) (?: [^<]++ | <(?!/\g{-1}[\t\n\f\r />]) )*+ (?: </\g{-1} (?&attrs) | \z )
               | </?[a-z][^\t\n\f\r />]*+ (?&attrs)
               | <!-- (?: -?+> | (?: [^-]++ | -(?!-!?+>) )*+ (?: --!?+> | \z ) )
               | <[!?/] [^>]*+ (?: > | \z )
             )
         )
-        < ( a(?=[\t\n\f\r /]) | (?:code|svg|math|select)(?=[\t\n\f\r />]) ) (?&attrs)
+        < ( a(?=[\t\n\f\r /]) | code(?=[\t\n\f\r />]) ) (?&attrs)
             (?: [^<]++ | (?!</?\g{-1}[\t\n\f\r />]) (?: (?&markup) | < ) )*+
         </\g{-1} (?=[\t\n\f\r />]) (?&attrs)
-        | <(?:svg|math|select)(?=[\t\n\f\r />]) [\s\S]*+  #沒有完整的結尾
         | (?&markup)
         | <
     ~xi';
@@ -2062,6 +2058,10 @@ JS;
             return $value;
         }
         $text = (string) $value;
+        //這些元素裡面的解析規則和一般 HTML 不同，加入連結可能會改變後面標籤的作用，所以整篇不轉換
+        if (preg_match('~<(?:svg|math|select|template|plaintext)\b|<!\[CDATA\[~i', $text)) {
+            return $value;
+        }
         if ($TadToolsXoopsModuleConfig['insert_spacing']) {
             $text = self::insert_spacing($text) ?? $text;
         }
@@ -2069,11 +2069,6 @@ JS;
         $attr = '';
         foreach ($attributes as $key => $val) {
             $attr .= ' ' . $key . '="' . htmlentities($val) . '"';
-        }
-
-        //svg、math 與 select 裡的 style 等元素，瀏覽器的解析方式和平常不同；裡面又有「<」時無法確定標籤在哪裡結束，就不轉換
-        if (preg_match('~<(?:svg|math|select)\b~i', $text) && preg_match('~<!\[CDATA\[|<(' . self::RAW_TAGS . ')\b[^<]*+<(?!/\1[\t\n\f\r />])~i', $text)) {
-            return $value;
         }
 
         //先保護已經存在的連結、程式碼區塊與 HTML 標籤，只留下文字

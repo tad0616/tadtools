@@ -6,6 +6,7 @@ TadTools 4.1.4 (Unreleased)
 4. Fixed malicious code injection through custom page titles in the theme navigation bar
 5. Fixed punctuation or brackets directly after a URL disappearing when the URL is converted to a link
 6. Fixed the whole text turning blank when it contains a large inline image
+7. Fixed scripts, styles, form fields and SVG images in the content breaking because a link icon was added to the URLs inside them
 
 TadTools 4.1.3 (Released 2026-12-24)
 ====================================
