@@ -1,7 +1,18 @@
-TadTools 4.1.3 (Unreleased)
+TadTools 4.1.3 (Released 2026-12-24)
 ====================================
 1. Hardened TadDataCenter and TadUpFiles database queries against SQL injection
 2. Fixed an error when loading attachments that prevented pages from being displayed
+3. Added the TadFiles attachment tool, which uses the existing tables and files and can replace TadUpFiles one module at a time; see docs/TadFiles.md for usage and a migration guide
+4. The new attachment editing list can be reordered by dragging or with buttons, and can be operated with the keyboard alone
+5. Fixed downloading an attachment leaving a copy of the file in a public directory
+6. Fixed thumbnails not being removed when an image attachment is deleted
+7. Fixed reordering attachments possibly affecting the attachments of other questions
+8. Fixed the download count increasing more than once when a download is resumed or a media file is played in segments
+9. HTML and SVG attachments are now always downloaded instead of being opened in the browser
+10. Fixed messages shown after front-end actions not appearing on sites using jQuery 4
+11. Fixed redirect pages (such as after a failed login) showing their message only in a popup that screen readers could not announce; the message is now page text that is read out immediately, with a link to continue
+12. Debug information is now visible only to administrators by default, even when a module's test mode is turned off
+13. The custom page menu in the theme navigation bar no longer lists pages that the user cannot read, disabled pages, or pages outside their publishing period (requires TadNews 5.6 or later)
 
 TadTools 4.1.2 (Released 2026-12-17)
 ====================================

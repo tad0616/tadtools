@@ -21,7 +21,7 @@ $modversion['icons32']        = '../../Frameworks/moduleclasses/icons/32';
 
 //about
 $modversion['module_status']       = 'Final';
-$modversion['release_date']        = '2026/12/17'; // release: 2026-12-17 v4.1.2
+$modversion['release_date']        = '2026/12/24'; // release: 2026-12-24, v4.1.3
 $modversion['module_website_url']  = 'https://campus-xoops.tn.edu.tw/modules/tad_modules/index.php?module_sn=1';
 $modversion['module_website_name'] = 'XOOPS EZGO';
 $modversion['author_website_url']  = 'https://www.tad0616.net';
