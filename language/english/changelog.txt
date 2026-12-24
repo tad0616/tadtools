@@ -1,4 +1,4 @@
-TadTools 4.1.4 (Unreleased)
+TadTools 4.1.4 (Released 2026-12-25)
 ====================================
 1. Fixed ordinary members being able to inject malicious code into private messages, comments, signatures and profile bios through automatic link conversion
 2. Fixed malicious code injection through the content of code blocks; URLs inside code blocks are now shown as plain text instead of links
