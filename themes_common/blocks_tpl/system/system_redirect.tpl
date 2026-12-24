@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="<{$xoops_langcode|default:''}>">
   <head>
-    <meta http-equiv="Refresh" content="<{$time|default:''}>; url=<{$url|default:''}>"/>
+    <meta http-equiv="Refresh" content="<{$time|default:''}>; url=<{$url|default:''|escape:'html'}>"/>
     <{assign var="theme_name" value=$xoTheme->folderName}>
     <{include file="$xoops_rootpath/modules/tadtools/themes_common/meta.tpl"}>
     <!-- 網站的標題及標語 -->
@@ -12,11 +12,17 @@
   </head>
 
   <body>
+    <main>
+      <div role="alert" aria-live="assertive">
+        <p><{$message|default:''|escape:'html'}></p>
+      </div>
+      <p><a href="<{$url|default:''|escape:'html'}>">繼續</a></p>
+    </main>
     <script>
       Swal.fire({
         position: 'top-center',
         icon: 'info',
-        title: '<{$message|default:''}>',
+        title: <{$message|default:''|json_encode}>,
         showConfirmButton: false,
         timer: 3000
       })
