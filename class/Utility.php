@@ -1851,7 +1851,7 @@ class Utility
     // 這些屬性會讓外掛載入別處的 JS，或加上連結
     P.hooks.add('before-highlightall', function (env) {
         env.container.querySelectorAll('pre, code').forEach(function (el) {
-            ['data-jsonp', 'data-dependencies', 'data-url'].forEach(function (name) { el.removeAttribute(name); });
+            ['data-jsonp', 'data-dependencies', 'data-url', 'data-download-link'].forEach(function (name) { el.removeAttribute(name); });
         });
     });
 
