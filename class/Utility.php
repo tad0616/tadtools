@@ -2024,7 +2024,34 @@ JS;
         return $content;
     }
 
-// 將網址轉為 icon 連結（網址文字保持原樣）
+    //內容不會再解析成標籤的元素
+    private const RAW_TAGS = 'script|style|textarea|title|xmp|iframe|noembed|noframes|noscript';
+
+    //找出 linkify() 不能轉換的部分。標籤在哪裡結束要和瀏覽器的判斷（HTML5 規則）完全一致，否則屬性裡的網址會被當成文字，轉換後就能多出事件屬性
+    private const MARKUP = '~
+        (?(DEFINE)
+            (?<attrs>  #屬性到標籤結尾；引號沒有結尾時，後面全部都是屬性值
+                (?: [\t\n\f\r /]++
+                  | [^\t\n\f\r />][^\t\n\f\r />=]*+ (?: [\t\n\f\r ]*+ = [\t\n\f\r ]*+ (?: "[^"]*+(?:"|\z) | \'[^\']*+(?:\'|\z) | [^\t\n\f\r >"\'][^\t\n\f\r >]*+ ) )?+
+                )*+ (?: > | \z )
+            )
+            (?<markup>
+                < (' . self::RAW_TAGS . ') (?=[\t\n\f\r />]) (?&attrs) (?: [^<]++ | <(?!/\g{-1}[\t\n\f\r />]) )*+ (?: </\g{-1} (?&attrs) | \z )
+              | <plaintext (?=[\t\n\f\r />]) [\s\S]*+
+              | </?[a-z][^\t\n\f\r />]*+ (?&attrs)
+              | <!-- (?: -?+> | (?: [^-]++ | -(?!-!?+>) )*+ (?: --!?+> | \z ) )
+              | <[!?/] [^>]*+ (?: > | \z )
+            )
+        )
+        < ( a(?=[\t\n\f\r /]) | (?:code|svg|math|select)(?=[\t\n\f\r />]) ) (?&attrs)
+            (?: [^<]++ | (?!</?\g{-1}[\t\n\f\r />]) (?: (?&markup) | < ) )*+
+        </\g{-1} (?=[\t\n\f\r />]) (?&attrs)
+        | <(?:svg|math|select)(?=[\t\n\f\r />]) [\s\S]*+  #沒有完整的結尾
+        | (?&markup)
+        | <
+    ~xi';
+
+    // 將網址轉為 icon 連結（網址文字保持原樣）
     public static function linkify($value, $protocols = ['http'], array $attributes = [])
     {
         $TadToolsXoopsModuleConfig = self::TadToolsXoopsModuleConfig();
@@ -2044,17 +2071,17 @@ JS;
             $attr .= ' ' . $key . '="' . htmlentities($val) . '"';
         }
 
-        //先保護已經存在的 HTML 標籤；屬性值裡可能有換行或「>」，要整個標籤一起保護
+        //svg、math 與 select 裡的 style 等元素，瀏覽器的解析方式和平常不同；裡面又有「<」時無法確定標籤在哪裡結束，就不轉換
+        if (preg_match('~<(?:svg|math|select)\b~i', $text) && preg_match('~<!\[CDATA\[|<(' . self::RAW_TAGS . ')\b[^<]*+<(?!/\1[\t\n\f\r />])~i', $text)) {
+            return $value;
+        }
+
+        //先保護已經存在的連結、程式碼區塊與 HTML 標籤，只留下文字
         $links = [];
         $keep  = static function ($match) use (&$links) {
             return '<' . array_push($links, $match[0]) . '>';
         };
-        $attrs = '(?:[^>"\']++|"[^"]*+"|\'[^\']*+\')*+';
-        $text  = preg_replace_callback(
-            "~<a\\s{$attrs}>(?:[^<]++|<(?!/?a\\b))*+</a>|</?[a-z]{$attrs}>|<!--(?:[^-]++|-(?!->))*+-->|</?[a-z][^<>]*+>|<[^>\\n]*+>~i",
-            $keep,
-            $text
-        );
+        $text = preg_replace_callback(self::MARKUP, $keep, $text);
         if (null === $text) {
             return $value; //比對失敗（例如內容不是有效的 UTF-8）時照原樣顯示，不要變成空白
         }
