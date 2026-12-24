@@ -130,6 +130,41 @@ define('_TUF_DEL_INVALID_PARAM', 'Invalid or missing delete parameters. Please r
 define('_TUF_DEL_NOT_FOUND', 'File record not found (it may have already been deleted).');
 define('_TUF_DEL_UNKNOWN_ERROR', 'No response from server. Please refresh the page and try again.');
 
+// TadFiles.php
+define('_TADFILES_SORT_HINT', 'Drag the dotted handle, or use the arrow buttons, to change the order. Changes are saved immediately.');
+define('_TADFILES_DRAG', 'Drag to reorder');
+define('_TADFILES_MOVE_UP', 'Move "%s" earlier');
+define('_TADFILES_MOVE_DOWN', 'Move "%s" later');
+define('_TADFILES_ROTATE_LEFT', 'Rotate "%s" 90 degrees left');
+define('_TADFILES_ROTATE_RIGHT', 'Rotate "%s" 90 degrees right');
+define('_TADFILES_DELETE_ONE', 'Delete "%s"');
+define('_TADFILES_VIEW_ONE', 'View "%s"');
+define('_TADFILES_DOWNLOAD_ONE', 'Download "%s"');
+define('_TADFILES_DESC_OF', 'Description of "%s"');
+define('_TADFILES_UPLOADED_BY', 'Uploaded by %s');
+define('_TADFILES_COUNTER', 'Downloaded %d times');
+define('_TADFILES_FIGURE', 'Figure %d');
+define('_TADFILES_FIGURE_OF', '%s figure %d/%d');
+define('_TADFILES_ALBUM_OF', ' (%s photos, %d in total)');
+define('_TADFILES_JS_ERROR', 'Action failed');
+define('_TADFILES_JS_FAILED', 'The server did not complete this action. Please refresh the page and try again.');
+define('_TADFILES_JS_DELETED', '"{name}" was deleted.');
+define('_TADFILES_JS_MOVED', '"{name}" moved to position {pos} of {total}.');
+define('_TADFILES_JS_ROTATED', '"{name}" was rotated.');
+define('_TADFILES_JS_TOO_LARGE', '"{name}" is larger than {max} MB. Please choose another file.');
+define('_TADFILES_JS_TOO_MANY', 'You can choose up to {max} files at a time. Please choose again.');
+define('_TADFILES_ERR_LOGIN', 'You are not logged in or your session has expired. Please log in and upload again.');
+define('_TADFILES_ERR_EXPIRED', 'This page has expired. Please refresh it and try again.');
+define('_TADFILES_ERR_FILE', '"%s" was not saved: %s');
+define('_TADFILES_ERR_TYPE', 'this file type is not allowed');
+define('_TADFILES_ERR_NOT_IMAGE', 'the content is not an image');
+define('_TADFILES_ERR_SERVER_SIZE', 'the file exceeds the server limit (%s)');
+define('_TADFILES_ERR_UPLOAD', 'the upload did not finish (code %d)');
+define('_TADFILES_ERR_SAVE', 'the file could not be written');
+define('_TADFILES_ERR_EXISTS', 'a file named "%s" already exists');
+define('_TADFILES_ERR_FILE_NAME', 'The file name in the download link does not match. Please go back and click the link again.');
+define('_TADFILES_ERR_DENIED', 'You do not have permission to download this file.');
+
 //TadModData.php
 define('_TM_FILE_UPLOAD', 'File Upload');
 define('_TM_SAVE', 'Save updates');

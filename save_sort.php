@@ -27,13 +27,15 @@ if ('POST' !== ($_SERVER['REQUEST_METHOD'] ?? '') || !$GLOBALS['xoopsSecurity']-
 
 $db_prefix = Request::getString('db_prefix');
 $col_name  = Request::getString('col_name');
-$col_sn    = Request::getInt('col_sn');
+$col_sn    = Request::getString('col_sn');
 $fdtr      = Request::getArray('fdtr');
 
 // 僅允許安全的 db_prefix（小寫英數與底線），避免注入資料表名稱
+// col_sn 可能是 "5-16-4" 這類字串，不可轉成整數（會變成 5 而動到其他項目的排序）
 try {
     $db_prefix = Utility::check_string(strtolower($db_prefix));
     $col_name  = Utility::check_string($col_name);
+    $col_sn    = Utility::check_string($col_sn);
 } catch (\InvalidArgumentException $e) {
     http_response_code(400);
     echo 'Invalid table';
@@ -60,7 +62,7 @@ $hasPerm = $xoopsUser->isAdmin()
     || !empty($_SESSION['tadupfiles_sort_acl'][$filesTable]["{$col_name}:{$col_sn}"]);
 if (!$hasPerm) {
     $ownerSql = 'SELECT COUNT(*) FROM `' . $filesTable . '` WHERE `col_name` = ? AND `col_sn` = ? AND `uid` = ?';
-    $ownerRes = Utility::query($ownerSql, 'sii', [$col_name, $col_sn, (int) $xoopsUser->uid()]);
+    $ownerRes = Utility::query($ownerSql, 'ssi', [$col_name, $col_sn, (int) $xoopsUser->uid()]);
     if ($ownerRes && ($ownerRow = $xoopsDB->fetchRow($ownerRes)) && (int) $ownerRow[0] > 0) {
         $hasPerm = true;
     }
@@ -72,12 +74,12 @@ if (!$hasPerm) {
 }
 
 $sql = 'UPDATE `' . $filesTable . '` SET `sort`=`sort` + ? WHERE `col_name` = ? AND `col_sn` = ?';
-Utility::query($sql, 'isi', [100, $col_name, $col_sn]) or die(_TAD_SORT_FAIL . ' (' . $sql . ')');
+Utility::query($sql, 'iss', [100, $col_name, $col_sn]) or die(_TAD_SORT_FAIL . ' (' . $sql . ')');
 
 $sort = 1;
 foreach ($fdtr as $files_sn) {
     $sql = 'UPDATE `' . $filesTable . '` SET `sort` = ? WHERE `files_sn` = ? AND `col_name` = ? AND `col_sn` = ?';
-    Utility::query($sql, 'iisi', [$sort, (int) $files_sn, $col_name, $col_sn]) or die(_TAD_SORT_FAIL . ' (' . $sql . ')');
+    Utility::query($sql, 'iiss', [$sort, (int) $files_sn, $col_name, $col_sn]) or die(_TAD_SORT_FAIL . ' (' . $sql . ')');
     $sort++;
 }
 

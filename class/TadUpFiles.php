@@ -4,6 +4,7 @@ namespace XoopsModules\Tadtools;
 
 use Xmf\Request;
 use XoopsModules\Tadtools\GLightbox;
+use XoopsModules\Tadtools\TadFiles\Downloader;
 use XoopsModules\Tadtools\Utility;
 
 // declare (strict_types = 1);
@@ -1656,8 +1657,13 @@ class TadUpFiles
             }
         };
         if ($kind === 'img') {
-            $image_dir  = $sub_dir . $this->image_dir;
-            $thumbs_dir = empty($thumb_dir) ? $sub_dir . $this->thumbs_dir : $image_dir . '/' . $thumb_dir;
+            $image_dir = $sub_dir . $this->image_dir;
+            if (empty($thumb_dir)) {
+                $thumbs_dir = $sub_dir . $this->thumbs_dir;
+            } else {
+                // 以斜線開頭時相對於子目錄（ajax_file.php 傳入的 thumbs_dir），否則相對於圖片目錄
+                $thumbs_dir = $thumb_dir[0] === '/' ? $sub_dir . $thumb_dir : $image_dir . '/' . $thumb_dir;
+            }
             $unlink(XOOPS_ROOT_PATH . "/uploads/{$this->dir}{$image_dir}/{$file_name}");
             $unlink(XOOPS_ROOT_PATH . "/uploads/{$this->dir}{$thumbs_dir}/{$file_name}");
             if (!empty($hash_filename)) {
@@ -2357,6 +2363,9 @@ class TadUpFiles
     //下載並新增計數器
     public function add_file_counter($files_sn = '', $hash = false, $force = false, $path = '', $can_groupid = [], $can_uid = [], $prefix = '', $fn = '')
     {
+        // 下載頁不一定載入過 tadtools 語言檔，檔案不存在等訊息會用到
+        xoops_loadLanguage('main', 'tadtools');
+
         if (empty($fn)) {
             $fn = Request::getString('fn');
         }
@@ -2382,8 +2391,11 @@ class TadUpFiles
         $real_filename = $file['original_filename'] ? $file['original_filename'] : $file['description'];
         $dl_name       = ($this->hash) ? $file['hash_filename'] : str_replace(['/', '|', '\\', '?', '"', '*', ':', '<', '>'], '', $file['file_name']);
 
-        $sql = 'UPDATE `' . $this->TadUpFilesTblName . '` SET `counter` = `counter` + 1 WHERE `files_sn` = ?';
-        Utility::query($sql, 'i', [(int) $files_sn], null, null, $this->mysqli) or Utility::web_error($sql, __FILE__, __LINE__);
+        // 瀏覽 PDF 或影音時會分段讀取，只在第一段計次
+        if (Downloader::isFirstRequest()) {
+            $sql = 'UPDATE `' . $this->TadUpFilesTblName . '` SET `counter` = `counter` + 1 WHERE `files_sn` = ?';
+            Utility::query($sql, 'i', [(int) $files_sn], null, null, $this->mysqli) or Utility::web_error($sql, __FILE__, __LINE__);
+        }
 
         $file_hd_saved = ($file['kind'] === 'img') ? "{$this->TadUpFilesImgDir}/{$dl_name}" : "{$this->TadUpFilesDir}/{$dl_name}";
         $os_charset    = $this->getOsCharset();
@@ -2399,7 +2411,7 @@ class TadUpFiles
         if ($force) {
             $this->streamDownloadFile($file_hd_saved, $real_filename, $mimetype, $os_charset, $prefix);
         } else {
-            $this->redirectTempDownloadFile($file, $file_hd_saved, $real_filename, $os_charset, $path);
+            $this->sendOrCopyDownloadFile($file, $file_hd_saved, $real_filename, $os_charset, $path);
         }
     }
 
@@ -2492,10 +2504,22 @@ class TadUpFiles
     }
 
     /**
-     * 複製檔案至暫存目錄後重導（或移至指定路徑）。
+     * 直接輸出檔案，PDF 與影音可在瀏覽器內開啟；有指定路徑時改為複製到該路徑。
      */
-    private function redirectTempDownloadFile($file, $file_hd_saved, $real_filename, $os_charset, $path)
+    private function sendOrCopyDownloadFile($file, $file_hd_saved, $real_filename, $os_charset, $path)
     {
+        $tmp_dir = XOOPS_ROOT_PATH . "/uploads/{$this->dir}/tmp/{$file['files_sn']}";
+
+        if (empty($path)) {
+            if (!is_file($file_hd_saved)) {
+                redirect_header($_SERVER['PHP_SELF'], 3, _TUF_FILE_DOES_NOT_EXIST);
+                exit;
+            }
+            // 舊版會複製到公開目錄再轉址，留下的副本不受下載權限管制，順便清除
+            Utility::delete_directory($tmp_dir);
+            Downloader::send($file_hd_saved, $real_filename, $this->mime_content_type($real_filename), true);
+        }
+
         if ($os_charset != _CHARSET) {
             //若網站和主機編碼不同，則將 $file_display (真實檔名) 轉為主機編碼，以便等一下建立檔案
             $file_display  = iconv(_CHARSET, $os_charset, $real_filename);
@@ -2507,11 +2531,8 @@ class TadUpFiles
 
         Utility::mk_dir(XOOPS_ROOT_PATH . "/uploads/{$this->dir}");
         Utility::mk_dir(XOOPS_ROOT_PATH . "/uploads/{$this->dir}/tmp");
-        $tmp_dir = XOOPS_ROOT_PATH . "/uploads/{$this->dir}/tmp/{$file['files_sn']}";
-        $tmp_url = XOOPS_URL . "/uploads/{$this->dir}/tmp/{$file['files_sn']}";
         Utility::mk_dir($tmp_dir);
-        $tmp_file     = $tmp_dir . '/' . $file_display;
-        $tmp_file_url = $tmp_url . '/' . rawurlencode($file_display);
+        $tmp_file = $tmp_dir . '/' . $file_display;
 
         if (!file_exists($tmp_file)) {
             if (!copy($file_hd_saved, $tmp_file)) {
@@ -2519,25 +2540,13 @@ class TadUpFiles
             }
         }
 
-        if ($os_charset != _CHARSET && $this->auto_charset != 0) {
-            $tmp_file_url = Utility::auto_charset($tmp_file_url);
+        if (mb_substr($path, -1) === '/') {
+            $path = mb_substr($path, 0, -1);
         }
-
-        if (!empty($path)) {
-            if (mb_substr($path, -1) === '/') {
-                $path = mb_substr($path, 0, -1);
-            }
-            if (!is_dir($path)) {
-                Utility::mk_dir($path);
-            }
-            rename($tmp_file, $path . '/' . $file_display);
-        } elseif (file_exists($tmp_file)) {
-            header('Content-Type: application/octet-stream');
-            header("location:{$tmp_file_url}");
-            exit;
-        } else {
-            redirect_header($_SERVER['PHP_SELF'], 3, "File does not exist");
+        if (!is_dir($path)) {
+            Utility::mk_dir($path);
         }
+        rename($tmp_file, $path . '/' . $file_display);
         exit;
     }
 

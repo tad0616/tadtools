@@ -167,6 +167,9 @@ class TadtoolsCorePreload extends XoopsPreloadItem
                 // Migrate 3.x 只支援 jQuery 3、4.x 只支援 jQuery 4，依核心內附的 jQuery 版本選用
                 $migrate_js = Utility::get_core_jquery_major() >= 4 ? 'jquery-migrate-4.0.2.js' : 'jquery-migrate-3.6.0.js';
                 $xoTheme->addScript("modules/tadtools/jquery/{$migrate_js}");
+            } else {
+                // jQuery 4 移除了 $.isFunction，核心顯示提示訊息的 jGrowl 仍會用到，不補上的話提示都不會出現
+                $xoTheme->addScript('', ['type' => 'text/javascript'], 'jQuery.isFunction = jQuery.isFunction || function (obj) { return typeof obj === "function"; };');
             }
 
             $xoTheme->addStylesheet('modules/tadtools/jquery/themes/base/jquery.ui.all.css');

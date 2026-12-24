@@ -4,7 +4,7 @@
 
 - 用途：提供給其他 Tad 系列模組與佈景共用的工具模組（表單、上傳、分頁、編輯器、燈箱、輪播、導覽列等），本身沒有前台頁面（`hasMain = 0`），只有後台設定。
 - 重要入口與目錄：
-  - `class/`：命名空間 `XoopsModules\Tadtools` 的共用類別（如 `Utility`、`Tools`、`TadUpFiles`、`PageBar`、`CkEditor`、`Wcag`、`AccessibilityFixer`），由 `preloads/autoloader.php` 載入
+  - `class/`：命名空間 `XoopsModules\Tadtools` 的共用類別（如 `Utility`、`Tools`、`TadFiles`、`TadUpFiles`、`PageBar`、`CkEditor`、`Wcag`、`AccessibilityFixer`），由 `preloads/autoloader.php` 載入
   - `tadtools_header.php`、`tad_function.php`：舊式入口，其他模組仍會 include
   - `themes3_tpl/`、`themes4_tpl/`、`themes5_tpl/`、`themes_common/`：給佈景引用的共用樣板（BS3/4/5）；`tad_nav/`：導覽列 JS 與 CSS
   - 其餘子目錄（`bootstrap*`、`CodeMirror`、`elFinder`、`ckeditor`、`tcpdf`、`vendor` 等）大多是內含的第三方套件
@@ -19,6 +19,7 @@
 | 任務主題 | 先讀文件 |
 |---|---|
 | 無障礙自動修正 | `class/README.md`（AccessibilityFixer 使用說明） |
+| 附件上傳、顯示、下載、刪除 | `docs/TadFiles.md`（`TadFiles` 用法與 `TadUpFiles` 轉移對照；新功能只加在 `TadFiles`，`TadUpFiles` 只修正錯誤） |
 | 版本與更新記錄 | `README`、`xoops_version.php` |
 | 資料表異動 | `sql/mysql.sql`、`include/onUpdate.php` |
 

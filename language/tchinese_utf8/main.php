@@ -136,6 +136,41 @@ define('_TUF_DEL_INVALID_PARAM', '刪除請求參數不完整或格式錯誤，�
 define('_TUF_DEL_NOT_FOUND', '找不到此檔案紀錄（可能已被刪除）。');
 define('_TUF_DEL_UNKNOWN_ERROR', '伺服器未回傳刪除結果，請重新整理頁面後再試。');
 
+// TadFiles.php
+define('_TADFILES_SORT_HINT', '拖曳點狀圖示，或按箭頭按鈕可調整順序，調整後會立即儲存。');
+define('_TADFILES_DRAG', '拖曳調整順序');
+define('_TADFILES_MOVE_UP', '將「%s」往前移');
+define('_TADFILES_MOVE_DOWN', '將「%s」往後移');
+define('_TADFILES_ROTATE_LEFT', '將「%s」左轉 90 度');
+define('_TADFILES_ROTATE_RIGHT', '將「%s」右轉 90 度');
+define('_TADFILES_DELETE_ONE', '刪除「%s」');
+define('_TADFILES_VIEW_ONE', '觀看「%s」');
+define('_TADFILES_DOWNLOAD_ONE', '下載「%s」');
+define('_TADFILES_DESC_OF', '「%s」的說明');
+define('_TADFILES_UPLOADED_BY', '%s 上傳');
+define('_TADFILES_COUNTER', '下載 %d 次');
+define('_TADFILES_FIGURE', '圖%d');
+define('_TADFILES_FIGURE_OF', '%s圖%d/%d');
+define('_TADFILES_ALBUM_OF', '（%s照片，共%d張）');
+define('_TADFILES_JS_ERROR', '無法完成');
+define('_TADFILES_JS_FAILED', '伺服器沒有完成此動作，請重新整理頁面後再試。');
+define('_TADFILES_JS_DELETED', '已刪除「{name}」。');
+define('_TADFILES_JS_MOVED', '「{name}」已移到第 {pos} 個，共 {total} 個。');
+define('_TADFILES_JS_ROTATED', '「{name}」已旋轉。');
+define('_TADFILES_JS_TOO_LARGE', '「{name}」超過 {max} MB，請重新選擇。');
+define('_TADFILES_JS_TOO_MANY', '一次最多選 {max} 個檔案，請重新選擇。');
+define('_TADFILES_ERR_LOGIN', '未登入或登入已逾時，請重新登入後再上傳。');
+define('_TADFILES_ERR_EXPIRED', '頁面已逾時，請重新整理後再試。');
+define('_TADFILES_ERR_FILE', '「%s」未儲存：%s');
+define('_TADFILES_ERR_TYPE', '不允許此類型的檔案');
+define('_TADFILES_ERR_NOT_IMAGE', '檔案內容不是圖片');
+define('_TADFILES_ERR_SERVER_SIZE', '檔案超過伺服器上限（%s）');
+define('_TADFILES_ERR_UPLOAD', '上傳未完成（代碼 %d）');
+define('_TADFILES_ERR_SAVE', '無法寫入檔案');
+define('_TADFILES_ERR_EXISTS', '已有同名檔案「%s」');
+define('_TADFILES_ERR_FILE_NAME', '下載網址中的檔名不符，請回原頁面重新點選。');
+define('_TADFILES_ERR_DENIED', '您沒有下載此檔案的權限。');
+
 //TadModData.php
 define('_TM_FILE_UPLOAD', '檔案上傳');
 define('_TM_SAVE', '儲存更新');

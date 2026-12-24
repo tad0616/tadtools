@@ -1,0 +1,484 @@
+/* TadFiles 附件元件。所有規則都以 tad-files 開頭，不影響佈景與其他元件；模組可用 --mod-* 變數調整配色。 */
+.tad-files {
+  --tf-primary: var(--mod-primary, #0a3d91);
+  --tf-primary-hover: var(--mod-primary-hover, #08306f);
+  --tf-panel: var(--mod-panel-bg, #f8f9fa);
+  --tf-muted: var(--mod-muted, #4d4d4d);
+  --tf-danger: #8b0000;
+  --tf-success: #0f5132;
+  --tf-line: #d5d9de;
+  box-sizing: border-box;
+}
+
+.tad-files *,
+.tad-files *::before,
+.tad-files *::after {
+  box-sizing: inherit;
+}
+
+.tad-files [hidden] {
+  display: none;
+}
+
+.tad-files__sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* ---------- 圖示 ---------- */
+.tad-files__icon {
+  display: inline-block;
+  width: 1.125rem;
+  height: 1.125rem;
+  background-color: currentColor;
+  -webkit-mask: var(--tf-icon) center / contain no-repeat;
+  mask: var(--tf-icon) center / contain no-repeat;
+  forced-color-adjust: none;
+}
+
+.tad-files__icon--grip { --tf-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M5 2h2v2H5zm4 0h2v2H9zM5 7h2v2H5zm4 0h2v2H9zM5 12h2v2H5zm4 0h2v2H9z'/%3E%3C/svg%3E"); }
+.tad-files__icon--up { --tf-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M8 2l5.5 5.5-1.4 1.4L9 5.8V14H7V5.8L3.900 8.900 2.500 7.500z'/%3E%3C/svg%3E"); }
+.tad-files__icon--down { --tf-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M8 14L2.500 8.500l1.400-1.400L7 10.200V2h2v8.200l3.100-3.100 1.400 1.400z'/%3E%3C/svg%3E"); }
+.tad-files__icon--left { --tf-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4.200 4.200A5.900 5.900 0 1 1 2.200 9.500h2a3.900 3.900 0 1 0 1.400-3.900L7.500 7.500H2V2z'/%3E%3C/svg%3E"); }
+.tad-files__icon--right { --tf-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M11.800 4.200A5.900 5.900 0 1 0 13.800 9.500h-2a3.900 3.900 0 1 1-1.400-3.900L8.500 7.500H14V2z'/%3E%3C/svg%3E"); }
+.tad-files__icon--trash { --tf-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M6 1h4l1 1h3v2H2V2h3zM3 5h10l-.700 10H3.700zm3 2v6h1.500V7zm2.500 0v6H10V7z'/%3E%3C/svg%3E"); }
+
+/* ---------- 上傳欄位 ---------- */
+.tad-files__error {
+  margin: 0.375rem 0 0;
+  color: var(--tf-danger);
+  font-weight: 700;
+}
+
+.tad-files__groups {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1rem;
+  margin: 0.5rem 0 0;
+  padding: 0;
+  border: 0;
+}
+
+.tad-files__groups legend {
+  float: none;
+  width: auto;
+  margin: 0;
+  padding: 0;
+  font-size: 0.9375rem;
+}
+
+.tad-files__groups label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  min-height: 2.75rem;
+  margin: 0;
+}
+
+/* ---------- 編輯清單 ---------- */
+.tad-files--edit {
+  container-type: inline-size;
+  margin-top: 0.75rem;
+}
+
+.tad-files__hint {
+  margin: 0 0 0.5rem;
+  padding: 0.5rem 0.875rem;
+  border-radius: 0.5rem;
+  background: var(--tf-panel);
+  color: #212529;
+}
+
+.tad-files__list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tad-files__item {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 0.5rem 0.875rem;
+  margin: 0;
+  padding: 0.625rem 0.25rem;
+  border-bottom: 1px solid var(--tf-line);
+  list-style: none;
+  scroll-margin: 4rem;
+}
+
+.tad-files__item:last-child {
+  border-bottom: 0;
+}
+
+.tad-files__media img {
+  display: block;
+  width: 7.5rem;
+  height: 5rem;
+  border-radius: 0.375rem;
+  background: var(--tf-panel);
+  object-fit: contain;
+}
+
+.tad-files__media a,
+.tad-files__icon-link {
+  display: block;
+  padding: 0;
+  border: 0;
+  border-radius: 0.375rem;
+  background: none;
+  cursor: pointer;
+}
+
+.tad-files__body {
+  flex: 1 1 14rem;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.tad-files__name {
+  font-weight: 700;
+}
+
+.tad-files__note {
+  margin-bottom: 0.375rem;
+  color: var(--tf-muted);
+  font-size: 0.875rem;
+}
+
+.tad-files__tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+  margin-left: auto;
+}
+
+/* 寬度足夠時，按鈕分兩列排在說明欄右側；較窄時排成一列放在下方 */
+@container (min-width: 36rem) {
+  .tad-files__list--full .tad-files__tools {
+    max-width: 9rem;
+    justify-content: flex-end;
+  }
+}
+
+.tad-files__list--list .tad-files__item {
+  align-items: center;
+  padding-block: 0.25rem;
+}
+
+.tad-files__list--thumb {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.tad-files__list--thumb .tad-files__item {
+  flex: 0 0 auto;
+  flex-direction: column;
+  flex-wrap: nowrap;
+  align-items: center;
+  width: 10rem;
+  padding: 0.5rem;
+  border: 0;
+  border-radius: 0.5rem;
+  background: var(--tf-panel);
+}
+
+.tad-files__list--thumb .tad-files__body {
+  flex: 0 0 auto;
+  width: 100%;
+  color: #212529;
+  font-size: 0.875rem;
+  text-align: center;
+}
+
+.tad-files__list--thumb .tad-files__tools {
+  justify-content: center;
+  margin: auto 0 0;
+}
+
+.tad-files__btn,
+.tad-files__handle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 2.75rem;
+  min-height: 2.75rem;
+  margin: 0;
+  padding: 0.25rem;
+  border: 1px solid transparent;
+  border-radius: 0.375rem;
+  background: transparent;
+  color: var(--tf-primary);
+  line-height: 1.25;
+}
+
+.tad-files__btn {
+  cursor: pointer;
+}
+
+.tad-files__btn:hover {
+  border-color: currentColor;
+  background: #fff;
+  color: var(--tf-primary-hover);
+}
+
+.tad-files__btn--danger,
+.tad-files__btn--danger:hover {
+  color: var(--tf-danger);
+}
+
+.tad-files__btn:disabled {
+  border-color: transparent;
+  background: transparent;
+  color: #8a8f94;
+  cursor: default;
+}
+
+.tad-files__handle {
+  color: var(--tf-muted);
+  cursor: grab;
+  touch-action: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+.tad-files a:focus-visible,
+.tad-files button:focus-visible {
+  outline: 3px solid var(--tf-primary);
+  outline-offset: 2px;
+}
+
+/* 拖曳中：項目跟著指標移動，以粗線標示放下的位置 */
+.tad-files-dragging,
+.tad-files-dragging * {
+  cursor: grabbing !important;
+}
+
+.tad-files__item--dragging {
+  z-index: 10;
+  background: #fff;
+  box-shadow: 0 0.5rem 1.25rem rgba(0, 0, 0, 0.3);
+  opacity: 0.92;
+  pointer-events: none;
+}
+
+.tad-files__item--before::before,
+.tad-files__item--after::after {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--tf-primary);
+}
+
+.tad-files__item--before::before {
+  top: -2px;
+}
+
+.tad-files__item--after::after {
+  bottom: -2px;
+}
+
+.tad-files__list--thumb .tad-files__item--before::before,
+.tad-files__list--thumb .tad-files__item--after::after {
+  inset-block: 0;
+  inset-inline: auto;
+  width: 4px;
+  height: auto;
+}
+
+.tad-files__list--thumb .tad-files__item--before::before {
+  left: calc(-0.375rem - 2px);
+}
+
+.tad-files__list--thumb .tad-files__item--after::after {
+  right: calc(-0.375rem - 2px);
+}
+
+.tad-files__status {
+  min-height: 1.5em;
+  margin: 0.25rem 0 0;
+  color: var(--tf-success);
+}
+
+/* ---------- 檔名連結：下載使用按鈕，外觀與連結相同 ---------- */
+.tad-files-link {
+  display: inline;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: #0a3d91;
+  font: inherit;
+  text-align: start;
+  text-decoration: underline;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+
+.tad-files-link:hover {
+  color: #08306f;
+}
+
+.tad-files__list--list .tad-files-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+}
+
+/* ---------- 顯示：編號檔名清單 ---------- */
+.tad-files__names {
+  margin: 0;
+  padding: 0;
+  counter-reset: tad-files;
+  font-size: var(--tf-font-size, 1em);
+  list-style: none;
+}
+
+.tad-files__names > li {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 0.75rem;
+  margin: 0.5em 0;
+  padding-inline-start: 3.25em;
+  border: 0;
+  counter-increment: tad-files;
+  list-style: none;
+}
+
+.tad-files__names > li::before {
+  content: counter(tad-files);
+  position: absolute;
+  inset-inline-start: 0;
+  top: 0.375rem;
+  width: 2em;
+  height: 2em;
+  background: #fa8072;
+  color: #000;
+  font-weight: 700;
+  line-height: 2em;
+  text-align: center;
+}
+
+.tad-files__names .tad-files-link {
+  display: flex;
+  flex: 1 1 12rem;
+  align-items: center;
+  min-height: 2.75rem;
+  padding: 0.4em 0.8em;
+  background: #f1f1f1;
+  color: #333;
+  text-decoration: none;
+  transition: background-color 0.2s ease-out, border-color 0.2s ease-out;
+  border-inline-start: 0.375rem solid transparent;
+}
+
+.tad-files__names .tad-files-link:hover {
+  border-inline-start-color: #fa8072;
+  background: #e6e6e6;
+  color: #000;
+}
+
+.tad-files__counter {
+  color: var(--tf-muted);
+  font-size: 0.875rem;
+}
+
+/* ---------- 顯示：縮圖 ---------- */
+.tad-files__grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tad-files__card {
+  width: var(--tf-width, 120px);
+  margin: 0;
+  list-style: none;
+}
+
+.tad-files__thumb {
+  display: block;
+  width: var(--tf-width, 120px);
+  height: var(--tf-height, 120px);
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  border-radius: 5px;
+  background: transparent;
+  cursor: pointer;
+}
+
+.tad-files__thumb--image {
+  background: #cfcfcf;
+}
+
+.tad-files__thumb img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: var(--tf-fit, contain);
+}
+
+.tad-files__caption {
+  margin-top: 0.25rem;
+  font-size: 0.875rem;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+/* ---------- 顯示：小圖示與網址 ---------- */
+.tad-files__icons {
+  display: inline-flex;
+  flex-wrap: wrap;
+  vertical-align: middle;
+}
+
+.tad-files__mini {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 2.75rem;
+  min-height: 2.75rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+
+.tad-files__mini img {
+  width: 1.5rem;
+  height: 1.5rem;
+  object-fit: contain;
+}
+
+.tad-files__urls {
+  margin: 0;
+  padding-inline-start: 1.5rem;
+  overflow-wrap: anywhere;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tad-files__names .tad-files-link {
+    transition: none;
+  }
+}
+
+@media (forced-colors: active) {
+  .tad-files__item--before::before,
+  .tad-files__item--after::after {
+    background: Highlight;
+  }
+}
