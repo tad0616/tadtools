@@ -512,12 +512,9 @@ class TadUpFiles
                 $hash_filename     = $all['hash_filename'];
                 $uid               = $all['uid'];
 
-                $_SESSION['tadupfiles_acl'][$this->TadUpFilesTblName][(int) $files_sn] = [
-                    'file_dir'  => $this->file_dir,
-                    'image_dir' => $this->image_dir,
-                ];
+                self::grantAcl('tadupfiles_acl', "{$this->TadUpFilesTblName}|{$this->file_dir}|{$this->image_dir}", (int) $files_sn);
                 if ($this->allow_guest) {
-                    $_SESSION['tadupfiles_guest_acl'][$this->TadUpFilesTblName][(int) $files_sn] = true;
+                    self::grantAcl('tadupfiles_guest_acl', $this->TadUpFilesTblName, (int) $files_sn);
                 }
 
                 // 依 $filename_col 取得顯示檔名（沿用原邏輯，original_filename 與 description 皆已跳脫）
@@ -603,7 +600,7 @@ class TadUpFiles
         if (empty($all_file)) {
             return;
         }
-        $_SESSION['tadupfiles_sort_acl'][$this->TadUpFilesTblName]["{$this->col_name}:{$this->col_sn}"] = true;
+        self::grantAcl('tadupfiles_sort_acl', $this->TadUpFilesTblName, "{$this->col_name}:{$this->col_sn}");
 
         $glightbox = new GLightbox('.fancybox_demo', '1200', '800', true);
         $glightbox->render(false, false, false);
@@ -613,6 +610,86 @@ class TadUpFiles
         $sort_able = ($this->show_tip and $i > 1) ? "<div class='alert alert-info' id='df_save_msg'>{$del_alert}" . _TAD_SORTABLE . '</div>' : '';
 
         return $files . $this->wrapListDelFileOutput($show_edit, $all_file, $sort_able);
+    }
+
+    /** 編輯清單的授權，每一種最多保留的筆數 */
+    private const ACL_LIMIT = 300;
+
+    /**
+     * 登記編輯清單的授權，每一種只保留最新的 300 筆。
+     *
+     * 授權存在登入資料裡，最多只能存 64 KB，存滿後使用者會突然被登出，因此內容要精簡。
+     */
+    private static function grantAcl(string $kind, string $group, int|string $id): void
+    {
+        $all  = is_array($_SESSION[$kind] ?? null) ? $_SESSION[$kind] : [];
+        $list = $all[$group] ?? [];
+        // 剛登記的排到最後
+        unset($list[$id], $all[$group]);
+        $list[$id]   = 1;
+        $all[$group] = $list;
+        while (array_sum(array_map('count', $all)) > self::ACL_LIMIT) {
+            $oldest = array_key_first($all);
+            unset($all[$oldest][array_key_first($all[$oldest])]);
+            $all = array_filter($all);
+        }
+        $_SESSION[$kind] = $all;
+    }
+
+    /**
+     * 編輯清單登記過的檔案，傳回 [一般檔案目錄, 圖片目錄]；沒有登記時傳回 null。
+     */
+    public static function grantedDirs(string $table, int $files_sn): ?array
+    {
+        $dirs = null;
+        // 群組名稱是「資料表|一般檔案目錄|圖片目錄」；2026-12-25 以前的版本是資料表，目錄存在每個檔案裡。有多筆時以最後登記的為準
+        foreach ($_SESSION['tadupfiles_acl'] ?? [] as $group => $list) {
+            if (!empty($list[$files_sn])) {
+                [$name, $file_dir, $image_dir] = is_array($list[$files_sn]) ? [$group, ...array_values($list[$files_sn])] : explode('|', $group);
+                $dirs = $name === $table ? [$file_dir, $image_dir] : $dirs;
+            }
+        }
+
+        return $dirs;
+    }
+
+    /**
+     * 檔案的授權是否可能已被較新的擠掉：沒有登記，而且登記的數量已達上限。
+     */
+    public static function grantExpired(string $table, int $files_sn): bool
+    {
+        return self::grantedDirs($table, $files_sn) === null
+            && array_sum(array_map('count', $_SESSION['tadupfiles_acl'] ?? [])) >= self::ACL_LIMIT;
+    }
+
+    /**
+     * 附件的實體檔案是否在目前設定的目錄。
+     */
+    public function hasFile(int $files_sn): bool
+    {
+        $file = $this->get_one_file($files_sn);
+        if (!$file) {
+            return false;
+        }
+        $dir = XOOPS_ROOT_PATH . "/uploads/{$this->dir}{$file['sub_dir']}" . ($file['kind'] === 'img' ? $this->image_dir : $this->file_dir);
+
+        return is_file("{$dir}/{$file['file_name']}") || (!empty($file['hash_filename']) && is_file("{$dir}/{$file['hash_filename']}"));
+    }
+
+    /**
+     * 圖片是否在編輯清單登記過可以旋轉，編號、原圖與縮圖的實際路徑都要相符。
+     */
+    public static function canRotate(int $files_sn, string $pic, string $thumb): bool
+    {
+        return !empty($_SESSION['tadupfiles_rotate_acl']['img'][self::rotateKey($files_sn, $pic, $thumb)]);
+    }
+
+    /**
+     * 旋轉授權的代碼。只存代碼，不存完整路徑，登入資料才不會太大。
+     */
+    private static function rotateKey(int $files_sn, string $pic, string $thumb): string
+    {
+        return substr(base64_encode(hash('sha256', "{$files_sn}|{$pic}|{$thumb}", true)), 0, 22);
     }
 
     /**
@@ -696,11 +773,11 @@ class TadUpFiles
                 }
             }
 
-            // 登記旋轉授權：imagerotate.php 依 files_sn 與實際路徑比對，路徑組法須與該檔一致
+            // 登記旋轉授權：imagerotate.php 以 canRotate() 比對 files_sn 與實際路徑，路徑組法須與該檔一致
             $rotate_pic   = realpath(XOOPS_ROOT_PATH . "/uploads/{$this->dir}{$this->subdir}{$this->image_dir}/{$file_name}");
             $rotate_thumb = realpath(XOOPS_ROOT_PATH . "/uploads/{$this->dir}{$this->subdir}{$this->thumbs_dir}/{$file_name}");
             if ($rotate_pic !== false && $rotate_thumb !== false) {
-                $_SESSION['tadupfiles_rotate_acl'][(int) $files_sn][$rotate_pic] = $rotate_thumb;
+                self::grantAcl('tadupfiles_rotate_acl', 'img', self::rotateKey((int) $files_sn, $rotate_pic, $rotate_thumb));
             }
 
             $thumb_tool = "
@@ -785,6 +862,7 @@ class TadUpFiles
         $del_cancel_btn    = json_encode(_TAD_CANCEL, JSON_UNESCAPED_UNICODE);
         $del_fail_title    = json_encode(_TUF_DEL_FAIL, JSON_UNESCAPED_UNICODE);
         $del_unknown_error = json_encode(_TUF_DEL_UNKNOWN_ERROR, JSON_UNESCAPED_UNICODE);
+        $expired           = json_encode(_TADFILES_ERR_EXPIRED, JSON_UNESCAPED_UNICODE);
 
         $files = "{$swal2_assets}
         <script type='text/javascript'>
@@ -793,10 +871,13 @@ class TadUpFiles
                     var order = $(this).sortable('serialize');
                     $.post('{$tadtools_url_path}/save_sort.php',order+'&col_name={$this->col_name}&col_sn={$this->col_sn}&db_prefix=" . $this->db_prefix . "&XOOPS_TOKEN_REQUEST={$token}', function(theResponse){
                         $('#df_save_msg').html(theResponse);
-                    });
+                    }).fail(tuf_expired);
                     }
                 });
             });
+            function tuf_expired(){
+                Swal.fire({icon: 'error', title: {$expired}});
+            }
             function remove_file(files_sn, thumbs_dir){
                 Swal.fire({
                     title: {$del_confirm_title},
@@ -846,7 +927,7 @@ class TadUpFiles
                 $.post('{$tadtools_url_path}/imagerotate.php', {op: op, files_sn:files_sn , subdir: subdir , image_dir: image_dir , thumbs_dir: thumbs_dir , filename:filename ,type:type}, function(data){
                     $('#thumb' + files_sn).css('background-image', 'url(\''+data+'?timestamp=' + new Date().getTime()+'\')' ).css('border', '1px solid red' );
                     console.log(data+'?timestamp=' + new Date().getTime());
-                });
+                }).fail(tuf_expired);
             }
             ";
         }

@@ -90,15 +90,17 @@ switch ($op) {
         if ($db_prefix !== '') {
             $TadUpFiles->set_db_prefix($db_prefix);
         }
-        $session_acl     = $_SESSION['tadupfiles_acl'][$TadUpFiles->TadUpFilesTblName][$files_sn] ?? null;
-        $has_session_acl = !empty($session_acl);
-        if (is_array($session_acl)) {
-            if (array_key_exists('file_dir', $session_acl)) {
-                $TadUpFiles->set_dir('file', $session_acl['file_dir']);
-            }
-            if (array_key_exists('image_dir', $session_acl)) {
-                $TadUpFiles->set_dir('image', $session_acl['image_dir']);
-            }
+        $session_dirs    = TadUpFiles::grantedDirs($TadUpFiles->TadUpFilesTblName, $files_sn);
+        $has_session_acl = $session_dirs !== null;
+        if ($has_session_acl) {
+            $TadUpFiles->set_dir('file', $session_dirs[0]);
+            $TadUpFiles->set_dir('image', $session_dirs[1]);
+        }
+        // 授權已被較新的擠掉時，不知道模組自訂的目錄；檔案不在預設目錄就不能刪除，否則只會刪掉記錄
+        $expired = TadUpFiles::grantExpired($TadUpFiles->TadUpFilesTblName, $files_sn);
+        if ($expired && !$TadUpFiles->hasFile($files_sn)) {
+            http_response_code(403);
+            die(_TADFILES_ERR_EXPIRED);
         }
         $has_guest_acl = !empty($_SESSION['tadupfiles_guest_acl'][$TadUpFiles->TadUpFilesTblName][$files_sn]);
         if ($allow_guest && $has_guest_acl) {
@@ -109,7 +111,7 @@ switch ($op) {
         if (is_int($result) && $result > 0) {
             echo '1';
         } elseif (is_int($result)) {
-            $err = $TadUpFiles->get_del_error();
+            $err = $expired ? _TADFILES_ERR_EXPIRED : $TadUpFiles->get_del_error();
             die($err !== '' ? $err : _TAD_PERMISSION_DENIED);
         } else {
             $err = trim((string) $result);

@@ -1,5 +1,6 @@
 <?php
 use Xmf\Request;
+use XoopsModules\Tadtools\TadUpFiles;
 
 require_once __DIR__ . '/tadtools_header.php';
 if (!function_exists('imagecreatetruecolor')) {
@@ -46,8 +47,7 @@ if ($uploadsRoot === false || $realPic === false || $realThumb === false
     exit('Invalid target');
 }
 // 只能旋轉 TadUpFiles 顯示旋轉鈕時登記過的檔案（files_sn 與原圖、縮圖路徑都要相符）
-$rotate_acl = $_SESSION['tadupfiles_rotate_acl'][$files_sn] ?? [];
-if ($files_sn <= 0 || !is_array($rotate_acl) || ($rotate_acl[$realPic] ?? null) !== $realThumb) {
+if ($files_sn <= 0 || !TadUpFiles::canRotate($files_sn, $realPic, $realThumb)) {
     http_response_code(403);
     exit('Forbidden');
 }

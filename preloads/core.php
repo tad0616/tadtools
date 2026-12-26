@@ -10,6 +10,8 @@ class TadtoolsCorePreload extends XoopsPreloadItem
     public static function eventCoreIncludeCommonAuthSuccess()
     {
         global $xoopsConfig, $xoopsTpl;
+        self::limitTokens();
+
         $TadToolsConfig = Utility::getXoopsModuleConfig('tadtools');
         // XOOPS logger 在決定是否顯示致命錯誤的詳細資訊時，會讀取此設定。
         $GLOBALS['tadtools_hide_error_messages'] = is_array($TadToolsConfig) && !empty($TadToolsConfig['hide_error_messages']);
@@ -58,6 +60,44 @@ class TadtoolsCorePreload extends XoopsPreloadItem
 
         if ($xoopsTpl) {
             $xoopsTpl->assign('bootstrap', $_SESSION['bootstrap']);
+        }
+    }
+
+    /**
+     * 限制登入資料裡的權杖總數，避免連續開很多頁後突然被登出。
+     *
+     * 每開一頁都會產生數個權杖（登出連結、區塊與頁面上的表單），到期才清除。登入資料最多只能存 64 KB
+     * （session 資料表的 sess_data 是 text），XOOPS 2.7.x 約 380 個權杖就會存滿；內容被截斷後，下一頁就變成未登入。
+     * 最多保留 250 個；其他登入資料較多時再減少，讓合計約在 44 KB 內，其餘空間留給這一頁新增的資料。
+     */
+    private static function limitTokens(): void
+    {
+        $lists = [];
+        foreach ($_SESSION ?? [] as $name => $tokens) {
+            if (!is_array($tokens) || !str_ends_with((string) $name, '_SESSION')) {
+                continue;
+            }
+            $first = reset($tokens);
+            if (is_array($first) && isset($first['id'], $first['expire'])) {
+                $lists[$name] = $tokens;
+            }
+        }
+        $count = array_sum(array_map('count', $lists));
+        if ($count <= 50) {
+            return;
+        }
+        // 每個權杖約 171 位元組
+        $other = strlen(serialize(array_diff_key($_SESSION, $lists)));
+        $max   = max(50, min(250, intdiv(44000 - $other, 171)));
+        if ($count <= $max) {
+            return;
+        }
+
+        // 先清掉過期的；仍然太多時，各清單依比例保留最新的。每個清單至少留一個，因為有些模組會重複使用同一個權杖
+        $lists = array_map(static fn($tokens) => array_filter($tokens, static fn($token) => ($token['expire'] ?? 0) >= time()), $lists);
+        $rate  = $max / max($max, array_sum(array_map('count', $lists)));
+        foreach ($lists as $name => $tokens) {
+            $_SESSION[$name] = array_slice($tokens, -(int) ceil(count($tokens) * $rate));
         }
     }
 
