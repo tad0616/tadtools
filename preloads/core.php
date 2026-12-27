@@ -3,7 +3,6 @@
 use XoopsModules\School\Tools as SchoolTools;
 use XoopsModules\Tadtools\Tools;
 use XoopsModules\Tadtools\Utility;
-use XoopsModules\Tad_login\Tools as TadLoginTools;
 
 class TadtoolsCorePreload extends XoopsPreloadItem
 {
@@ -342,75 +341,9 @@ class TadtoolsCorePreload extends XoopsPreloadItem
 
         // menu_login.tpl 會用到
         if (!$xoopsUser) {
-            if ($theme_config['openid_login'] == '1' || $theme_config['openid_login'] == '2') {
-                $configHandler = xoops_gethandler('config');
-
-                $TadLoginXoopsModule = $moduleHandler->getByDirname("tad_login");
-                $TnLoginXoopsModule  = $moduleHandler->getByDirname("tn_login");
-
-                if ($TadLoginXoopsModule && $TadLoginXoopsModule->getVar('isactive') == 1) {
-                    require_once XOOPS_ROOT_PATH . "/modules/tad_login/language/{$xoopsConfig['language']}/county.php";
-
-                    $modConfig = $configHandler->getConfigsByCat(0, $TadLoginXoopsModule->getVar('mid'));
-
-                    $tad_login['line']   = in_array('line', $modConfig['auth_method']) ? Tools::tad_login('line', 'return') : '';
-                    $tad_login['google'] = in_array('google', $modConfig['auth_method']) ? Tools::tad_login('google', 'return') : '';
-
-                    $auth_method = $modConfig['auth_method'];
-                    $i           = 0;
-
-                    if ($_SESSION['xoops_version'] < 20511 && !class_exists('XoopsModules\Tad_login\Tools')) {
-                        require_once XOOPS_ROOT_PATH . "/modules/tad_login/oidc.php";
-                    } else {
-                        $all_oidc  = TadLoginTools::$all_oidc;
-                        $all_oidc2 = TadLoginTools::$all_oidc2;
-                    }
-                    $oidc_array  = array_keys($all_oidc);
-                    $oidc_array2 = array_keys($all_oidc2);
-                    foreach ($auth_method as $method) {
-
-                        if (strpos($method, '_oidc') !== false) {
-                            $login_method = str_replace('_oidc', '', $method);
-                        } else {
-                            $login_method = $method;
-                        }
-
-                        $method_const = "_" . strtoupper($login_method);
-
-                        if ($method == "google") {
-                            $tlogin[$i]['link'] = $tad_login['google'];
-                            $tlogin[$i]['text'] = sprintf(_TAD_LOGIN_BY, constant($method_const));
-                        } elseif ($method == "line") {
-                            $tlogin[$i]['link'] = $tad_login['line'];
-                            $tlogin[$i]['text'] = sprintf(_TAD_LOGIN_BY, constant($method_const));
-                        } else {
-                            $tlogin[$i]['link'] = XOOPS_URL . "/modules/tad_login/index.php?login&op={$method}";
-                            $tlogin[$i]['text'] = sprintf(_TAD_LOGIN_BY, constant($method_const));
-                        }
-
-                        if (isset($oidc_array) && is_array($oidc_array) && in_array($method, $oidc_array)) {
-                            $tlogin[$i]['img']  = XOOPS_URL . "/modules/tad_login/images/oidc/" . $all_oidc[$method]['tail'] . ".png";
-                            $tlogin[$i]['text'] = sprintf(_TAD_LOGIN_BY, constant('_' . strtoupper($all_oidc[$method]['tail'])) . _TADLOGIN_OIDC);
-                        } elseif (isset($oidc_array2) && is_array($oidc_array2) && in_array($method, $oidc_array2)) {
-                            $tlogin[$i]['img']  = XOOPS_URL . "/modules/tad_login/images/{$method}.png";
-                            $tlogin[$i]['text'] = sprintf(_TAD_LOGIN_BY, constant('_' . strtoupper($all_oidc2[$method]['tail'])) . _TADLOGIN_LDAP);
-                        } else {
-                            $tlogin[$i]['img']  = XOOPS_URL . "/modules/tad_login/images/{$method}.png";
-                            $tlogin[$i]['text'] = sprintf(_TAD_LOGIN_BY, constant($method_const) . ' OpenID ');
-                        }
-
-                        $i++;
-                    }
-                    $xoopsTpl->assign('tlogin', $tlogin);
-                } elseif ($TnLoginXoopsModule && $TnLoginXoopsModule->getVar('isactive') == 1) {
-                    require_once XOOPS_ROOT_PATH . "/modules/tn_login/function.php";
-                    $tlogin[0]['link']     = XOOPS_URL . "/modules/tn_login/index.php";
-                    $tlogin[0]['img']      = XOOPS_URL . "/modules/tn_login/images/login_logo.png";
-                    $tlogin[0]['text']     = '由南資 OpenID 認證登入';
-                    $tlogin[0]['tn_login'] = true;
-
-                    $xoopsTpl->assign('tlogin', $tlogin);
-                }
+            $openid_login = (string) ($theme_config['openid_login'] ?? '');
+            if ('1' === $openid_login || '2' === $openid_login) {
+                $xoopsTpl->assign('tlogin', Tools::get_login_links());
             }
         }
     }

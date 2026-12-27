@@ -71,6 +71,80 @@ class Tools
         }
     }
 
+    /**
+     * 取得導覽列登入選單的 OpenID 登入連結
+     *
+     * 以 tad_login 勾選的登入方式為主；tad_login 未啟用或沒有勾選任何登入方式時，改用 tn_login。
+     *
+     * @return array<int, array<string, mixed>> 每筆含 link、text、img；沒有可用的登入方式時為空陣列
+     */
+    public static function get_login_links()
+    {
+        global $xoopsConfig;
+
+        $links          = [];
+        $module_handler = xoops_getHandler('module');
+
+        $TadLoginModule = $module_handler->getByDirname('tad_login');
+        if ($TadLoginModule && $TadLoginModule->getVar('isactive') == 1) {
+            $modConfig   = Utility::getXoopsModuleConfig('tad_login');
+            $auth_method = is_array($modConfig['auth_method'] ?? null) ? array_filter($modConfig['auth_method']) : [];
+
+            if (!empty($auth_method)) {
+                xoops_loadLanguage('main', 'tadtools');
+                require_once XOOPS_ROOT_PATH . "/modules/tad_login/language/{$xoopsConfig['language']}/county.php";
+
+                if (class_exists('XoopsModules\Tad_login\Tools')) {
+                    $all_oidc  = TadLoginTools::$all_oidc;
+                    $all_oidc2 = TadLoginTools::$all_oidc2;
+                } else {
+                    // 舊版 tad_login 的 oidc.php 會直接定義 $all_oidc、$all_oidc2
+                    $all_oidc = $all_oidc2 = [];
+                    require XOOPS_ROOT_PATH . '/modules/tad_login/oidc.php';
+                }
+
+                foreach ($auth_method as $method) {
+                    if ($method == 'google' || $method == 'line') {
+                        $link = self::tad_login($method, 'return');
+                    } else {
+                        $link = XOOPS_URL . "/modules/tad_login/index.php?login&op={$method}";
+                    }
+
+                    if (isset($all_oidc[$method])) {
+                        $img  = "oidc/{$all_oidc[$method]['tail']}.png";
+                        $name = constant('_' . strtoupper($all_oidc[$method]['tail'])) . _TADLOGIN_OIDC;
+                    } elseif (isset($all_oidc2[$method])) {
+                        $img  = "{$method}.png";
+                        $name = constant('_' . strtoupper($all_oidc2[$method]['tail'])) . _TADLOGIN_LDAP;
+                    } else {
+                        $img  = "{$method}.png";
+                        $name = constant('_' . strtoupper($method)) . ' OpenID ';
+                    }
+
+                    $links[] = [
+                        'link' => $link,
+                        'text' => sprintf(_TAD_LOGIN_BY, $name),
+                        'img'  => XOOPS_URL . "/modules/tad_login/images/{$img}",
+                    ];
+                }
+            }
+        }
+
+        if (empty($links)) {
+            $TnLoginModule = $module_handler->getByDirname('tn_login');
+            if ($TnLoginModule && $TnLoginModule->getVar('isactive') == 1) {
+                $links[] = [
+                    'link'     => XOOPS_URL . '/modules/tn_login/index.php',
+                    'img'      => XOOPS_URL . '/modules/tn_login/images/login_logo.png',
+                    'text'     => '由南資 OpenID 認證登入',
+                    'tn_login' => true,
+                ];
+            }
+        }
+
+        return $links;
+    }
+
     // 取得佈景預設設定值
     public static function def_config($theme_name, $TadThemesMid = 0)
     {
