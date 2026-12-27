@@ -50,19 +50,19 @@
                     </li>
                     <{if $xoops_dirname=="" || $xoops_dirname=="system" || $xoops_dirname|substr:0:3=="kw_" || !$tad_module_hasadmin|default:true}>
                         <li class="nav-item">
-                            <a class="nav-link" href="<{$xoops_url}>/admin.php" title="<{$smarty.const.TF_MODULE_CONFIG}>"><span class="fa fa-wrench"></span></a>
+                            <a class="nav-link" href="<{$xoops_url}>/admin.php" title="<{$smarty.const._TF_MODULE_CONFIG}>"><span class="fa fa-wrench"></span></a>
                         </li>
                     <{else}>
                         <li class="nav-item">
-                            <a class="nav-link" href="<{$xoops_url}>/modules/<{$xoops_dirname|default:''}>/admin/index.php" title="<{$smarty.const.TF_MODULE_CONFIG}>"><span class="fa fa-wrench"></span></a>
+                            <a class="nav-link" href="<{$xoops_url}>/modules/<{$xoops_dirname|default:''}>/admin/index.php" title="<{$smarty.const._TF_MODULE_CONFIG}>"><span class="fa fa-wrench"></span></a>
                         </li>
                     <{/if}>
                 <{/if}>
 
                 <{if $xoops_isuser|default:false}>
                     <li class="nav-item dropdown">
-                        <a class="nav-link dropdown-toggle" title="<{$smarty.const.TF_USER_WELCOME}>">
-                            <{$smarty.const.TF_USER_WELCOME}><{$xoops_name|default:''}>
+                        <a class="nav-link dropdown-toggle" title="<{$smarty.const._TF_USER_WELCOME}>">
+                            <{$smarty.const._TF_USER_WELCOME}><{$xoops_name|default:''}>
                         </a>
                         <{include file="$xoops_rootpath/modules/tadtools/themes4_tpl/menu_user.tpl"}>
                     </li>
@@ -70,7 +70,7 @@
                     <li class="nav-item dropdown">
                         <a class="nav-link dropdown-toggle">
                         <{if $login_text|default:false}><{$login_text|default:''}><{else}>
-                        <{$smarty.const.TF_USER_ENTER}><{/if}>
+                        <{$smarty.const._TF_USER_ENTER}><{/if}>
                         </a>
                         <{include file="$xoops_rootpath/modules/tadtools/themes4_tpl/menu_login.tpl"}>
                     </li>

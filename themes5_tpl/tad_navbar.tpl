@@ -56,11 +56,11 @@
                 </li>
                 <{if $xoops_dirname=="" || $xoops_dirname=="system" || $xoops_dirname|substr:0:3=="kw_" || !$tad_module_hasadmin|default:true}>
                     <li role="none">
-                        <a href="<{$xoops_url}>/admin.php" role="menuitem" title="<{$smarty.const.TF_MODULE_CONFIG}>"><span class="fa fa-wrench" aria-hidden="true"></span><span class="visually-hidden"><{$smarty.const.TF_MODULE_CONFIG}></span></a>
+                        <a href="<{$xoops_url}>/admin.php" role="menuitem" title="<{$smarty.const._TF_MODULE_CONFIG}>"><span class="fa fa-wrench" aria-hidden="true"></span><span class="visually-hidden"><{$smarty.const._TF_MODULE_CONFIG}></span></a>
                     </li>
                 <{else}>
                     <li role="none">
-                        <a href="<{$xoops_url}>/modules/<{$xoops_dirname|default:''}>/admin/index.php" role="menuitem" title="<{$smarty.const.TF_MODULE_CONFIG}>" role="menuitem"><span class="fa fa-wrench" aria-hidden="true"></span><span class="visually-hidden"><{$smarty.const.TF_MODULE_CONFIG}></span></a>
+                        <a href="<{$xoops_url}>/modules/<{$xoops_dirname|default:''}>/admin/index.php" role="menuitem" title="<{$smarty.const._TF_MODULE_CONFIG}>" role="menuitem"><span class="fa fa-wrench" aria-hidden="true"></span><span class="visually-hidden"><{$smarty.const._TF_MODULE_CONFIG}></span></a>
                     </li>
                 <{/if}>
             <{/if}>
@@ -71,7 +71,7 @@
                 </li>
             <{elseif $openid_login!="3"}>
                 <li role="none">
-                    <{if !$login_text|default:false}><{assign var="login_text" value=$smarty.const.TF_USER_ENTER}><{/if}>
+                    <{if !$login_text|default:false}><{assign var="login_text" value=$smarty.const._TF_USER_ENTER}><{/if}>
                     <{include file="$xoops_rootpath/modules/tadtools/themes5_tpl/tadnav-submenu.tpl" sub_title=$login_text}>
                     <{include file="$xoops_rootpath/modules/tadtools/themes5_tpl/tad_menu_login.tpl"}>
                 </li>

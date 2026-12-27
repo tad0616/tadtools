@@ -76,7 +76,7 @@ class Tools
     {
         global $aggreg, $xoopsConfig, $xoopsTpl;
         /**** 取得佈景設定的各個預設值 ****/
-        if (\file_exists(XOOPS_ROOT_PATH . "/themes/{$theme_name}/config.php")) {
+        if (ThemeConfig::hasConfig((string) $theme_name)) {
             $def_config                 = Utility::getXoopsModuleConfig('tad_themes');
             $def_config['TadThemesMid'] = $TadThemesMid;
 
@@ -86,9 +86,15 @@ class Tools
             $def_config['xoops_showlblock'] = empty($def_config['left_count']) ? false : true;
             $def_config['xoops_showrblock'] = empty($def_config['right_count']) ? false : true;
             /**** 取得 Tad Themes 偏好設定****/
-            // 佈景 config.php 只設定變數，必須用 require 每次載入；
-            // 若同一請求中已被其他程式載入過，require_once 會跳過，導致變數未定義而寫出空的設定
-            require XOOPS_ROOT_PATH . "/themes/{$theme_name}/config.php";
+            // 優先讀取 config.json，無則 fallback config.php
+            $theme_cfg      = ThemeConfig::loadConfig((string) $theme_name);
+            $config_tabs    = $theme_cfg['config_tabs'];
+            $config_enable  = $theme_cfg['config_enable'];
+            $theme_change   = $theme_cfg['theme_change'];
+            $theme_kind     = $theme_cfg['theme_kind'];
+            $theme_kind_arr = $theme_cfg['theme_kind_arr'];
+            $menu_var_kind  = $theme_cfg['menu_var_kind'];
+            $theme_color    = $theme_cfg['theme_color'];
             require_once XOOPS_ROOT_PATH . "/modules/tadtools/language/{$xoopsConfig['language']}/main.php";
 
             if ($xoopsTpl) {
@@ -508,10 +514,13 @@ class Tools
 
             if ($file_as_def) {
                 // 若有儲存風格檔，則以風格檔的設定值為主，否則以主題檔的設定值為主，否則以資料庫為主
-                if (file_exists(XOOPS_ROOT_PATH . "/uploads/tad_themes/{$theme_name}/config.php")) {
+                $theme_cfg     = ThemeConfig::loadConfig((string) $theme_name);
+                $config_enable = $theme_cfg['config_enable'];
+                $style_data    = ThemeConfig::loadStyleJson(XOOPS_ROOT_PATH . "/uploads/tad_themes/{$theme_name}");
+                if (null !== $style_data) {
+                    $config_enable = ThemeConfig::applyStyleToConfigEnable($config_enable, $style_data, $block_position);
+                } elseif (file_exists(XOOPS_ROOT_PATH . "/uploads/tad_themes/{$theme_name}/config.php")) {
                     include XOOPS_ROOT_PATH . "/uploads/tad_themes/{$theme_name}/config.php";
-                } elseif (file_exists(XOOPS_ROOT_PATH . "/themes/{$theme_name}/config.php")) {
-                    include XOOPS_ROOT_PATH . "/themes/{$theme_name}/config.php";
                 }
 
                 // $json_theme_config_arr['theme_kind'] =  $def_config['theme_kind'];
@@ -533,13 +542,12 @@ class Tools
                 }
                 // echo "2=>{$json_theme_config_arr['bg_color']}<br>";
 
-                // 額外設定部份，若有儲存風格檔，則以風格檔的設定值為主，否則以主題檔的設定值為主
+                // 額外設定部份，優先讀取 config2_*.json，無則 fallback config2_*.php
                 $config2_files = ['config2_base', 'config2_bg', 'config2_top', 'config2_logo', 'config2_nav', 'config2_slide', 'config2_hero', 'config2_middle', 'config2_content', 'config2_block', 'config2_footer', 'config2_bottom', 'config2'];
                 foreach ($config2_files as $config2_file) {
 
-                    if (file_exists(XOOPS_ROOT_PATH . "/themes/{$theme_name}/{$config2_file}.php")) {
-                        $theme_config = [];
-                        require XOOPS_ROOT_PATH . "/themes/{$theme_name}/{$config2_file}.php";
+                    if (ThemeConfig::hasConfig2((string) $theme_name, $config2_file)) {
+                        $theme_config = ThemeConfig::loadConfig2((string) $theme_name, $config2_file);
 
                         foreach ($theme_config as $k => $config) {
                             $config2_name = $config['name'];

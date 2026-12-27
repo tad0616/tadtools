@@ -420,8 +420,9 @@ class TadtoolsCorePreload extends XoopsPreloadItem
             $result                                                                 = Utility::query($sql, 's', [(string) $theme_set]);
             list($tt_theme, $tt_use_bootstrap, $tt_bootstrap_color, $tt_theme_kind) = $xoopsDB->fetchRow($result) ?: [null, null, null, null];
             if (empty($tt_theme_kind)) {
-                if (file_exists(XOOPS_ROOT_PATH . "/themes/{$theme_set}/config.php")) {
-                    require_once XOOPS_ROOT_PATH . "/themes/{$theme_set}/config.php";
+                if (\XoopsModules\Tadtools\ThemeConfig::hasConfig((string) $theme_set)) {
+                    $theme_cfg  = \XoopsModules\Tadtools\ThemeConfig::loadConfig((string) $theme_set);
+                    $theme_kind = '' !== $theme_cfg['theme_kind'] ? $theme_cfg['theme_kind'] : null;
                     if (isset($theme_kind)) {
                         $tt_theme_kind      = $theme_kind;
                         $tt_use_bootstrap   = 'html' === $theme_kind ? 1 : 0;

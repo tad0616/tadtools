@@ -2,7 +2,7 @@
     <li>
         <a href="#">
             <{if $auto_mainmenu_icon|default:false}><span class="<{if $auto_mainmenu_icon|substr:0:3=='fa-'}>fa <{/if}><{$auto_mainmenu_icon|default:''}>" aria-hidden="true"></span><{/if}>
-            <{$smarty.const.THEME_MODULE0}>
+            <{$smarty.const._THEME_MODULE0}>
         </a>
         <ul>
             <{foreach from=$main_menu_var item=menu}>

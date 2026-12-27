@@ -2,7 +2,7 @@
     <li class="nav-item dropdown">
         <a class="nav-link dropdown-toggle"  href="index.php">
             <{if $auto_mainmenu_icon|default:false}><span class="<{if $auto_mainmenu_icon|substr:0:3=='fa-'}>fa <{/if}><{$auto_mainmenu_icon|default:''}>"></span><{/if}>
-            <{$smarty.const.THEME_MODULE0}>
+            <{$smarty.const._THEME_MODULE0}>
         </a>
         <ul class="dropdown-menu">
             <{foreach from=$main_menu_var item=menu}>

@@ -6,7 +6,7 @@
                 <div style="margin: 10px; padding: 10px;">
                     <h2 class="h5 mb-3">
                         <{if $login_text|default:false}><{$login_text|default:''}><{else}>
-                        <{$smarty.const.TF_USER_ENTER}><{/if}>
+                        <{$smarty.const._TF_USER_ENTER}><{/if}>
                     </h2>
                     <{if $login_description|default:false}>
                         <div class="alert alert-warning" role="alert" style="font-size: 0.825rem;">
@@ -16,13 +16,13 @@
 
                     <!-- Bootstrap 5 Floating labels：label 放在 input 前方以符合無障礙檢測（FreeGo HM1130104C），浮動效果由 tadnav.css 的 .tadnav-label-first 補上 -->
                     <div class="form-floating tadnav-label-first mb-3">
-                        <label for="menu_uname"><{$smarty.const.TF_USER_S_ID}> (必填)</label>
-                        <input type="text" name="uname" id="menu_uname" class="form-control" placeholder="<{$smarty.const.TF_USER_ID}>" title="<{$smarty.const.TF_USER_ID}>" required aria-required="true">
+                        <label for="menu_uname"><{$smarty.const._TF_USER_S_ID}> (必填)</label>
+                        <input type="text" name="uname" id="menu_uname" class="form-control" placeholder="<{$smarty.const._TF_USER_ID}>" title="<{$smarty.const._TF_USER_ID}>" required aria-required="true">
                     </div>
 
                     <div class="form-floating tadnav-label-first mb-3">
-                        <label for="menu_pass"><{$smarty.const.TF_USER_S_PASS}> (必填)</label>
-                        <input type="password" name="pass" id="menu_pass" class="form-control" placeholder="<{$smarty.const.TF_USER_PASS}>" title="<{$smarty.const.TF_USER_PASS}>" required aria-required="true">
+                        <label for="menu_pass"><{$smarty.const._TF_USER_S_PASS}> (必填)</label>
+                        <input type="password" name="pass" id="menu_pass" class="form-control" placeholder="<{$smarty.const._TF_USER_PASS}>" title="<{$smarty.const._TF_USER_PASS}>" required aria-required="true">
                     </div>
 
                     <div class="mb-3">
@@ -35,8 +35,8 @@
                             <input type="hidden" name="rememberme" value="On">
                             <input type="hidden" name="op" value="login">
                             <input type="hidden" name="xoops_login" value="1">
-                            <button type="submit" class="btn btn-warning py-2 btn-lg" aria-label="<{$smarty.const.TF_USER_ENTER}>">
-                                <{$smarty.const.TF_USER_ENTER}>
+                            <button type="submit" class="btn btn-warning py-2 btn-lg" aria-label="<{$smarty.const._TF_USER_ENTER}>">
+                                <{$smarty.const._TF_USER_ENTER}>
                             </button>
                         </div>
                     </div>
@@ -47,13 +47,13 @@
                         <div class="col-md-6 mb-2">
                             <a href="<{$xoops_url}>/register.php" class="d-inline-flex align-items-center">
                                 <span class="fa fa-pencil me-1" aria-hidden="true"></span>
-                                <{$smarty.const.TF_USER_REGIST}>
+                                <{$smarty.const._TF_USER_REGIST}>
                             </a>
                         </div>
                         <div class="col-md-6 mb-2">
                             <a href="<{$xoops_url}>/user.php#lost" class="d-inline-flex align-items-center">
                                 <span class="fa fa-magnifying-glass me-1" aria-hidden="true"></span>
-                                <{$smarty.const.TF_USER_FORGET_PASS}>
+                                <{$smarty.const._TF_USER_FORGET_PASS}>
                             </a>
                         </div>
                     </div>
@@ -65,7 +65,7 @@
     <{if $tlogin && ($openid_login==1 || $openid_login==2)}>
         <li role="none">
             <div class="social-login p-3">
-                <p id="social-login-heading" class="mb-2 fw-bold"><{$smarty.const.TF_USER_ENTER|default:'使用社群帳號登入'}></p>
+                <p id="social-login-heading" class="mb-2 fw-bold"><{$smarty.const._TF_USER_ENTER|default:'使用社群帳號登入'}></p>
 
                 <!-- 社群登入按鈕 -->
                 <{if $tlogin|@count >= 4}>

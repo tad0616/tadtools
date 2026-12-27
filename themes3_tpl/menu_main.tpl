@@ -2,7 +2,7 @@
     <li class="dropdown">
         <a class="dropdown-toggle" data-toggle="dropdown" href="index.php">
             <{if $auto_mainmenu_icon|default:false}><span class="<{if $auto_mainmenu_icon|substr:0:3=='fa-'}>fa <{/if}><{$auto_mainmenu_icon|default:''}>"></span><{/if}>
-            <{$smarty.const.THEME_MODULE0}>
+            <{$smarty.const._THEME_MODULE0}>
             <span class="caret"></span>
         </a>
         <ul class="dropdown-menu" role="menu">

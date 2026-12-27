@@ -59,15 +59,15 @@
             <li><a rel="tooltip" href="<{$xoops_url}>/modules/tad_themes/admin/dropdown.php" title="<{$smarty.const._TAD_MENU_CONFIG}>"><i class="fa fa-plus-circle"></i><span class="sr-only visually-hidden"><{$smarty.const._TAD_MENU_CONFIG}></span></a></li>
 
                 <{if $xoops_dirname=="" || $xoops_dirname=="system" || $xoops_dirname|substr:0:3=="kw_" || !$tad_module_hasadmin|default:true}>
-                <li><a rel="tooltip" href="<{$xoops_url}>/admin.php" title="<{$smarty.const.TF_MODULE_CONFIG}>"><span class="fa fa-wrench"></span></a></li>
+                <li><a rel="tooltip" href="<{$xoops_url}>/admin.php" title="<{$smarty.const._TF_MODULE_CONFIG}>"><span class="fa fa-wrench"></span></a></li>
                 <{else}>
-                <li><a rel="tooltip" href="<{$xoops_url}>/modules/<{$xoops_dirname|default:''}>/admin/index.php" title="<{$smarty.const.TF_MODULE_CONFIG}>"><span class="fa fa-wrench"></span></a></li>
+                <li><a rel="tooltip" href="<{$xoops_url}>/modules/<{$xoops_dirname|default:''}>/admin/index.php" title="<{$smarty.const._TF_MODULE_CONFIG}>"><span class="fa fa-wrench"></span></a></li>
                 <{/if}>
             <{/if}>
 
             <li id="preview-menu">
-                <a rel="tooltip" title="<{$smarty.const.TF_USER_WELCOME}>" class="dropdown-toggle" data-toggle="dropdown">
-                <{$smarty.const.TF_USER_WELCOME}><{$xoops_name|default:''}> <span class="caret"></span>
+                <a rel="tooltip" title="<{$smarty.const._TF_USER_WELCOME}>" class="dropdown-toggle" data-toggle="dropdown">
+                <{$smarty.const._TF_USER_WELCOME}><{$xoops_name|default:''}> <span class="caret"></span>
                 </a>
 
                 <{include file="$xoops_rootpath/modules/tadtools/themes3_tpl/menu_user.tpl"}>
@@ -76,7 +76,7 @@
             <{elseif $openid_login!="3"}>
             <li id="preview-menu">
                 <a class="dropdown-toggle" data-toggle="dropdown">
-                <{$smarty.const.TF_USER_ENTER}> <span class="caret"></span>
+                <{$smarty.const._TF_USER_ENTER}> <span class="caret"></span>
                 </a>
                 <{include file="$xoops_rootpath/modules/tadtools/themes3_tpl/menu_login.tpl"}>
             </li>

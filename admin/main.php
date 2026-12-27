@@ -1,5 +1,6 @@
 <?php
 use Xmf\Request;
+use XoopsModules\Tadtools\ThemeConfig;
 use XoopsModules\Tadtools\Utility;
 $xoopsOption['template_main'] = 'tadtools_adm_index.tpl'; //設定樣板檔（必）
 require_once __DIR__ . '/header.php';                     //引入預設檔頭（必）
@@ -34,10 +35,11 @@ function tadtools_setup()
         $themes[$i]['color']      = $color;
         $themes[$i]['theme_name'] = $theme;
 
-        if (file_exists(XOOPS_ROOT_PATH . "/themes/{$theme}/config.php")) {
-            $theme_kind  = '';
-            $theme_color = 'bootstrap5';
-            require_once XOOPS_ROOT_PATH . "/themes/{$theme}/config.php";
+        if (ThemeConfig::hasConfig((string) $theme)) {
+            $theme_cfg    = ThemeConfig::loadConfig((string) $theme);
+            $theme_kind   = $theme_cfg['theme_kind'];
+            $theme_color  = '' !== $theme_cfg['theme_color'] ? $theme_cfg['theme_color'] : 'bootstrap5';
+            $theme_change = $theme_cfg['theme_change'];
             if (!empty($theme_kind)) {
                 if (empty($tt_theme_kind_arr[$theme]) or 0 === $theme_change) {
                     $sql = 'UPDATE `' . $xoopsDB->prefix('tadtools_setup') . '` SET `tt_theme_kind` = ? WHERE `tt_theme` = ?';
