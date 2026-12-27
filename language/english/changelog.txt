@@ -5,6 +5,7 @@ TadTools 4.1.5 (Released 2026-12-27)
 3. Shared theme language constants and templates now use a leading underscore (TF_* is now _TF_*, THEME_* is now _THEME_*); the old names still work, so existing themes and modules are not affected
 4. Updated the shared theme templates for Smarty 4/5 compatibility; they no longer use the substr modifier
 5. Fixed theme settings not loading when the cached settings file is empty or corrupted; the file is now regenerated automatically
+6. Fixed shared theme templates (such as blocks and messages) and "Layout 5" not displaying under Smarty 5
 
 TadTools 4.1.4 (Released 2026-12-26)
 ====================================

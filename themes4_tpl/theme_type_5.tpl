@@ -24,9 +24,9 @@
         <{if $rb_width=="auto" and $lb_width=="auto"}>
             <{assign var="center_width" value=9}>
         <{elseif $rb_width!="auto" and $cb_width!="auto"}>
-            <{assign var="center_width" value=$cb_width|default:6|intval+$rb_width|default:3|intval}>
+            <{assign var="center_width" value=$cb_width|default:6|string_format:'%d'+$rb_width|default:3|string_format:'%d'}>
         <{elseif $lb_width!="auto"}>
-            <{assign var="center_width" value=12-$lb_width|default:3|intval}>
+            <{assign var="center_width" value=12-$lb_width|default:3|string_format:'%d'}>
         <{else}>
             <{assign var="center_width" value=$cb_width|default:6}>
         <{/if}>
@@ -46,9 +46,9 @@
         <{if $rb_width=="auto" and $lb_width=="auto"}>
             <{assign var="center_width" value=9}>
         <{elseif $lb_width!="auto" and $cb_width!="auto"}>
-            <{assign var="center_width" value=$cb_width|default:6|intval+$lb_width|default:3|intval}>
+            <{assign var="center_width" value=$cb_width|default:6|string_format:'%d'+$lb_width|default:3|string_format:'%d'}>
         <{elseif $rb_width!="auto"}>
-            <{assign var="center_width" value=12-$rb_width|default:3|intval}>
+            <{assign var="center_width" value=12-$rb_width|default:3|string_format:'%d'}>
         <{else}>
             <{assign var="center_width" value=$cb_width|default:6}>
         <{/if}>
