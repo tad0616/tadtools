@@ -1,4 +1,4 @@
-<{if $logo_img|substr:-3=="swf"}>
+<{if ($logo_img|regex_replace:'/swf$/':'' != $logo_img)}>
   <object
   type="application/x-shockwave-flash"
   data="<{$logo_img|default:''}>"

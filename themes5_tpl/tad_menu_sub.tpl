@@ -5,7 +5,7 @@
         <{/capture}>
     <{elseif $icon|default:false}>
         <{capture assign="sub_icon"}>
-            <i class="<{if $icon|substr:0:3 == 'fa-'}>fa <{/if}><{$icon}>" aria-hidden="true"></i>
+            <i class="<{if $icon|truncate:3:'':true == 'fa-'}>fa <{/if}><{$icon}>" aria-hidden="true"></i>
         <{/capture}>
     <{/if}>
 
@@ -22,13 +22,13 @@
                         <{if $sub.url != '' && $sub.target != 'popup'}>
                             target="<{$sub.target}>"
                             <{if $sub.target == '_blank'}>
-                                title="另開新視窗<{if $sub.url|substr:-4 == '.pdf'}>(PDF格式)<{/if}>"
+                                title="另開新視窗<{if ($sub.url|regex_replace:'/\.pdf$/':'' != $sub.url)}>(PDF格式)<{/if}>"
                             <{/if}>
                         <{/if}>>
                         <{if $sub.img|default:false}>
                             <img src="<{$sub.img}>" alt="">
                         <{elseif $sub.icon|default:false}>
-                            <i class="<{if $sub.icon|substr:0:3 == 'fa-'}>fa <{/if}><{$sub.icon}>" aria-hidden="true"></i>
+                            <i class="<{if $sub.icon|truncate:3:'':true == 'fa-'}>fa <{/if}><{$sub.icon}>" aria-hidden="true"></i>
                         <{/if}>
                         <{$sub.title}>
                     </a>

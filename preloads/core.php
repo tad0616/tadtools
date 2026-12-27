@@ -25,14 +25,8 @@ class TadtoolsCorePreload extends XoopsPreloadItem
         $_SESSION['xoops_version'] = Utility::get_version('xoops');
 
         if (!isset($_SESSION['bootstrap'])) {
-            $theme_name      = isset($_SESSION['xoopsUserTheme']) ? $_SESSION['xoopsUserTheme'] : $xoopsConfig['theme_set'];
-            $theme_json_file = XOOPS_VAR_PATH . "/data/{$theme_name}_setup.json";
-
-            if (file_exists($theme_json_file)) {
-                $theme_config = json_decode(file_get_contents($theme_json_file), true);
-            } else {
-                $theme_config = Tools::import_theme_json($theme_name);
-            }
+            $theme_name   = isset($_SESSION['xoopsUserTheme']) ? $_SESSION['xoopsUserTheme'] : $xoopsConfig['theme_set'];
+            $theme_config = self::loadThemeConfig((string) $theme_name);
 
             if ($theme_name == 'school2022') {
                 $_SESSION['bootstrap'] = 5;
@@ -41,7 +35,8 @@ class TadtoolsCorePreload extends XoopsPreloadItem
             } elseif ($theme_name == 'school2015' || $theme_name == 'school2014' || $theme_name == 'school2013') {
                 $_SESSION['bootstrap'] = 3;
             } else {
-                $_SESSION['bootstrap'] = strpos($theme_config['theme_kind'], 'bootstrap') !== false ? substr($theme_config['theme_kind'], -1) : 5;
+                $theme_kind            = (string) ($theme_config['theme_kind'] ?? '');
+                $_SESSION['bootstrap'] = strpos($theme_kind, 'bootstrap') !== false ? substr($theme_kind, -1) : 5;
             }
 
             $WebID = isset($_REQUEST['WebID']) ? (int) $_REQUEST['WebID'] : 0;
@@ -61,6 +56,32 @@ class TadtoolsCorePreload extends XoopsPreloadItem
         if ($xoopsTpl) {
             $xoopsTpl->assign('bootstrap', $_SESSION['bootstrap']);
         }
+    }
+
+    /**
+     * 讀取佈景 *_setup.json；若檔案不存在、空檔、損毀或內容為空陣列，自動重新產生
+     */
+    private static function loadThemeConfig(string $theme_name): array
+    {
+        $theme_json_file = XOOPS_VAR_PATH . "/data/{$theme_name}_setup.json";
+        $theme_config    = null;
+
+        if (is_file($theme_json_file)) {
+            $raw = @file_get_contents($theme_json_file);
+            if (is_string($raw) && '' !== $raw) {
+                $decoded = json_decode($raw, true);
+                if (is_array($decoded) && !empty($decoded)) {
+                    $theme_config = $decoded;
+                }
+            }
+        }
+
+        if (null === $theme_config) {
+            $rebuilt      = Tools::import_theme_json($theme_name);
+            $theme_config = is_array($rebuilt) ? $rebuilt : [];
+        }
+
+        return $theme_config;
     }
 
     /**
@@ -165,13 +186,8 @@ class TadtoolsCorePreload extends XoopsPreloadItem
         }
         $xoopsTpl->assign('tad_module_hasadmin', $module_hasadmin);
 
-        $theme_name      = isset($_SESSION['xoopsUserTheme']) ? $_SESSION['xoopsUserTheme'] : $xoopsConfig['theme_set'];
-        $theme_json_file = XOOPS_VAR_PATH . "/data/{$theme_name}_setup.json";
-        if (file_exists($theme_json_file)) {
-            $theme_config = json_decode(file_get_contents($theme_json_file), true);
-        } else {
-            $theme_config = Tools::import_theme_json($theme_name);
-        }
+        $theme_name   = isset($_SESSION['xoopsUserTheme']) ? $_SESSION['xoopsUserTheme'] : $xoopsConfig['theme_set'];
+        $theme_config = self::loadThemeConfig((string) $theme_name);
 
         foreach ($theme_config as $key => $value) {
             $xoopsTpl->assign($key, $value);
@@ -188,7 +204,8 @@ class TadtoolsCorePreload extends XoopsPreloadItem
             } elseif ($theme_name == 'school2015' || $theme_name == 'school2014' || $theme_name == 'school2013') {
                 $_SESSION['bootstrap'] = 3;
             } else {
-                $_SESSION['bootstrap'] = strpos($theme_config['theme_kind'], 'bootstrap') !== false ? substr($theme_config['theme_kind'], -1) : 5;
+                $theme_kind            = (string) ($theme_config['theme_kind'] ?? '');
+                $_SESSION['bootstrap'] = strpos($theme_kind, 'bootstrap') !== false ? substr($theme_kind, -1) : 5;
             }
 
         }

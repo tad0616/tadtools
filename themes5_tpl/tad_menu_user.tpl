@@ -4,7 +4,7 @@
         <{foreach from=$admin_menu_var item=admin_menu}>
             <li role="none">
                 <a href="<{$admin_menu.url}>" target="<{$admin_menu.target}>" role="menuitem">
-                    <span class="<{if $admin_menu.icon|substr:0:3=='fa-'}>fa <{/if}><{$admin_menu.icon}>" aria-hidden="true"></span>
+                    <span class="<{if $admin_menu.icon|truncate:3:'':true=='fa-'}>fa <{/if}><{$admin_menu.icon}>" aria-hidden="true"></span>
                     <{$admin_menu.title}>
                 </a>
             </li>
@@ -18,7 +18,7 @@
     <{foreach from=$user_menu_var item=user_menu}>
         <li role="none">
             <a href="<{$user_menu.url}>" target="<{$user_menu.target}>" role="menuitem">
-                <span class="<{if $user_menu.icon|substr:0:3=='fa-'}>fa <{/if}><{$user_menu.icon}>" aria-hidden="true"></span>
+                <span class="<{if $user_menu.icon|truncate:3:'':true=='fa-'}>fa <{/if}><{$user_menu.icon}>" aria-hidden="true"></span>
                 <{$user_menu.title}>
             </a>
         </li>
