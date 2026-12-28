@@ -1,3 +1,16 @@
+    /* 進階區塊圖示：tadtools/css/xoops.css 沒有載入時也要能顯示 */
+    a.tad_block_config{
+        top: 0.375rem;
+        right: 1.25rem;
+        display: inline-block;
+        width: 1rem;
+        height: 1rem;
+        background-image: url(<{$xoops_url}>/modules/tadtools/images/tad_block_config.png);
+    }
+    a.tad_block_config:hover{
+        background-image: url(<{$xoops_url}>/modules/tadtools/images/block_config_hover.png);
+    }
+
 <{foreach from=$positions item=bt}>
     .<{$bt.block_position}> .blockTitle{
         <{if $bt.bt_text_size|default:false}>font-size: <{$bt.bt_text_size}>;<{/if}>

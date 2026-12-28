@@ -24,7 +24,7 @@ class TadtoolsCorePreload extends XoopsPreloadItem
         $_SESSION['xoops_version'] = Utility::get_version('xoops');
 
         if (!isset($_SESSION['bootstrap'])) {
-            $theme_name   = isset($_SESSION['xoopsUserTheme']) ? $_SESSION['xoopsUserTheme'] : $xoopsConfig['theme_set'];
+            $theme_name   = self::currentThemeName();
             $theme_config = self::loadThemeConfig((string) $theme_name);
 
             if ($theme_name == 'school2022') {
@@ -55,6 +55,36 @@ class TadtoolsCorePreload extends XoopsPreloadItem
         if ($xoopsTpl) {
             $xoopsTpl->assign('bootstrap', $_SESSION['bootstrap']);
         }
+    }
+
+    /**
+     * 取得實際套用的佈景名稱
+     *
+     * session 記錄的佈景可能已被移出可選用清單，此時核心會改用預設佈景，不能直接採用 session 的值
+     */
+    private static function currentThemeName(): string
+    {
+        global $xoopsConfig;
+
+        // 佈景物件建立後，以實際載入的佈景目錄為準
+        $theme = $GLOBALS['xoTheme'] ?? null;
+        if (is_object($theme) && isset($theme->folderName) && '' !== (string) $theme->folderName) {
+            return (string) $theme->folderName;
+        }
+
+        $theme_set     = (string) ($xoopsConfig['theme_set'] ?? '');
+        $session_theme = $_SESSION['xoopsUserTheme'] ?? '';
+        if (!is_string($session_theme) || '' === $session_theme) {
+            return $theme_set;
+        }
+
+        // 與核心一致：清單為空時不限制
+        $allowed = $xoopsConfig['theme_set_allowed'] ?? [];
+        if (is_array($allowed) && !empty($allowed) && !in_array($session_theme, $allowed, true)) {
+            return $theme_set;
+        }
+
+        return $session_theme;
     }
 
     /**
@@ -145,7 +175,7 @@ class TadtoolsCorePreload extends XoopsPreloadItem
         }
 
         $theme_id           = 0;
-        $theme_name         = isset($_SESSION['xoopsUserTheme']) ? $_SESSION['xoopsUserTheme'] : $xoopsConfig['theme_set'];
+        $theme_name         = self::currentThemeName();
         $use_default_config = false;
 
         /****檢查是否開放註冊****/
@@ -185,7 +215,7 @@ class TadtoolsCorePreload extends XoopsPreloadItem
         }
         $xoopsTpl->assign('tad_module_hasadmin', $module_hasadmin);
 
-        $theme_name   = isset($_SESSION['xoopsUserTheme']) ? $_SESSION['xoopsUserTheme'] : $xoopsConfig['theme_set'];
+        $theme_name   = self::currentThemeName();
         $theme_config = self::loadThemeConfig((string) $theme_name);
 
         foreach ($theme_config as $key => $value) {
@@ -356,7 +386,7 @@ class TadtoolsCorePreload extends XoopsPreloadItem
             $xoTheme = $GLOBALS['xoTheme'];
         }
 
-        $theme_set = isset($_SESSION['xoopsUserTheme']) ? $_SESSION['xoopsUserTheme'] : $xoopsConfig['theme_set'];
+        $theme_set = self::currentThemeName();
 
         if (!isset($_SESSION['old_theme_set'])) {
             $_SESSION['old_theme_set'] = $theme_set;
