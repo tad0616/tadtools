@@ -15,7 +15,9 @@
  * @version      $Id $
  **/
 require_once dirname(dirname(dirname(__DIR__))) . '/include/cp_header.php';
-
+if (file_exists(dirname(__DIR__) . '/preloads/autoloader.php')) {
+    require_once dirname(__DIR__) . '/preloads/autoloader.php';
+}
 xoops_loadLanguage('main', $xoopsModule->getVar('dirname'));
 
 if (!isset($xoopsTpl) || !is_object($xoopsTpl)) {

@@ -4,6 +4,9 @@ use XoopsModules\Tadtools\Utility;
 
 //此檔案是給 CkEditor.php 用的，勿刪
 require_once dirname(dirname(__DIR__)) . '/mainfile.php';
+if (file_exists(__DIR__ . '/preloads/autoloader.php')) {
+    require_once __DIR__ . '/preloads/autoloader.php';
+}
 if (!$xoopsUser) {
     exit;
 }
