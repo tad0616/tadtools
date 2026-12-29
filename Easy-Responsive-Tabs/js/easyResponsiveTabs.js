@@ -126,11 +126,10 @@
                     $tabItemh2.attr('aria-controls', panelId(itemCount));
                     $tabItemh2.attr('data-tab-index', itemCount); // 添加索引標記
 
-                    // 手風琴標題設定
+                    // 手風琴標題設定（role=button 只能用 aria-expanded，不可使用 aria-selected；展開面板不是彈出選單，不設 aria-haspopup）
                     $tabItemh2.attr({
                         'role': 'button',
                         'tabindex': '0',
-                        'aria-haspopup': 'true',
                         'aria-expanded': 'false'
                     });
 
@@ -330,7 +329,7 @@
                         'background-color': options.activetab_bg + ' !important',
                         'border-color': options.active_border_color,
                         'background': 'none'
-                    }).attr('aria-selected', 'true').attr('aria-expanded', 'true');
+                    }).attr('aria-expanded', 'true');
 
                     var $activeContent = $($respTabs.find('.resp-tab-content.' + options.tabidentify)[tabNum]);
                     $activeContent.addClass('resp-tab-content-active').addClass(options.tabidentify).attr('style', 'display:block').css({
@@ -425,7 +424,7 @@
                         $tab.removeClass('resp-tab-active').css({
                             'background-color': options.inactive_bg,
                             'border-color': 'none'
-                        }).attr('aria-selected', 'false').attr('aria-expanded', 'false');
+                        }).attr('aria-expanded', 'false');
 
                         // 確實移除內容的 active 狀態，避免狀態殘留
                         $activeContent.removeClass('resp-tab-content-active');
