@@ -1,4 +1,4 @@
-TadTools 4.1.5 (Released 2026-12-28)
+TadTools 4.1.5 (Released 2026-12-29)
 ====================================
 1. Added support for JSON theme configuration files (config.json, config2_*.json and style.json), while remaining compatible with the older PHP configuration files
 2. Fixed a warning caused by the shared theme language constant (_TF_SEARCH) being defined more than once, for PHP 9 compatibility
@@ -11,6 +11,8 @@ TadTools 4.1.5 (Released 2026-12-28)
 9. Fixed older themes failing with a missing redirect template error when a page redirects
 10. Fixed class autoloading compatibility between modules and TadTools under XOOPS 2.7.7
 11. Fixed the Advanced Blocks icon (yellow wrench) sometimes missing from block titles
+12. Registered commonly used Smarty modifiers (in_array, is_array, intval, strtotime and strpos) in advance, removing deprecation warnings from older modules and themes under Smarty 4/5
+13. Fixed TadDataCenter data that could not be read back after saving when its number is text such as "115-2" (for example, the club selection settings page)
 
 TadTools 4.1.4 (Released 2026-12-26)
 ====================================

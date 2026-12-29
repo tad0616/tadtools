@@ -160,19 +160,47 @@ class TadtoolsCorePreload extends XoopsPreloadItem
         }
     }
 
-    public static function eventCoreHeaderAddmeta($args)
+    /**
+     * 註冊 Smarty 4/5 相容修飾器（已註冊時略過，並防 PHP 8 對 null 或非陣列的警告與錯誤）
+     */
+    private static function registerSmartyModifiers($tpl): void
     {
-        global $xoopsConfig, $xoopsTpl, $xoopsDB, $xoTheme, $xoopsUser;
-
-        // 共用佈景樣板（themes5_tpl、themes_common 的選單）用到 |substr；
-        // Smarty 4 對未註冊的 PHP 函式當修飾器會出棄用通知，在此正式註冊（已註冊時略過）
-        if (is_object($xoopsTpl) && method_exists($xoopsTpl, 'registerPlugin')) {
+        if (!is_object($tpl) || !method_exists($tpl, 'registerPlugin')) {
+            return;
+        }
+        $modifiers = [
+            'substr'    => [Utility::class, 'smarty_substr'],
+            'in_array'  => static fn($needle, $haystack = null, bool $strict = false): bool => is_array($haystack) && in_array($needle, $haystack, $strict),
+            'is_array'  => 'is_array',
+            'intval'    => 'intval',
+            'strtotime' => static fn($datetime, ?int $baseTimestamp = null) => (is_scalar($datetime) && '' !== (string) $datetime) ? (null === $baseTimestamp ? strtotime((string) $datetime) : strtotime((string) $datetime, $baseTimestamp)) : false,
+            'strpos'    => static fn($haystack, $needle = '', int $offset = 0) => (is_scalar($haystack) && is_scalar($needle)) ? strpos((string) $haystack, (string) $needle, $offset) : false,
+        ];
+        foreach ($modifiers as $name => $callback) {
+            if (isset($tpl->registered_plugins['modifier'][$name])) {
+                continue;
+            }
             try {
-                $xoopsTpl->registerPlugin('modifier', 'substr', [Utility::class, 'smarty_substr']);
+                $tpl->registerPlugin('modifier', $name, $callback);
             } catch (\Throwable $e) {
                 // 已由核心或其他模組註冊
             }
         }
+    }
+
+    // 每個 XoopsTpl 建立時即補註冊修飾器（涵蓋後台、區塊與獨立樣板實例）
+    public static function eventCoreClassTemplateNew($args)
+    {
+        if (isset($args[0])) {
+            self::registerSmartyModifiers($args[0]);
+        }
+    }
+
+    public static function eventCoreHeaderAddmeta($args)
+    {
+        global $xoopsConfig, $xoopsTpl, $xoopsDB, $xoTheme, $xoopsUser;
+
+        self::registerSmartyModifiers($xoopsTpl);
 
         $theme_id           = 0;
         $theme_name         = self::currentThemeName();

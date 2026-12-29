@@ -480,6 +480,7 @@ class TadDataCenter
         global $xoopsDB;
         $myts = \MyTextSanitizer::getInstance();
         $sort = $old_data_sort = 0;
+        // col_sn 可能是 "115-2" 這類字串，不可用整數綁定（會變成 115，之後就讀不到）
         foreach ($data_arr as $name => $value) {
             $raw_name = (string) $name;
 
@@ -487,7 +488,7 @@ class TadDataCenter
             if ($mode == 'append') {
                 $sql = 'SELECT MAX(`data_sort`) FROM `' . $this->TadDataCenterTblName . '` WHERE `mid` = ? AND `col_name` = ? AND `col_sn` = ? AND `data_name` = ?';
 
-                $result = Utility::query($sql, 'isis', [(int) $this->mid, (string) $this->col_name, (int) $this->col_sn, $raw_name]) or Utility::web_error($sql, __FILE__, __LINE__);
+                $result = Utility::query($sql, 'isss', [(int) $this->mid, (string) $this->col_name, (string) $this->col_sn, $raw_name]) or Utility::web_error($sql, __FILE__, __LINE__);
 
                 $old_data_sort = $xoopsDB->fetchRow($result)[0] ?? null;
                 $old_data_sort++;
@@ -517,7 +518,7 @@ class TadDataCenter
                 $sql = 'REPLACE INTO `' . $this->TadDataCenterTblName . '`
                 (`mid`, `col_name`, `col_sn`, `data_name`, `data_value`, `data_sort`, `col_id`, `sort`, `update_time`)
                 VALUES (?, ?, ?, ?, ?, ?, ?, ?, NOW())';
-                Utility::query($sql, 'isissisi', [(int) $this->mid, (string) $this->col_name, (int) $this->col_sn, $raw_name, $raw_val, $data_sort, $col_id, (int) $sort]) or Utility::web_error($sql, __FILE__, __LINE__);
+                Utility::query($sql, 'issssisi', [(int) $this->mid, (string) $this->col_name, (string) $this->col_sn, $raw_name, $raw_val, $data_sort, $col_id, (int) $sort]) or Utility::web_error($sql, __FILE__, __LINE__);
 
             }
             $sort++;
