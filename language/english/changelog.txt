@@ -13,6 +13,7 @@ TadTools 4.1.5 (Released 2026-12-29)
 11. Fixed the Advanced Blocks icon (yellow wrench) sometimes missing from block titles
 12. Registered commonly used Smarty modifiers (in_array, is_array, intval, strtotime and strpos) in advance, removing deprecation warnings from older modules and themes under Smarty 4/5
 13. Fixed TadDataCenter data that could not be read back after saving when its number is text such as "115-2" (for example, the club selection settings page)
+14. Improved accessibility of the tabs component on mobile, so screen readers correctly announce whether a section is expanded or collapsed
 
 TadTools 4.1.4 (Released 2026-12-26)
 ====================================
