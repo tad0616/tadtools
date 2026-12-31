@@ -122,37 +122,17 @@ class PageBar
         $QUERY_STRING = isset($_SERVER['QUERY_STRING']) ? $_SERVER['QUERY_STRING'] : '';
         // 使用 parse_str() 來解析查詢字符串
         parse_str($QUERY_STRING, $query_vars);
-        $filtered_vars = [];
 
-        foreach ($query_vars as $key => $value) {
-            // 檢查鍵是否在 used_query 中
-            if (!in_array($key, $used_query)) {
-                // 處理陣列值
-                if (is_array($value)) {
-                    foreach ($value as $array_key => $array_value) {
-                        $safe_key         = htmlspecialchars($key, ENT_QUOTES, 'UTF-8');
-                        $safe_array_key   = htmlspecialchars($array_key, ENT_QUOTES, 'UTF-8');
-                        $safe_array_value = htmlspecialchars($array_value, ENT_QUOTES, 'UTF-8');
-
-                        // 構建陣列參數的格式：key[array_key]=array_value
-                        if (is_numeric($array_key)) {
-                            // 如果是數字索引陣列，使用 [] 格式
-                            $filtered_vars[] = $safe_key . '[]=' . $safe_array_value;
-                        } else {
-                            // 如果是關聯陣列，使用 [key] 格式
-                            $filtered_vars[] = $safe_key . '[' . $safe_array_key . ']=' . $safe_array_value;
-                        }
-                    }
-                } else {
-                    // 處理非陣列值
-                    $safe_key        = htmlspecialchars($key, ENT_QUOTES, 'UTF-8');
-                    $safe_value      = htmlspecialchars($value, ENT_QUOTES, 'UTF-8');
-                    $filtered_vars[] = $safe_key . '=' . $safe_value;
-                }
-            }
+        // 排除分頁列自己使用的參數
+        foreach ($used_query as $key) {
+            unset($query_vars[$key]);
         }
 
-        return empty($filtered_vars) ? '' : '?' . implode('&', $filtered_vars);
+        // 參數名稱與值都重新做網址編碼，避免含 #、&、% 等符號時換頁網址錯誤；
+        // 編碼後不含引號與角括號，可安全放入 HTML 屬性
+        $query_str = http_build_query($query_vars, '', '&', PHP_QUERY_RFC3986);
+
+        return '' === $query_str ? '' : '?' . $query_str;
     }
 
     public function sqlQuery()

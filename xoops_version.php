@@ -21,7 +21,7 @@ $modversion['icons32']        = '../../Frameworks/moduleclasses/icons/32';
 
 //about
 $modversion['module_status']       = 'Final';
-$modversion['release_date']        = '2026/12/29'; // re-release 6: 2026-12-29, tabs accessibility, TadDataCenter and Smarty modifier fixes (TadTools v4.1.5)
+$modversion['release_date']        = '2026/12/31'; // re-release 7: 2026-12-31, pagination URL encoding, tabs accessibility, TadDataCenter and Smarty modifier fixes (TadTools v4.1.5)
 $modversion['module_website_url']  = 'https://campus-xoops.tn.edu.tw/modules/tad_modules/index.php?module_sn=1';
 $modversion['module_github_repository'] = 'tad0616/' . basename(__DIR__);
 $modversion['module_website_name'] = 'XOOPS EZGO';

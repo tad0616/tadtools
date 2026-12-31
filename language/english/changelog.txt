@@ -1,4 +1,4 @@
-TadTools 4.1.5 (Released 2026-12-29)
+TadTools 4.1.5 (Released 2026-12-31)
 ====================================
 1. Added support for JSON theme configuration files (config.json, config2_*.json and style.json), while remaining compatible with the older PHP configuration files
 2. Fixed a warning caused by the shared theme language constant (_TF_SEARCH) being defined more than once, for PHP 9 compatibility
@@ -14,6 +14,7 @@ TadTools 4.1.5 (Released 2026-12-29)
 12. Registered commonly used Smarty modifiers (in_array, is_array, intval, strtotime and strpos) in advance, removing deprecation warnings from older modules and themes under Smarty 4/5
 13. Fixed TadDataCenter data that could not be read back after saving when its number is text such as "115-2" (for example, the club selection settings page)
 14. Improved accessibility of the tabs component on mobile, so screen readers correctly announce whether a section is expanded or collapsed
+15. Fixed broken pagination links when URL parameters contain symbols such as #, & or %
 
 TadTools 4.1.4 (Released 2026-12-26)
 ====================================
