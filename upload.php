@@ -1,5 +1,6 @@
 <?php
 use Xmf\Request;
+use XoopsModules\Tadtools\EditorGrant;
 use XoopsModules\Tadtools\Utility;
 
 //此檔案是給 CkEditor.php 用的，勿刪
@@ -241,14 +242,17 @@ if ($mod_dir === '') {
     tadtools_upload_fail('Invalid module directory');
 }
 
-$save_to = XOOPS_ROOT_PATH . "/uploads/{$mod_dir}/{$type}/";
-$img_url = XOOPS_URL . "/uploads/{$mod_dir}/{$type}/";
-Utility::mk_dir($save_to);
-if (!empty($subDir)) {
-    $save_to .= "{$subDir}/";
-    $img_url .= "{$subDir}/";
-    Utility::mk_dir($save_to);
+// 模組須存在、已啟用、使用者有 module_read，且為模組管理員或持有編輯器授權
+$auth = EditorGrant::authorize($mod_dir, $xoopsUser);
+if (!$auth['allowed']) {
+    tadtools_upload_fail('無權限使用此模組的上傳功能，請重新開啟編輯頁面後再操作。');
 }
+
+// 管理員照舊存入共用目錄；非管理員強制存入個人目錄 uid_{uid} 之下
+$rootSegments = EditorGrant::rootSegments($mod_dir, $type, $subDir, $xoopsUser->getVar('uid'), $auth['is_admin']);
+$save_to      = XOOPS_ROOT_PATH . '/uploads/' . implode('/', $rootSegments) . '/';
+$img_url      = XOOPS_URL . '/uploads/' . implode('/', $rootSegments) . '/';
+Utility::mk_dir($save_to);
 $image_max_width  = $xoopsModuleConfig['image_max_width'] ? (int) $xoopsModuleConfig['image_max_width'] : 640;
 $image_max_height = $xoopsModuleConfig['image_max_height'] ? (int) $xoopsModuleConfig['image_max_height'] : 640;
 

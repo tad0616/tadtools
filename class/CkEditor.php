@@ -132,6 +132,8 @@ class CkEditor
 
         Utility::get_jquery();
         $_SESSION['xoops_mod_name'] = $this->xoopsDirName;
+        // 登記編輯器檔案管理授權，供 elFinder 與貼上上傳檢查（非管理員限個人目錄）
+        EditorGrant::grant($this->xoopsDirName);
         $placeholder                = $this->placeholder ? "editorplaceholder: '{$this->placeholder}'," : "";
         $stylesSet                  = $this->getStyle();
         // die($stylesSet);

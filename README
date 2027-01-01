@@ -1,3 +1,16 @@
+TadTools 4.1.7 (2027-01-01 釋出)
+====================================
+1.加強編輯器檔案管理權限，非模組管理員須經編輯頁面授權且僅能存取自己的上傳目錄
+2.加強編輯器貼上上傳的模組權限檢查，非模組管理員上傳的檔案改存入個人目錄
+
+TadTools 4.1.6 (2026-12-31 釋出)
+====================================
+1.移除未再使用的舊套件目錄（FooTableBootStrap、tinymap、jQueryBubblePopup、lytebox、moment、jquery.qtip、jquery.qtip_2、lofslidernews、StickyTableHeaders、dtree、ResponsiveSlides、bootstrap）與舊類別（JwPlayer、PageBarOld、Captcha、TadMod、TadModData、BubblePopup、LofSliderNews、StickyTableHeaders、Dtree、ResponsiveSlides），並於升級時自動清除舊檔
+2.新增 TadSlide 無障礙輪播共用類別（封裝 tad_slide，免 jQuery、符合 WCAG AAA）
+3.移除 video-js 未使用的建置檔、themes_common 未再使用的舊輪播與選單（sliderengine、sliderman、cssmenu）以及各套件 source map（*.map）檔，縮減模組體積約 21 MB
+4.精簡 bootstrap-table 與 ckeditor 語系檔（僅保留繁中、簡中、英文）並移除未使用的 bootstrap-table-locale-all，縮減模組體積約 6.3 MB
+5.修正登入頁（user.php）在畫面另有其他登入框時，因欄位 ID 重複導致輸入正確帳密仍顯示「請輸入帳號」的問題，並統一各共用登入樣板的欄位 ID 與標籤對應
+
 TadTools 4.1.5 (2026-12-31 釋出)
 ====================================
 1.新增佈景設定檔 JSON 格式讀取支援（config.json、config2_*.json 與 style.json），並向下相容舊版 PHP 設定檔

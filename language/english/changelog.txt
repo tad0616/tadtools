@@ -1,3 +1,16 @@
+TadTools 4.1.7 (Released 2027-01-01)
+====================================
+1. Hardened editor file manager permissions: non-administrators now need authorization from an editing page and can only access their own upload directory
+2. Hardened permission checks for editor paste uploads: files uploaded by non-administrators are now stored in a personal directory
+
+TadTools 4.1.6 (Released 2026-12-31)
+====================================
+1. Removed unused legacy library directories (FooTableBootStrap, tinymap, jQueryBubblePopup, lytebox, moment, jquery.qtip, jquery.qtip_2, lofslidernews, StickyTableHeaders, dtree, ResponsiveSlides, bootstrap) and legacy classes (JwPlayer, PageBarOld, Captcha, TadMod, TadModData, BubblePopup, LofSliderNews, StickyTableHeaders, Dtree, ResponsiveSlides), and automatically cleans up legacy files on upgrade
+2. Added the TadSlide accessible slider helper class (wraps tad_slide, jQuery-free, WCAG AAA compliant)
+3. Removed unused video-js build files, unused legacy sliders and menus in themes_common (sliderengine, sliderman, cssmenu), and source map (*.map) files across libraries, reducing module size by about 21 MB
+4. Trimmed bootstrap-table and ckeditor locale files (keeping Traditional Chinese, Simplified Chinese and English only) and removed unused bootstrap-table-locale-all, reducing module size by about 6.3 MB
+5. Fixed the login page (user.php) showing "Please enter username" even with valid credentials when another login form is present on the page, by deduplicating field IDs and aligning labels across shared login templates
+
 TadTools 4.1.5 (Released 2026-12-31)
 ====================================
 1. Added support for JSON theme configuration files (config.json, config2_*.json and style.json), while remaining compatible with the older PHP configuration files

@@ -6,7 +6,8 @@ $modversion = [];
 global $xoopsConfig;
 
 $modversion['name']           = _MI_TADTOOLS_NAME;
-$modversion['version']        = $_SESSION['xoops_version'] >= 20511 ? '4.1.5-Stable' : '4.15';
+// version: 4.1.7
+$modversion['version']        = $_SESSION['xoops_version'] >= 20511 ? '4.1.7-Stable' : '4.17';
 $modversion['description']    = _MI_TADTOOLS_DESC;
 $modversion['author']         = 'Tad (tad0616@gmail.com)';
 $modversion['credits']        = '';
@@ -21,7 +22,7 @@ $modversion['icons32']        = '../../Frameworks/moduleclasses/icons/32';
 
 //about
 $modversion['module_status']       = 'Final';
-$modversion['release_date']        = '2026/12/31'; // re-release 7: 2026-12-31, pagination URL encoding, tabs accessibility, TadDataCenter and Smarty modifier fixes (TadTools v4.1.5)
+$modversion['release_date']        = '2027/01/01'; // release: 2027-01-01 v4.1.7 editor permission hardening
 $modversion['module_website_url']  = 'https://campus-xoops.tn.edu.tw/modules/tad_modules/index.php?module_sn=1';
 $modversion['module_github_repository'] = 'tad0616/' . basename(__DIR__);
 $modversion['module_website_name'] = 'XOOPS EZGO';

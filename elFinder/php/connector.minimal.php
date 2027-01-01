@@ -1,4 +1,5 @@
 <?php
+use XoopsModules\Tadtools\EditorGrant;
 use XoopsModules\Tadtools\Utility;
 
 require_once dirname(__DIR__, 4) . '/mainfile.php';
@@ -158,18 +159,14 @@ if ($subDir !== '') {
 }
 
 // =============================================
-// 4. 模組授權：模組須存在、已啟用，且使用者有該模組的存取權限
+// 4. 模組授權：模組須存在、已啟用、使用者有 module_read，
+//    且為模組管理員或持有編輯器授權（CkEditor 顯示時登記）
 // =============================================
-$moduleHandler = xoops_getHandler('module');
-$module        = $moduleHandler->getByDirname($mdir);
-if (!is_object($module) || !$module->getVar('isactive')) {
-    tadtools_elfinder_deny(403, '無權限使用此模組的檔案管理功能。');
+$auth = EditorGrant::authorize($mdir, $xoopsUser);
+if (!$auth['allowed']) {
+    tadtools_elfinder_deny(403, '無權限使用此模組的檔案管理功能，請重新開啟編輯頁面後再操作。');
 }
-
-$groupPermHandler = xoops_getHandler('groupperm');
-if (!$groupPermHandler->checkRight('module_read', $module->getVar('mid'), $xoopsUser->getGroups())) {
-    tadtools_elfinder_deny(403, '無權限使用此模組的檔案管理功能。');
-}
+$isAdmin = $auth['is_admin'];
 
 // =============================================
 // 5. 建立並驗證目錄，確保不會跳出授權根目錄
@@ -179,7 +176,10 @@ if ($uploadsRoot === false) {
     tadtools_elfinder_deny(500, '上傳目錄不存在。');
 }
 
-$basePath = XOOPS_ROOT_PATH . '/uploads/' . $mdir . '/' . $type;
+// 管理員根目錄照舊；非管理員強制限制在個人目錄 uid_{uid} 之下，
+// 模組傳入的 subDir 放在個人目錄之下，舊共用檔案不搬移。
+$baseSegments = EditorGrant::rootSegments($mdir, $type, '', $xoopsUser->getVar('uid'), $isAdmin);
+$basePath     = XOOPS_ROOT_PATH . '/uploads/' . implode('/', $baseSegments);
 if (!is_dir($basePath) && !mkdir($basePath, 0755, true) && !is_dir($basePath)) {
     tadtools_elfinder_deny(500, '無法建立上傳目錄。');
 }
@@ -189,8 +189,13 @@ if ($baseReal === false || !tadtools_elfinder_is_inside($baseReal, $uploadsRoot)
     tadtools_elfinder_deny(403, '目錄不合法。');
 }
 
+// 個人目錄若被換成指向他處的連結，realpath 的目錄名會與 uid 不符，拒絕使用。
+if (!$isAdmin && basename($baseReal) !== EditorGrant::personalSegment($xoopsUser->getVar('uid'))) {
+    tadtools_elfinder_deny(403, '目錄不合法。');
+}
+
 $currentPath = $baseReal;
-$URL         = XOOPS_URL . '/uploads/' . $mdir . '/' . $type . '/';
+$URL         = XOOPS_URL . '/uploads/' . implode('/', $baseSegments) . '/';
 
 foreach ($subSegments as $segment) {
     $currentPath .= DIRECTORY_SEPARATOR . $segment;
